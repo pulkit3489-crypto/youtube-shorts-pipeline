@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ep01-golf-dimples",
+    "status": "wip_paused",
+    "title": "Why Golfers Smashed Brand-New Balls",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Boundary layer turbulence keeps airflow attached longer behind a dimpled sphere, shrinking the low-pressure wake and reducing drag.",
+    "looks_wrong": "Intentionally ruining a smooth new ball by hammering dents into it.",
+    "previous_trophy_prop": null,
+    "new_trophy_prop": "dented_golf_ball",
+    "next_episode_teaser": "wooden_f1_plank",
+    "pinned_comment_draft": "What looks stupid in everyday life but actually works because of physics? Drop your pick for Pip's next test! Next up: why race cars bolt WOOD underneath carbon fiber.",
+    "facts_to_verify_before_publish": [
+      "Verify exact historical dates/sources for gutta-percha scuffed golf ball discovery (~1848-1905) and modern dimple count (typically 300-500)."
+    ]
+  },
+  {
+    "id": "ep02-f1-skid-plank",
+    "status": "queued",
+    "title": "The Wooden Plank Under Every F1 Car",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "A regulated resin-impregnated wooden skid block enforces minimum ride height and limits dangerous ground-effect bottoming; wearing past tolerance triggers disqualification.",
+    "looks_wrong": "Bolting a thin strip of wood under a multi-million-dollar carbon-fiber race car.",
+    "previous_trophy_prop": "dented_golf_ball",
+    "new_trophy_prop": "wooden_f1_plank",
+    "next_episode_teaser": "heavy_anchor_chain",
+    "pinned_comment_draft": "Look closely at Pip's shelf—spot the ball from Episode 1? Next episode goes underwater with a weirdly heavy chain.",
+    "facts_to_verify_before_publish": [
+      "Verify exact FIA Technical Regulation plank thickness (mm), max allowed wear (mm), material (Jabroc/permali/titanium skid blocks), and year introduced (1994)."
+    ]
+  },
+  {
+    "id": "ep03-anchor-chain",
+    "status": "queued",
+    "title": "Why Ships Trust Heavy Chain Over Anchors",
+    "story_type": "Type E: Build Chain",
+    "hook_formula": "D: Too-simple start",
+    "hidden_mechanism": "The catenary weight of heavy chain lying along the seabed keeps the pull horizontal on the anchor shank so the flukes stay buried instead of pulling straight out.",
+    "looks_wrong": "Dumping tons of bulky steel chain into the mud instead of using a light strong cable.",
+    "previous_trophy_prop": "wooden_f1_plank",
+    "new_trophy_prop": "heavy_anchor_chain",
+    "next_episode_teaser": "round_plane_window",
+    "pinned_comment_draft": "Did you think the anchor hook alone held giant ships? Episode 1 ball + Episode 2 plank are hanging out on Pip's shelf.",
+    "facts_to_verify_before_publish": [
+      "Verify typical scope ratio (5:1 to 7:1) and chain-weight physics explanation from seamanship references."
+    ]
+  },
+  {
+    "id": "ep04-round-plane-windows",
+    "status": "queued",
+    "title": "Why Square Airplane Windows Were Deadly",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Sharp 90-degree corners concentrate cabin pressurization stress during repeated flight cycles, causing metal fatigue cracks; rounded corners distribute stress evenly.",
+    "looks_wrong": "Shrinking and rounding cabin windows so passengers see less sky.",
+    "previous_trophy_prop": "heavy_anchor_chain",
+    "new_trophy_prop": "round_plane_window",
+    "next_episode_teaser": "tuned_mass_damper",
+    "pinned_comment_draft": "Rounded corners aren't just aesthetics—they literally stop aluminum tearing mid-air.",
+    "facts_to_verify_before_publish": [
+      "Verify exact 1954 de Havilland Comet investigation findings (stress concentration at square window/ADF hatch cutouts)."
+    ]
+  },
+  {
+    "id": "ep05-skyscraper-pendulum",
+    "status": "queued",
+    "title": "The Giant Gold Ball Inside a Skyscraper",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "C: Status mismatch",
+    "hidden_mechanism": "A tuned mass damper swings slightly out of phase with wind gusts and earthquakes, absorbing kinetic energy so the tower sways dramatically less.",
+    "looks_wrong": "Hanging a massive steel pendulum near the top floor of a skyscraper.",
+    "previous_trophy_prop": "round_plane_window",
+    "new_trophy_prop": "tuned_mass_damper",
+    "next_episode_teaser": "dented_golf_ball",
+    "pinned_comment_draft": "That's 5 hidden fixes on Pip's shelf! Which one surprised you most?",
+    "facts_to_verify_before_publish": [
+      "Verify exact mass (metric tons/short tons) and floor range of the Taipei 101 tuned mass damper from official tower documentation."
+    ]
+  }
+]

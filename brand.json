@@ -1,0 +1,42 @@
+{
+  "channel": {
+    "name": "",
+    "handle": ""
+  },
+  "host": {
+    "use_host": true,
+    "name": "Pip",
+    "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
+    "head_shape": "wide bean",
+    "head_tilt_deg": 3,
+    "hero_marker": "Burnt-amber knit beanie (#E06D22) with twin brass goggles + mustard-amber scarf (#F0A830)",
+    "costume": "Deep teal explorer jacket (#1D4E5F), dark trousers (#232B34), leather crossbody strap, brass snaps",
+    "colors": {
+      "head": "#FCF9F4",
+      "body": "#1D4E5F",
+      "accent": "#F0A830",
+      "line": "#160C0E"
+    },
+    "default_expression": "smug (half eyes, smirk)",
+    "signature_expression": "shock (ring eyes, o mouth)"
+  },
+  "voice": {
+    "provider": "ElevenLabs",
+    "voice_name": "",
+    "voice_id": "",
+    "model": "eleven_v3",
+    "accent": "American",
+    "persona": "young adult male, warm and conversational, like telling a friend something wild",
+    "language": "English",
+    "commercial_use_confirmed": false
+  },
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "workspace": {
+    "projects_folder": "episodes",
+    "renders_folder": "renders"
+  }
+}

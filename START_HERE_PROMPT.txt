@@ -1,0 +1,11 @@
+Read HANDOFF_CONVERSATION_AND_REQUIREMENTS.pdf (or HANDOFF.md) and brand.json in this ZIP first.
+
+I am resuming my YouTube Shorts project ("Looks Stupid. Works." starring recurring host Pip).
+Key rules already agreed — do NOT make me repeat them:
+1. Same recurring host (Pip) in every episode (locked look from master-animated-shorts + src/pipkit.ts).
+2. Connected series: every episode ties back to the previous episode's prop on Pip's Workshop Trophy Shelf (topics.json).
+3. Combined pipeline: master-animated-shorts (Remotion 4 + Three.js 0.180 + Python + ffmpeg) for automated rendering + YouTube Data API v3 (videos.insert + captions.insert + commentThreads.insert), plus lightweight Ro-Studio Luau companion scripts for mobile preview (Android 16 / Xiaomi). Optional Onshape 3D CAD assets can be imported as .glb/.gltf into public/models/.
+4. Never hardcode API keys; ask via env/.env/Secrets only. Default YouTube upload privacy to private until OAuth app verification passes.
+5. Current paused state: Episode 1 ("Why Golfers Smashed Brand-New Balls") Remotion starter is inside episodes/ep01-golf-dimples/ with pipkit.ts, chars.ts, cues.ts, and words.json started; finish world.tsx/cast.ts/Scene.tsx and render when I say go.
+
+Confirm you read this package in 3 bullets, then ask whether I want to finish rendering Episode 1 or configure the daily GitHub Actions / Cloud Run YouTube uploader first.

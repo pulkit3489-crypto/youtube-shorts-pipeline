@@ -1,0 +1,41 @@
+name: Delayed YouTube Comment Replies
+
+on:
+  schedule:
+    # Runs every 3 hours at :17 (never replies immediately to fresh comments)
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run in dry-run mode without posting replies"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  reply-comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Send delayed replies to unanswered viewer comments
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          if [[ "$DRY_RUN" == "true" || -z "${YOUTUBE_REFRESH_TOKEN:-}" ]]; then
+            python3 scripts/reply_comments.py --min-age-min 60 --max-replies 10 --dry-run
+          else
+            python3 scripts/reply_comments.py --min-age-min 60 --max-replies 10
+          fi

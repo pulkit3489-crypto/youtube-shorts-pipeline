@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""
+Delayed viewer-comment responder for the YouTube channel ("Looks Stupid. Works.").
+
+Rules enforced:
+- NEVER replies immediately: skips comments younger than --min-age-min (default 60 min).
+- Skips comments authored by the channel itself and threads already replied to by the channel.
+- Caps replies per run (--max-replies, default 10) to protect YouTube Data API quota (50 units/reply).
+- Supports --dry-run (works without Google SDK installed).
+
+Required environment variables (for live runs):
+  YOUTUBE_CLIENT_ID
+  YOUTUBE_CLIENT_SECRET
+  YOUTUBE_REFRESH_TOKEN
+  GEMINI_API_KEY (optional if --allow-fallback is passed)
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import random
+import re
+import time
+import urllib.request
+
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.force-ssl",
+]
+
+
+def get_youtube_service():
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    from googleapiclient.discovery import build
+
+    cid = os.environ.get("YOUTUBE_CLIENT_ID", "").strip()
+    csec = os.environ.get("YOUTUBE_CLIENT_SECRET", "").strip()
+    rtok = os.environ.get("YOUTUBE_REFRESH_TOKEN", "").strip()
+    if not (cid and csec and rtok):
+        raise RuntimeError(
+            "Missing YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, or YOUTUBE_REFRESH_TOKEN."
+        )
+    creds = Credentials(
+        token=None,
+        refresh_token=rtok,
+        token_uri="https://oauth2.googleapis.com/token",
+        client_id=cid,
+        client_secret=csec,
+        scopes=SCOPES,
+    )
+    creds.refresh(Request())
+    return build("youtube", "v3", credentials=creds)
+
+
+def draft_reply_gemini(video_title: str, comment_text: str) -> str:
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Missing GEMINI_API_KEY.")
+    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    prompt = (
+        "Write one short, friendly, natural YouTube reply (max 20 words, no hashtags, "
+        "no emojis overload, no promotional pitch, never claim to be human) to a viewer "
+        f"comment on the Short titled '{video_title}'.\n"
+        f"Viewer comment: {comment_text}\n"
+        "Return plain text only."
+    )
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{model}:generateContent?key={api_key}"
+    )
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 80},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+
+
+def parse_rfc3339(ts: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+
+
+def is_eligible_comment(snippet: dict, my_channel_id: str, min_age_min: int, now_utc: dt.datetime) -> bool:
+    author_id = (snippet.get("authorChannelId") or {}).get("value", "")
+    if my_channel_id and author_id == my_channel_id:
+        return False
+    text = (snippet.get("textOriginal") or snippet.get("textDisplay") or "").strip()
+    if not text or re.search(r"https?://", text, re.IGNORECASE):
+        return False
+    published = parse_rfc3339(snippet["publishedAt"])
+    age_min = (now_utc - published).total_seconds() / 60.0
+    return age_min >= min_age_min
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--videos", type=int, default=5, help="Recent videos to scan")
+    ap.add_argument("--min-age-min", type=int, default=60,
+                    help="Minimum comment age in minutes before replying (never instant)")
+    ap.add_argument("--max-replies", type=int, default=10, help="Max replies per run")
+    ap.add_argument("--sleep-min-sec", type=int, default=15, help="Min pause between replies")
+    ap.add_argument("--sleep-max-sec", type=int, default=45, help="Max pause between replies")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+
+    if args.dry_run:
+        now = dt.datetime.now(dt.timezone.utc)
+        sample_old = {
+            "authorChannelId": {"value": "viewer-1"},
+            "textOriginal": "Whoa I never knew golf dimples reduced drag!",
+            "publishedAt": (now - dt.timedelta(minutes=args.min_age_min + 20)).isoformat(),
+        }
+        sample_new = {
+            "authorChannelId": {"value": "viewer-2"},
+            "textOriginal": "First!",
+            "publishedAt": (now - dt.timedelta(minutes=2)).isoformat(),
+        }
+        print(json.dumps({
+            "dry_run": True,
+            "min_age_min": args.min_age_min,
+            "max_replies": args.max_replies,
+            "sample_old_eligible": is_eligible_comment(sample_old, "owner", args.min_age_min, now),
+            "sample_new_eligible": is_eligible_comment(sample_new, "owner", args.min_age_min, now),
+            "estimated_max_quota_units": args.max_replies * 50,
+        }, indent=2))
+        return 0
+
+    if not os.environ.get("GEMINI_API_KEY", "").strip():
+        print("GEMINI_API_KEY missing; skipping automated comment replies.")
+        return 0
+
+    yt = get_youtube_service()
+    ch = yt.channels().list(part="id,contentDetails", mine=True).execute()
+    if not ch.get("items"):
+        print("No YouTube channel found for these credentials.")
+        return 0
+    my_channel_id = ch["items"][0]["id"]
+    uploads_id = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+
+    pl = yt.playlistItems().list(part="snippet", playlistId=uploads_id, maxResults=args.videos).execute()
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    replied = 0
+
+    for item in pl.get("items", []):
+        if replied >= args.max_replies:
+            break
+        vid = item["snippet"]["resourceId"]["videoId"]
+        vtitle = item["snippet"].get("title", "")
+        threads = yt.commentThreads().list(
+            part="snippet,replies", videoId=vid, maxResults=20, order="time"
+        ).execute()
+
+        for th in threads.get("items", []):
+            if replied >= args.max_replies:
+                break
+            top = th["snippet"]["topLevelComment"]
+            top_snip = top["snippet"]
+            if not is_eligible_comment(top_snip, my_channel_id, args.min_age_min, now_utc):
+                continue
+            existing_replies = (th.get("replies") or {}).get("comments") or []
+            if any(
+                ((r.get("snippet") or {}).get("authorChannelId") or {}).get("value") == my_channel_id
+                for r in existing_replies
+            ):
+                continue
+
+            comment_text = (top_snip.get("textOriginal") or top_snip.get("textDisplay") or "").strip()
+            reply_text = draft_reply_gemini(vtitle, comment_text)
+            if not reply_text:
+                continue
+
+            if replied > 0 and args.sleep_max_sec > 0:
+                delay = random.randint(max(0, args.sleep_min_sec), max(args.sleep_min_sec, args.sleep_max_sec))
+                time.sleep(delay)
+
+            yt.comments().insert(
+                part="snippet",
+                body={"snippet": {"parentId": top["id"], "textOriginal": reply_text}},
+            ).execute()
+            replied += 1
+            print(f"Replied to comment {top['id']} on {vid} ({replied}/{args.max_replies}).")
+
+    print(f"Done. Total delayed replies sent: {replied}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

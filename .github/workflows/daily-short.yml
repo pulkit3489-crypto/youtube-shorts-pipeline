@@ -1,0 +1,67 @@
+name: Daily YouTube Short Pipeline
+
+on:
+  schedule:
+    # 03:30 UTC = 9:00 AM IST (+ 0-15 min random publishAt jitter via scripts/run_daily.sh)
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Optional topic id from topics.json"
+        required: false
+        default: ""
+      privacy:
+        description: "Upload privacy status"
+        required: false
+        default: "private"
+        type: choice
+        options: [private, unlisted, public]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system deps (ffmpeg + Chrome libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Install Remotion episode deps
+        working-directory: episodes/ep01-golf-dimples
+        run: npm ci || npm install --no-audit --no-fund
+
+      - name: Run daily pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
+          YT_PRIVACY: ${{ github.event.inputs.privacy || 'private' }}
+        run: bash scripts/run_daily.sh
+
+      - name: Upload build artifacts on failure or review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-short-${{ github.run_id }}
+          path: |
+            build/current_episode/
+            renders/
+          retention-days: 7
