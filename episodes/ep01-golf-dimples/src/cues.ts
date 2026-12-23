@@ -123,30 +123,30 @@ const K = (): Key[] => {
   const c = (n: number) => cutOf(n);
   const end = (n: number) => cutOf(n + 1);
   return [
-    // S1 HOOK: Low over fairway grass behind golf ball on tee, Pip stepping in & smashing with mallet
-    { t: c(1), p: [1.35, 0.72, 2.75], l: [0.18, 0.78, -0.35], f: 52, cut: true, ap: 9, fd: 2.9 },
-    { t: T.smashed, p: [1.18, 0.68, 2.15], l: [0.35, 0.62, -0.32], f: 50, ap: 10, fd: 2.35 },
-    { t: end(1), p: [0.98, 0.64, 1.98], l: [0.46, 0.56, -0.35], f: 48, ap: 11, fd: 2.18 },
+    // S1 HOOK: Low wide tee box — Pip (beanie + mallet) on left, golf ball huge on right
+    { t: c(1), p: [0.55, 1.15, 4.95], l: [0.28, 0.92, -0.35], f: 52, cut: true, ap: 9, fd: 5.2 },
+    { t: T.smashed, p: [0.48, 1.05, 4.45], l: [0.32, 0.88, -0.35], f: 50, ap: 10, fd: 4.7 },
+    { t: end(1), p: [0.42, 0.98, 4.18], l: [0.35, 0.86, -0.35], f: 49, ap: 11, fd: 4.45 },
 
-    // S2 RIDICULE: Close medium on Pip with "SMOOTH = FAST?" chalkboard behind him
-    { t: c(2), p: [-0.95, 1.24, 2.95], l: [0.02, 1.18, -0.35], f: 45, cut: true, ap: 13, fd: 3.15 },
-    { t: T.ruin, p: [-0.62, 1.18, 2.48], l: [0.06, 1.2, -0.3], f: 43, ap: 14, fd: 2.65 },
-    { t: end(2), p: [-0.45, 1.16, 2.28], l: [0.08, 1.22, -0.3], f: 42, ap: 14, fd: 2.45 },
+    // S2 RIDICULE: Medium on Pip with full "SMOOTH = FAST?" chalkboard readable above beanie
+    { t: c(2), p: [-0.38, 1.38, 4.65], l: [0.16, 1.28, -0.45], f: 48, cut: true, ap: 12, fd: 4.9 },
+    { t: T.ruin, p: [-0.25, 1.34, 4.25], l: [0.18, 1.26, -0.45], f: 47, ap: 13, fd: 4.5 },
+    { t: end(2), p: [-0.18, 1.32, 4.02], l: [0.18, 1.26, -0.45], f: 46, ap: 13, fd: 4.28 },
 
-    // S3 PROOF (Smooth ball): Wide-ish side view across glowing wind tunnel — giant turbulent red wake trailing right!
-    { t: c(3), p: [80.15, 1.56, 3.65], l: [80.18, 1.26, -0.25], f: 48, cut: true, ap: 9, fd: 3.9 },
-    { t: T.giant, p: [80.42, 1.48, 3.05], l: [80.42, 1.28, -0.25], f: 46, ap: 10, fd: 3.3 },
-    { t: end(3), p: [80.58, 1.44, 2.8], l: [80.52, 1.28, -0.25], f: 45, ap: 10, fd: 3.05 },
+    // S3 PROOF (Smooth ball): Pull back so Pip + cyan ring + smooth ball + giant magenta wake + sign fit together
+    { t: c(3), p: [79.85, 1.65, 5.85], l: [79.92, 1.36, -0.3], f: 50, cut: true, ap: 9, fd: 6.1 },
+    { t: T.giant, p: [79.95, 1.58, 5.35], l: [80.02, 1.34, -0.3], f: 49, ap: 10, fd: 5.6 },
+    { t: end(3), p: [80.02, 1.54, 5.05], l: [80.08, 1.32, -0.3], f: 48, ap: 10, fd: 5.3 },
 
-    // S4 MECHANISM (Dimpled ball): Push closer in as cyan-gold laminar flow hugs tight & Pip leans in shocked!
-    { t: c(4), p: [79.15, 1.5, 3.25], l: [80.02, 1.28, -0.25], f: 46, cut: true, ap: 10, fd: 3.5 },
-    { t: T.trap, p: [79.55, 1.44, 2.65], l: [80.12, 1.28, -0.25], f: 43, ap: 12, fd: 2.85 },
-    { t: end(4), p: [79.72, 1.4, 2.38], l: [80.18, 1.29, -0.25], f: 42, ap: 12, fd: 2.6 },
+    // S4 MECHANISM (Dimpled ball): Pip shocked beside dimpled ball with horizontal cyan-gold streamlines
+    { t: c(4), p: [79.48, 1.58, 5.45], l: [79.78, 1.36, -0.3], f: 49, cut: true, ap: 10, fd: 5.7 },
+    { t: T.trap, p: [79.58, 1.52, 4.95], l: [79.82, 1.34, -0.3], f: 48, ap: 11, fd: 5.2 },
+    { t: end(4), p: [79.64, 1.48, 4.68], l: [79.84, 1.32, -0.3], f: 47, ap: 12, fd: 4.92 },
 
-    // S5 CLOSER + EP 02 TEASE: Warm lamp-lit workshop bench — Pip grins beside trophy golf ball & "EP 02: F1 PLANK"
-    { t: c(5), p: [159.35, 1.55, 3.18], l: [160.1, 1.2, -0.35], f: 47, cut: true, ap: 10, fd: 3.3 },
-    { t: T.longer, p: [160.38, 1.32, 2.62], l: [160.58, 1.08, -0.35], f: 45, ap: 11, fd: 2.75 },
-    { t: DURATION, p: [160.58, 1.28, 2.32], l: [160.68, 1.06, -0.35], f: 43, ap: 12, fd: 2.45 },
+    // S5 CLOSER + EP 02 TEASE: Pip grinning beside both trophy pedestals ("EP 01" + "NEXT: EP 02")
+    { t: c(5), p: [159.95, 1.56, 5.15], l: [160.12, 1.24, -0.45], f: 49, cut: true, ap: 10, fd: 5.4 },
+    { t: T.longer, p: [160.1, 1.48, 4.65], l: [160.2, 1.22, -0.45], f: 48, ap: 11, fd: 4.9 },
+    { t: DURATION, p: [160.16, 1.44, 4.38], l: [160.24, 1.2, -0.45], f: 47, ap: 12, fd: 4.62 },
   ];
 };
 

@@ -170,11 +170,11 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
           })}
         </group>
       )}
-      {/* Chalkboard behind Pip for S2 ridicule shot */}
-      <group position={[0.45, 0, -1.65]} rotation={[0, -0.22, 0]}>
-        <mesh position={[-0.62, 0.85, 0]} castShadow><boxGeometry args={[0.08, 1.7, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-        <mesh position={[0.62, 0.85, 0]} castShadow><boxGeometry args={[0.08, 1.7, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-        <mesh position={[0, 1.48, 0.04]} castShadow><boxGeometry args={[1.42, 0.82, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
+      {/* Chalkboard raised cleanly above Pip's beanie pom-pom for S1/S2 */}
+      <group position={[0.42, 0, -2.15]} rotation={[0, -0.08, 0]}>
+        <mesh position={[-0.72, 1.65, 0]} castShadow><boxGeometry args={[0.08, 3.3, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
+        <mesh position={[0.72, 1.65, 0]} castShadow><boxGeometry args={[0.08, 3.3, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
+        <mesh position={[0, 2.95, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
       </group>
       {/* Distant fairway flagstick + rounded trees for depth */}
       <group position={[2.8, groundY(2.8, -14), -14]}>
@@ -219,7 +219,7 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
         <meshStandardMaterial color="#2A2648" roughness={0.3} metalness={0.25} />
       </mesh>
       {/* Sign on back wall */}
-      <mesh position={[0.18, 2.32, -1.6]}>
+      <mesh position={[0.18, 2.38, -1.6]}>
         <boxGeometry args={[1.65, 0.88, 0.06]} />
         <meshStandardMaterial map={sign} roughness={0.55} />
       </mesh>
@@ -249,17 +249,17 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
           roughness={isDimpled ? 0.34 : 0.16}
         />
       </mesh>
-      {/* Airflow streamlines: red swirling wake (S3) vs tight cyan-gold laminar ribbons (S4) */}
+      {/* Airflow streamlines: red swirling wake (S3) vs tight horizontal cyan-gold laminar ribbons (S4, starting at ball so Pip's face stays unobstructed) */}
       {isDimpled
         ? [-0.36, -0.18, 0, 0.18, 0.36].map((off, i) => (
             <group key={i} position={[0, 1.32 + off * 0.92, -0.25 + (i % 2 === 0 ? 0.12 : -0.12)]}>
-              <mesh position={[((flowPhase + i * 0.5) % 2.4) - 1.15, 0, 0]}>
-                <capsuleGeometry args={[0.022, 0.58, 6, 12]} />
-                <meshBasicMaterial color={i % 2 === 0 ? '#68F0FF' : '#FFD470'} transparent opacity={0.9} toneMapped={false} />
+              <mesh position={[0.05 + ((flowPhase + i * 0.5) % 1.45), 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <capsuleGeometry args={[0.022, 0.48, 6, 12]} />
+                <meshBasicMaterial color={i % 2 === 0 ? '#68F0FF' : '#FFD470'} transparent opacity={0.92} toneMapped={false} />
               </mesh>
-              <mesh position={[0.08, Math.sign(off || 1) * 0.06, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.014, 0.014, 2.05, 8]} />
-                <meshBasicMaterial color="#5EE8FF" transparent opacity={0.38} toneMapped={false} />
+              <mesh position={[0.72, Math.sign(off || 1) * 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.014, 0.014, 1.55, 8]} />
+                <meshBasicMaterial color="#5EE8FF" transparent opacity={0.42} toneMapped={false} />
               </mesh>
             </group>
           ))
@@ -321,10 +321,10 @@ const WorkshopSet: React.FC = () => {
         <mesh position={[0, 0.27, 0]} castShadow><sphereGeometry args={[0.16, 36, 28]} /><meshStandardMaterial color="#FAF8F3" map={dimples} bumpMap={dimples} bumpScale={0.03} roughness={0.32} /></mesh>
         <mesh position={[0, 0.62, -0.35]}><boxGeometry args={[0.68, 0.36, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
       </group>
-      {/* Ep 02 Teaser: Wooden F1 Skid Plank */}
+      {/* Ep 02 Teaser: Wooden F1 Skid Plank (seated flush on pedestal top y=0.12) */}
       <group position={[0.92, 0.96, -0.42]}>
         <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.46, 0.12, 0.34]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
-        <mesh position={[0, 0.22, 0]} rotation={[0.18, -0.25, 0.12]} castShadow><boxGeometry args={[0.56, 0.05, 0.22]} /><meshStandardMaterial color="#C88A4B" roughness={0.48} /></mesh>
+        <mesh position={[0, 0.145, 0]} rotation={[0, -0.22, 0]} castShadow><boxGeometry args={[0.56, 0.05, 0.22]} /><meshStandardMaterial color="#C88A4B" roughness={0.48} /></mesh>
         <mesh position={[0, 0.62, -0.35]}><boxGeometry args={[0.74, 0.38, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>
       </group>
     </group>

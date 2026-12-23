@@ -123,31 +123,31 @@ export function castAt(t: number, _cam: V3): Actor[] {
       break;
     }
     case 3: {
-      // S3 Proof: Wind-tunnel bench — smooth ball trails giant turbulent red wake
+      // S3 Proof: Wind-tunnel bench — Pip behind bench on left, smooth ball trails giant turbulent red wake
       out.push({
         id: id('pip'),
-        pos: [TUNNEL_POS[0] - 0.92, 0, TUNNEL_POS[2] - 0.42],
+        pos: [TUNNEL_POS[0] - 0.92, 0.14, TUNNEL_POS[2] - 1.12],
         facing: 1,
         ground: true,
-        s: 0.95,
+        s: 0.96,
         spec: mix(
           PIP,
           beats(t, [
             [0, 'intent', { look: 0.65 }],
             [T.giant, 'deadpan', { look: 0.72, brow: -0.25 }],
           ]),
-          { armR: 0.62, bendR: 35, armL: 0.3, lean: 0.08 },
+          { armR: 0.62, bendR: 35, armL: 0.3, lean: 0.06 },
           life(t, 0.9),
         ),
       });
       break;
     }
     case 4: {
-      // S4 Mechanism: Dimpled ball swaps in — Pip reacts with signature shock!
+      // S4 Mechanism: Dimpled ball swaps in — Pip reacts with signature shock cleanly clear of streamlines!
       const leanIn = act(t, T.trap + 0.35, 0.28, 0.18);
       out.push({
         id: id('pip'),
-        pos: [TUNNEL_POS[0] - 0.86, 0, TUNNEL_POS[2] - 0.42],
+        pos: [TUNNEL_POS[0] - 0.9, 0.14, TUNNEL_POS[2] - 1.12],
         facing: 1,
         ground: true,
         s: 0.96,
@@ -161,7 +161,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
             armR: lerp(0.55, 1.12, leanIn),
             bendR: lerp(28, 52, leanIn),
             armL: 0.35,
-            lean: lerp(0.06, 0.19, leanIn),
+            lean: lerp(0.04, 0.14, leanIn),
           },
           life(t, 1.3),
         ),
@@ -169,14 +169,14 @@ export function castAt(t: number, _cam: V3): Actor[] {
       break;
     }
     case 5: {
-      // S5 Closer + Ep 02 Tease: Lamp-lit workshop trophy shelf with dented ball & F1 wooden plank
+      // S5 Closer + Ep 02 Tease: Lamp-lit workshop trophy shelf with Pip cleanly behind bench
       const point = act(t, T.longer, 0.28, 0.16);
       out.push({
         id: id('pip'),
-        pos: [SHOP_POS[0] - 0.46, 0, SHOP_POS[2] - 0.55],
+        pos: [SHOP_POS[0] - 0.46, 0.14, SHOP_POS[2] - 1.08],
         facing: 1,
         ground: true,
-        s: 0.95,
+        s: 0.96,
         spec: mix(
           PIP,
           beats(t, [
@@ -187,7 +187,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
             armR: lerp(0.42, 1.32, point),
             bendR: lerp(26, 20, point),
             armL: 0.28,
-            lean: lerp(0.02, 0.08, point),
+            lean: lerp(0.02, 0.06, point),
           },
           life(t, 0.4),
         ),
