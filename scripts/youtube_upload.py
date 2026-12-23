@@ -91,7 +91,8 @@ def main() -> int:
     effective_privacy = args.privacy
     jitter_min = max(0, args.publish_jitter_min_min)
     jitter_max = max(jitter_min, args.publish_jitter_max_min)
-    if jitter_max > 0:
+    # Only attach publishAt when publishing publicly; keep private/unlisted test runs strictly non-public.
+    if jitter_max > 0 and args.privacy == "public":
         offset_min = random.randint(jitter_min, jitter_max)
         if offset_min > 0:
             publish_dt = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=offset_min)
