@@ -170,11 +170,11 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
           })}
         </group>
       )}
-      {/* Chalkboard raised cleanly above Pip's beanie pom-pom for S1/S2 */}
+      {/* Chalkboard raised cleanly above Kiggy's spiky hair for S1/S2 */}
       <group position={[0.42, 0, -2.15]} rotation={[0, -0.08, 0]}>
-        <mesh position={[-0.72, 1.65, 0]} castShadow><boxGeometry args={[0.08, 3.3, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-        <mesh position={[0.72, 1.65, 0]} castShadow><boxGeometry args={[0.08, 3.3, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-        <mesh position={[0, 2.95, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
+        <mesh position={[-0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
+        <mesh position={[0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
+        <mesh position={[0, 3.18, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
       </group>
       {/* Distant fairway flagstick + rounded trees for depth */}
       <group position={[2.8, groundY(2.8, -14), -14]}>

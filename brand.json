@@ -7,15 +7,25 @@
     "use_host": true,
     "name": "Kiggy",
     "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
+    "reference_image": "assets/references/kiggy_reference.jpg",
+    "adaptation_note": "Adapted from blocky 3D reference into our 2.5D Hybrid thick-outlined cartoon style (NOT exact 3D Roblox).",
     "head_shape": "wide bean",
     "head_tilt_deg": 3,
-    "hero_marker": "Burnt-amber knit beanie (#E06D22) with twin brass goggles + mustard-amber scarf (#F0A830)",
-    "costume": "Deep teal explorer jacket (#1D4E5F), dark trousers (#232B34), leather crossbody strap, brass snaps",
+    "hero_marker": "Spiky golden-blonde hair (#F5D245), forest-green & light-lime varsity jacket (#1E6B38 / #92C96B) with kiwi-fruit slice chest patch",
+    "costume": "Green-and-lime varsity letterman jacket with cream striped collar/hem, kiwi slice left-chest patch, blue denim jeans (#2D558A), black-and-white sneakers",
     "colors": {
       "head": "#FCF9F4",
-      "body": "#1D4E5F",
-      "accent": "#F0A830",
+      "hair": "#F5D245",
+      "body": "#1E6B38",
+      "sleeves": "#92C96B",
+      "trousers": "#2D558A",
+      "accent": "#83BE3F",
       "line": "#160C0E"
+    },
+    "npc_rules": {
+      "must_differ_from_kiggy": true,
+      "forbidden_for_npcs": ["spiky golden-blonde hair", "green/lime varsity jacket", "kiwi slice chest patch"],
+      "clothing_rule": "Every background/NPC character must wear role-appropriate clothes per script (apron, coat, suit, overalls, uniform, vest) in muted contrasting colors (slate, taupe, burgundy, navy, ochre, grey, brown)."
     },
     "default_expression": "smug (half eyes, smirk)",
     "signature_expression": "shock (ring eyes, o mouth)"

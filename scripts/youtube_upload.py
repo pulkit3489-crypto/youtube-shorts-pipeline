@@ -164,17 +164,23 @@ def main() -> int:
         print(f"Uploaded captions: {args.srt}")
 
     if first_comment:
-        if comment_delay_sec > 0:
-            print(f"Waiting {comment_delay_sec}s before posting top-level comment...")
-            time.sleep(comment_delay_sec)
-        cmt_body = {
-            "snippet": {
-                "videoId": video_id,
-                "topLevelComment": {"snippet": {"textOriginal": first_comment}},
+        if effective_privacy == "private" and not publish_at:
+            print("INFO: Skipping top-level comment on private draft (YouTube disables comments on private videos; post after making public).")
+        else:
+            if comment_delay_sec > 0:
+                print(f"Waiting {comment_delay_sec}s before posting top-level comment...")
+                time.sleep(comment_delay_sec)
+            cmt_body = {
+                "snippet": {
+                    "videoId": video_id,
+                    "topLevelComment": {"snippet": {"textOriginal": first_comment}},
+                }
             }
-        }
-        yt.commentThreads().insert(part="snippet", body=cmt_body).execute()
-        print("Posted top-level comment (pin manually in YouTube Studio if desired).")
+            try:
+                yt.commentThreads().insert(part="snippet", body=cmt_body).execute()
+                print("Posted top-level comment (pin manually in YouTube Studio if desired).")
+            except Exception as exc:
+                print(f"WARN: Could not post top-level comment ({type(exc).__name__}: {exc}). Video & captions are already uploaded.")
 
     return 0
 

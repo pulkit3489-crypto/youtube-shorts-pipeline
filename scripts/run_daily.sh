@@ -9,13 +9,14 @@ EP_DIR="${EP_DIR:-$ROOT_DIR/episodes/ep01-golf-dimples}"
 BUILD_DIR="$ROOT_DIR/build/current_episode"
 RENDER_DIR="$ROOT_DIR/renders"
 PRIVACY="${YT_PRIVACY:-private}"
+export PYTHONUNBUFFERED=1
 mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 
 echo "==> [1/5] Generating episode script & metadata"
 GEN_ARGS=(--out-dir "$BUILD_DIR")
 if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
-python3 "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
+python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
@@ -24,7 +25,7 @@ TTS_PITCH="${EDGE_TTS_PITCH:--2Hz}"
 # Keep exact 41-word narration aligned to ep01 cues.ts word indices (0..40)
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
 MIX_WAV="$EP_DIR/public/mix.wav"
-if python3 "$ROOT_DIR/scripts/build_edge_tts.py" \
+if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
   --text "$EP01_TEXT" \
   --voice "$TTS_VOICE" \
   --rate="$TTS_RATE" \
@@ -38,7 +39,7 @@ else
 fi
 
 echo "==> [3/5] Building SRT closed captions from synced words.json"
-python3 "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
+python3 -u "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
 
 echo "==> [4/5] Rendering Remotion vertical Short (1080x1920 @ 30fps) & QC"
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
@@ -54,7 +55,7 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
       npx remotion render src/index.ts Film "$OUT_MP4" --gl=swangle --crf=17 --props='{"noAudio":true}'
     )
   fi
-  python3 "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix missing or outside -14 LUFS target."
+  python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix missing or outside -14 LUFS target."
 else
   echo "    SKIP_RENDER=1 set; skipping render step."
 fi
@@ -76,7 +77,7 @@ UPLOAD_ARGS=(
   --comment-delay-max-sec "$COMMENT_DELAY_MAX_SEC"
 )
 if [[ -n "${YOUTUBE_REFRESH_TOKEN:-}" && -f "$OUT_MP4" ]]; then
-  python3 "$ROOT_DIR/scripts/youtube_upload.py" "${UPLOAD_ARGS[@]}"
+  python3 -u "$ROOT_DIR/scripts/youtube_upload.py" "${UPLOAD_ARGS[@]}"
 else
-  python3 "$ROOT_DIR/scripts/youtube_upload.py" "${UPLOAD_ARGS[@]}" --dry-run
+  python3 -u "$ROOT_DIR/scripts/youtube_upload.py" "${UPLOAD_ARGS[@]}" --dry-run
 fi

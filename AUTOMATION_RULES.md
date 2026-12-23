@@ -18,3 +18,8 @@ These rules apply whenever generating, rendering, scheduling, or uploading episo
 
 4. **Security & Secrets**
    - Never hardcode API keys or OAuth tokens in Git, chat, or `brand.json`. Keep them in `.env`, GitHub Secrets, or GCP Secret Manager.
+
+5. **Character Consistency & NPC Separation (`assets/references/kiggy_reference.jpg`)**
+   - **Kiggy** keeps one locked signature look across every episode (adapted into our 2.5D Hybrid thick-outlined cartoon style): spiky golden-blonde hair (`#F5D245`), forest-green & light-lime varsity jacket (`#1E6B38` / `#92C96B`) with the left-chest kiwi slice patch, blue denim jeans (`#2D558A`), and black-and-white sneakers.
+   - **Background / NPC characters** must never share Kiggy's spiky golden-blonde hair, green/lime varsity jacket, or kiwi patch. Dress every NPC in script-appropriate clothing (aprons, coats, suits, overalls, uniforms, vests) using muted contrasting palettes (`slate`, `taupe`, `burgundy`, `navy`, `ochre`, `grey`, `brown`) so Kiggy pops immediately in every frame.
+

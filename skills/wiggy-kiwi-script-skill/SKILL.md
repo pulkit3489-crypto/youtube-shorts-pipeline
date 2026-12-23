@@ -35,7 +35,7 @@ Mandatory beat rules:
 - **Narrator:** Free Edge TTS `en-US-AndrewNeural` (`--rate=+18% --pitch=-2Hz`) or commercially licensed ElevenLabs voice.
 - **Audio mix:** Crisp voice + subtle dark low drone bed (`-26 dB`), normalized to **`-14 LUFS`** (`<= -1 dBTP`).
 - **Captions:** Centered **1-word bold white** text with thick black outline (`Video.tsx`, `top: 1150`) synced via exact `words.json` timings; export `.srt` (4-word chunks) for YouTube `captions.insert`.
-- **Visual Contrast:** Alternate crisp daylight sets (`day`) with moody indigo/violet lit benches (`tunnel`) and warm tungsten lamp pools (`shop`), keeping Kiggy's burnt-amber beanie & brass goggles well-lit so his 2D expression pops on dark frames.
+- **Visual Contrast & Character Separation:** Alternate crisp daylight sets (`day`) with moody indigo/violet lit benches (`tunnel`) and warm tungsten lamp pools (`shop`), keeping **Kiggy**'s locked signature silhouette (`assets/references/kiggy_reference.jpg`: spiky golden-blonde hair `#F5D245`, green/lime varsity jacket `#1E6B38` / `#92C96B` with kiwi slice patch, blue jeans, black-and-white sneakers) well-lit in every frame. **Every background/NPC character** wears role-appropriate clothes per the script in muted contrasting palettes—never golden spiky hair, green/lime varsity jackets, or kiwi patches.
 
 ## 4. Honesty, Monetization & Channel Rules
 - Verify factual dates/numbers listed in `topics.json` (`facts_to_verify_before_publish`) before publishing publicly; clearly distinguish dramatized Kiggy scenes from historical facts.

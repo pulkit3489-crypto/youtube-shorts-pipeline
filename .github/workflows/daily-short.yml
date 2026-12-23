@@ -2,8 +2,11 @@ name: Daily YouTube Short Pipeline
 
 on:
   schedule:
-    # 03:30 UTC = 9:00 AM IST (+ 5-15 min random publishAt jitter via scripts/run_daily.sh)
-    - cron: "30 3 * * *"
+    # Two daily private-draft runs staying inside GitHub Actions 2,000 free min/month (~29 min/run -> ~1,740 min/mo):
+    # 03:00 UTC = 8:30 AM IST (finishes ~9:00 AM IST)
+    # 15:00 UTC = 8:30 PM IST (evening private draft batch)
+    - cron: "0 3 * * *"
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       episode_id:
@@ -16,6 +19,10 @@ on:
         default: "private"
         type: choice
         options: [private, unlisted, public]
+
+concurrency:
+  group: daily-short-render
+  cancel-in-progress: false
 
 jobs:
   build-and-publish:

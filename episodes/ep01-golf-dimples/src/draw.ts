@@ -748,6 +748,13 @@ function drawCharInner(g: CanvasRenderingContext2D, s: CharSpec) {
       g.fillStyle = '#5a3a22'; g.beginPath(); g.ellipse(fx + 5, fy + 4, 18, 7, 0, 0, 7); g.fill();
       g.fillStyle = SKIN; g.lineWidth = 4; g.beginPath(); g.ellipse(fx + 5, fy - 1, 15, 7.5, 0, 0, 7); g.fill(); g.stroke();
       g.strokeStyle = '#7A4A2A'; g.lineWidth = 5; g.beginPath(); g.moveTo(fx - 4, fy - 6); g.lineTo(fx + 10, fy + 4); g.moveTo(fx + 12, fy - 7); g.lineTo(fx + 2, fy + 4); g.stroke();
+    } else if (isPip(s)) { // Kiggy's black-and-white sneakers (white sole + toe cap, black upper)
+      const dir = side;
+      g.fillStyle = LINE; g.beginPath(); g.ellipse(fx + 4 * dir, fy + 1.5, 17, 9, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#1E2026'; g.beginPath(); g.ellipse(fx + 3 * dir, fy - 1, 14, 6.2, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#F7F6F2'; g.beginPath(); g.ellipse(fx + 9 * dir, fy + 0.2, 6.5, 4.4, 0, 0, Math.PI * 2); g.fill();
+      g.fillRect(fx - 10, fy + 2.5, 24, 3.6);
+      g.strokeStyle = LINE;
     } else if (s.boots) { // leather field boots: a toe cap, a thick hobnailed sole, polish catching the light
       const dir = side;
       g.fillStyle = LINE; g.beginPath(); g.ellipse(fx + 4 * dir, fy + 1, 17, 8.5, 0, 0, Math.PI * 2); g.fill();
