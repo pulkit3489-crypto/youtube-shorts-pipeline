@@ -2,7 +2,7 @@ name: Daily YouTube Short Pipeline
 
 on:
   schedule:
-    # 03:30 UTC = 9:00 AM IST (+ 0-15 min random publishAt jitter via scripts/run_daily.sh)
+    # 03:30 UTC = 9:00 AM IST (+ 5-15 min random publishAt jitter via scripts/run_daily.sh)
     - cron: "30 3 * * *"
   workflow_dispatch:
     inputs:
@@ -32,17 +32,26 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install system deps (ffmpeg + Chrome libs)
+      - name: Install system deps (ffmpeg)
+        timeout-minutes: 5
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -version | head -n 1
+          else
+            sudo apt-get update -o Acquire::Retries=3 -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
+          fi
 
       - name: Install Python deps
+        timeout-minutes: 5
         run: pip install -r requirements.txt
 
       - name: Install Remotion episode deps
+        timeout-minutes: 8
         working-directory: episodes/ep01-golf-dimples
-        run: npm ci || npm install --no-audit --no-fund
+        run: |
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+          npx remotion browser ensure
 
       - name: Run daily pipeline
         env:
