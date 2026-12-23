@@ -53,10 +53,12 @@ def get_youtube_service():
 
 
 def draft_reply_gemini(video_title: str, comment_text: str) -> str:
+    from urllib.error import HTTPError
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Missing GEMINI_API_KEY.")
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    preferred = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
     prompt = (
         "Write one short, friendly, natural YouTube reply (max 20 words, no hashtags, "
         "no emojis overload, no promotional pitch, never claim to be human) to a viewer "
@@ -64,23 +66,53 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
         f"Viewer comment: {comment_text}\n"
         "Return plain text only."
     )
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{model}:generateContent?key={api_key}"
-    )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.6, "maxOutputTokens": 80},
     }
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=45) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+    candidates = [preferred, "gemini-flash-latest"]
+    for i in range(len(candidates) + 1):
+        if i == len(candidates):
+            try:
+                with urllib.request.urlopen(
+                    f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=30
+                ) as resp:
+                    models = json.loads(resp.read().decode("utf-8")).get("models", [])
+                found = sorted(
+                    [
+                        m["name"].replace("models/", "")
+                        for m in models
+                        if "generateContent" in m.get("supportedGenerationMethods", [])
+                        and "flash" in m.get("name", "").lower()
+                        and not any(s in m["name"].lower() for s in ("image", "tts", "audio", "embedding", "lite", "exp", "preview"))
+                    ],
+                    reverse=True,
+                )
+                if found and found[0] not in candidates:
+                    candidates.append(found[0])
+                else:
+                    break
+            except Exception:
+                break
+        model = candidates[i]
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model}:generateContent?key={api_key}"
+        )
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+        except HTTPError as err:
+            if err.code != 404:
+                raise
+    return ""
 
 
 def parse_rfc3339(ts: str) -> dt.datetime:

@@ -19,10 +19,36 @@ BRAND_PATH = ROOT / "brand.json"
 SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
 
 
-def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
+def discover_flash_model(api_key: str) -> str | None:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
+    try:
+        with urllib.request.urlopen(url, timeout=30) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        print(f"WARN: Gemini ListModels failed: {type(exc).__name__}", file=sys.stderr)
+        return None
+    candidates = []
+    for m in data.get("models", []):
+        name = m.get("name", "").replace("models/", "")
+        methods = m.get("supportedGenerationMethods", [])
+        if "generateContent" not in methods or "flash" not in name.lower():
+            continue
+        if any(skip in name.lower() for skip in ("image", "tts", "audio", "embedding", "lite", "exp", "preview")):
+            continue
+        candidates.append(name)
+    if not candidates:
+        candidates = [
+            m.get("name", "").replace("models/", "")
+            for m in data.get("models", [])
+            if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m.get("name", "").lower()
+            and not any(skip in m.get("name", "").lower() for skip in ("image", "tts", "audio", "embedding"))
+        ]
+    # Prefer newest stable flash alias/version first
+    candidates.sort(reverse=True)
+    return candidates[0] if candidates else None
+
+
+def _post_gemini(api_key: str, model: str, prompt: str) -> str:
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent?key={api_key}"
@@ -40,6 +66,30 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
     with urllib.request.urlopen(req, timeout=90) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     return data["candidates"][0]["content"]["parts"][0]["text"]
+
+
+def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
+    from urllib.error import HTTPError
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
+    tried = []
+    for candidate in (model, "gemini-flash-latest"):
+        if candidate in tried:
+            continue
+        tried.append(candidate)
+        try:
+            return _post_gemini(api_key, candidate, prompt)
+        except HTTPError as err:
+            if err.code != 404:
+                raise
+            print(f"WARN: Gemini model '{candidate}' returned 404; trying next.", file=sys.stderr)
+    discovered = discover_flash_model(api_key)
+    if discovered and discovered not in tried:
+        print(f"Using discovered Gemini model: {discovered}", file=sys.stderr)
+        return _post_gemini(api_key, discovered, prompt)
+    raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, discovered: {discovered}).")
 
 
 def build_prompt(topic: dict, brand: dict, skill_excerpt: str, channel_skill: str = "") -> str:
@@ -111,10 +161,25 @@ def main() -> int:
         }
     else:
         model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-        raw = call_gemini(build_prompt(topic, brand, skill_text, channel_skill_text), model=model)
-        episode = json.loads(raw)
-        episode["id"] = topic["id"]
-        episode["topic"] = topic
+        try:
+            raw = call_gemini(build_prompt(topic, brand, skill_text, channel_skill_text), model=model)
+            episode = json.loads(raw)
+            episode["id"] = topic["id"]
+            episode["topic"] = topic
+        except Exception as exc:
+            print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); falling back to topics.json metadata.", file=sys.stderr)
+            episode = {
+                "id": topic["id"],
+                "title": topic.get("short_title") or topic["title"],
+                "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
+                "tags": ["shorts", "science", "engineering", "animation", "Pip", "WiggyKiwi"],
+                "first_comment": topic["pinned_comment_draft"],
+                "narration_plain": topic.get("hidden_mechanism", ""),
+                "narration_directed": topic.get("hidden_mechanism", ""),
+                "shots": [],
+                "honesty_note": topic.get("facts_to_verify_before_publish", []),
+                "topic": topic,
+            }
 
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
     (out_dir / "script.md").write_text(
