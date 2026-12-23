@@ -2,7 +2,7 @@
   {
     "id": "ep01-golf-dimples",
     "status": "wip_paused",
-    "short_title": "Dented Ball ⛳",
+    "short_title": "Dented Ball \u26f3",
     "title": "Why Golfers Smashed Brand-New Balls",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -19,7 +19,7 @@
   {
     "id": "ep02-f1-skid-plank",
     "status": "queued",
-    "short_title": "Wooden Speed 🪵",
+    "short_title": "Wooden Speed \ud83e\udeb5",
     "title": "The Wooden Plank Under Every F1 Car",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -28,7 +28,7 @@
     "previous_trophy_prop": "dented_golf_ball",
     "new_trophy_prop": "wooden_f1_plank",
     "next_episode_teaser": "heavy_anchor_chain",
-    "pinned_comment_draft": "Look closely at Pip's shelf—spot the ball from Episode 1? Next episode goes underwater with a weirdly heavy chain.",
+    "pinned_comment_draft": "Look closely at Pip's shelf\u2014spot the ball from Episode 1? Next episode goes underwater with a weirdly heavy chain.",
     "facts_to_verify_before_publish": [
       "Verify exact FIA Technical Regulation plank thickness (mm), max allowed wear (mm), material (Jabroc/permali/titanium skid blocks), and year introduced (1994)."
     ]
@@ -36,7 +36,7 @@
   {
     "id": "ep03-anchor-chain",
     "status": "queued",
-    "short_title": "Heavy Truth ⚓",
+    "short_title": "Heavy Truth \u2693",
     "title": "Why Ships Trust Heavy Chain Over Anchors",
     "story_type": "Type E: Build Chain",
     "hook_formula": "D: Too-simple start",
@@ -53,7 +53,7 @@
   {
     "id": "ep04-round-plane-windows",
     "status": "queued",
-    "short_title": "Square Trap ✈️",
+    "short_title": "Square Trap \u2708\ufe0f",
     "title": "Why Square Airplane Windows Were Deadly",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -62,7 +62,7 @@
     "previous_trophy_prop": "heavy_anchor_chain",
     "new_trophy_prop": "round_plane_window",
     "next_episode_teaser": "tuned_mass_damper",
-    "pinned_comment_draft": "Rounded corners aren't just aesthetics—they literally stop aluminum tearing mid-air.",
+    "pinned_comment_draft": "Rounded corners aren't just aesthetics\u2014they literally stop aluminum tearing mid-air.",
     "facts_to_verify_before_publish": [
       "Verify exact 1954 de Havilland Comet investigation findings (stress concentration at square window/ADF hatch cutouts)."
     ]
@@ -70,7 +70,7 @@
   {
     "id": "ep05-skyscraper-pendulum",
     "status": "queued",
-    "short_title": "Sky Pendulum 🏙️",
+    "short_title": "Sky Pendulum \ud83c\udfd9\ufe0f",
     "title": "The Giant Gold Ball Inside a Skyscraper",
     "story_type": "Type B: Inside the System",
     "hook_formula": "C: Status mismatch",
@@ -82,6 +82,176 @@
     "pinned_comment_draft": "That's 5 hidden fixes on Pip's shelf! Which one surprised you most?",
     "facts_to_verify_before_publish": [
       "Verify exact mass (metric tons/short tons) and floor range of the Taipei 101 tuned mass damper from official tower documentation."
+    ]
+  },
+  {
+    "id": "ep06-tiny-jeans-pocket",
+    "status": "queued",
+    "short_title": "Tiny Pocket \ud83d\udc56",
+    "title": "Why Every Pair of Jeans Has a Tiny Useless Pocket",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Originally sewn in 1873 as a fitted pocket-watch slot so working miners and cowboys wouldn't crack expensive watches.",
+    "looks_wrong": "Sewing a pocket too small for a hand or phone onto millions of jeans every year.",
+    "previous_trophy_prop": "tuned_mass_damper",
+    "new_trophy_prop": "brass_pocket_watch",
+    "next_episode_teaser": "rumble_strip_block",
+    "pinned_comment_draft": "Did you ever actually store anything in that tiny pocket? Next up on Pip's shelf: why highways carve angry grooves on the edge.",
+    "facts_to_verify_before_publish": [
+      "Verify Levi Strauss 1873 watch pocket origin from Levi Strauss & Co. archives."
+    ]
+  },
+  {
+    "id": "ep07-rumble-strips",
+    "status": "queued",
+    "short_title": "Noisy Stripes \ud83d\udee3\ufe0f",
+    "title": "Why Engineers Deliberately Wrecked the Edge of Highways",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Grinding evenly spaced grooves into smooth asphalt shakes the tire and turns the entire car body into a loud alarm horn for drowsy drivers.",
+    "looks_wrong": "Carving rough bumpy dents into brand-new smooth highway shoulders.",
+    "previous_trophy_prop": "brass_pocket_watch",
+    "new_trophy_prop": "rumble_strip_block",
+    "next_episode_teaser": "aircraft_wing_rib",
+    "pinned_comment_draft": "Those bumps aren't bad paving\u2014they're a lifesaving horn built right into the road.",
+    "facts_to_verify_before_publish": [
+      "Verify standard FHWA rumble strip spacing/depth and crash reduction stats before publishing."
+    ]
+  },
+  {
+    "id": "ep08-lightening-holes",
+    "status": "queued",
+    "short_title": "Hollow Wings \u2708\ufe0f",
+    "title": "Why Airplane Makers Drill Giant Holes Inside Solid Metal",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Flanged lightening holes remove low-stress metal weight while the raised rim keeps stiffness high enough to carry bending loads.",
+    "looks_wrong": "Punching massive holes straight through the skeleton of an airplane wing.",
+    "previous_trophy_prop": "rumble_strip_block",
+    "new_trophy_prop": "aircraft_wing_rib",
+    "next_episode_teaser": "lighthouse_spiral_paint",
+    "pinned_comment_draft": "Spot the rumble strip from Ep 07 on Pip's shelf? Next: why a tower wore candy stripes.",
+    "facts_to_verify_before_publish": [
+      "Verify aircraft structural engineering term 'flanged lightening holes' and standard load path explanation."
+    ]
+  },
+  {
+    "id": "ep09-lighthouse-stripes",
+    "status": "queued",
+    "short_title": "Candy Tower \ud83d\uddfc",
+    "title": "Why Lighthouses Were Painted Like Giant Candy Canes",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "A lamp is invisible at noon, so unique painted daymarks let sailors identify which exact tower they're passing in broad daylight.",
+    "looks_wrong": "Painting serious stone safety towers with loud circus spirals and checkers.",
+    "previous_trophy_prop": "aircraft_wing_rib",
+    "new_trophy_prop": "striped_lighthouse_model",
+    "next_episode_teaser": "spiral_stair_step",
+    "pinned_comment_draft": "Daytime lighthouses don't sell light\u2014they sell patterns.",
+    "facts_to_verify_before_publish": [
+      "Verify Outer Banks Cape Hatteras/Bodie Island/Cape Lookout NPS daymark history (1870s)."
+    ]
+  },
+  {
+    "id": "ep10-spiral-stairs-clockwise",
+    "status": "queued",
+    "short_title": "Right Turn \ud83c\udff0",
+    "title": "Why Medieval Castle Stairs Almost Always Curve One Way",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "C: Status mismatch",
+    "hidden_mechanism": "Traditional explanation claims clockwise ascending spirals hinder right-handed attackers while helping defenders swing downhill\u2014though historians note uneven evidence and left-handed builds.",
+    "looks_wrong": "Forcing builders to curve narrow stone staircases painfully tight in one direction.",
+    "previous_trophy_prop": "striped_lighthouse_model",
+    "new_trophy_prop": "stone_stair_wedge",
+    "next_episode_teaser": "earth_pin_plug",
+    "pinned_comment_draft": "History alert: historians actually debate how universal the sword-arm rule really was\u2014what do you think?",
+    "facts_to_verify_before_publish": [
+      "Verify modern architectural historians' debate on clockwise castle spiral stairs (myth vs partial truth) and frame honestly with 'legend says'."
+    ]
+  },
+  {
+    "id": "ep11-ground-pin-longer",
+    "status": "queued",
+    "short_title": "Longest Pin \ud83d\udd0c",
+    "title": "Why One Metal Prong on Your Plug Is Always Longer",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "First-make, last-break earth pin connects ground safety BEFORE live power touches and disconnects it LAST when pulling the plug out.",
+    "looks_wrong": "Making one prong awkwardly stick out longer than the other two.",
+    "previous_trophy_prop": "stone_stair_wedge",
+    "new_trophy_prop": "earth_pin_plug",
+    "next_episode_teaser": "ship_bulbous_bow",
+    "pinned_comment_draft": "Check your charger plug right now\u2014you can't unsee the safety gap.",
+    "facts_to_verify_before_publish": [
+      "Verify BS 1363 / NEMA 5-15 earth pin first-make/last-break timing specification."
+    ]
+  },
+  {
+    "id": "ep12-bulbous-bow",
+    "status": "queued",
+    "short_title": "Ship Nose \ud83d\udea2",
+    "title": "Why Giant Ships Have a Weird Bulb Underwater",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "A protruding underwater bulb generates a counter-wave that partially cancels the ship's bow wave, cutting wave-making drag and fuel burn.",
+    "looks_wrong": "Welding a giant round potato nose onto a sleek pointed cargo ship.",
+    "previous_trophy_prop": "earth_pin_plug",
+    "new_trophy_prop": "ship_bulbous_bow",
+    "next_episode_teaser": "train_coned_wheel",
+    "pinned_comment_draft": "Two waves colliding at the exact wrong time can cancel each other out\u2014free fuel savings.",
+    "facts_to_verify_before_publish": [
+      "Verify David Taylor / USS Delaware (1910) bulbous bow wave-cancellation history and typical fuel reduction ranges."
+    ]
+  },
+  {
+    "id": "ep13-coned-train-wheels",
+    "status": "queued",
+    "short_title": "No Steering \ud83d\ude86",
+    "title": "How Trains Turn Corners Without a Steering Wheel",
+    "story_type": "Type B: Inside the System",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Slightly cone-shaped wheels locked to a solid axle naturally ride a larger circumference on the outside rail and smaller on the inside rail, self-centering around turns.",
+    "looks_wrong": "Slanting heavy steel wheels into subtle cones instead of flat cylinders.",
+    "previous_trophy_prop": "ship_bulbous_bow",
+    "new_trophy_prop": "train_coned_wheel",
+    "next_episode_teaser": "bridge_expansion_comb",
+    "pinned_comment_draft": "No steering wheel, no differential\u2014just clever geometry.",
+    "facts_to_verify_before_publish": [
+      "Verify standard rail wheel taper ratio (e.g., 1:20 or 1:40) from railway engineering references."
+    ]
+  },
+  {
+    "id": "ep14-bridge-gaps",
+    "status": "queued",
+    "short_title": "Broken Bridge \ud83c\udf09",
+    "title": "Why Engineers Leave Giant Metal Gaps Across Bridges",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Steel and concrete expand in summer heat and shrink in winter cold; finger expansion joints let the deck breathe instead of buckling upward.",
+    "looks_wrong": "Sawing frightening jagged cracks straight across the road over a river.",
+    "previous_trophy_prop": "train_coned_wheel",
+    "new_trophy_prop": "bridge_expansion_comb",
+    "next_episode_teaser": "wavy_brick_wall",
+    "pinned_comment_draft": "That clunk-clunk sound on bridges is literally keeping the road from ripping itself apart.",
+    "facts_to_verify_before_publish": [
+      "Verify thermal expansion formula/magnitude for a typical steel or concrete bridge span."
+    ]
+  },
+  {
+    "id": "ep15-crinkle-crankle-wall",
+    "status": "queued",
+    "short_title": "Wavy Wall \ud83e\uddf1",
+    "title": "Why This Wavy Brick Wall Uses Less Brick Than a Straight One",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Status mismatch",
+    "hidden_mechanism": "Alternating arches brace each other against tipping winds, allowing a single-brick-thick serpentine wall to stand strong using fewer bricks overall than a double-thick straight wall with buttresses.",
+    "looks_wrong": "Building a longer zig-zag garden wall just to save money on bricks.",
+    "previous_trophy_prop": "bridge_expansion_comb",
+    "new_trophy_prop": "wavy_brick_wall",
+    "next_episode_teaser": "dented_golf_ball",
+    "pinned_comment_draft": "Season 1 finale on Pip's shelf! Spot all 15 hidden physics tricks?",
+    "facts_to_verify_before_publish": [
+      "Verify Suffolk crinkle-crankle wall brick savings (compared to double-wythe straight wall with piers) before publishing."
     ]
   }
 ]
