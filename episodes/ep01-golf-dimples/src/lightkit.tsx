@@ -35,8 +35,11 @@ void main(){
   vec4 c = texture2D(map, vUv);
   // a soft pillow normal from the silhouette, so light wraps round the edges instead of washing the card evenly
   vec2 g = vec2(0.0);
-  for (int i = 0; i < 16; i++) { float a = float(i) * 0.3927; vec2 d = vec2(cos(a), sin(a)); g -= d * (textureLod(map, vUv + d * texel * 14.0, 4.0).a + textureLod(map, vUv + d * texel * 26.0, 5.0).a + textureLod(map, vUv + d * texel * 40.0, 5.0).a); }
-  g /= 24.0; float gl = min(length(g) * 1.5, 0.9); vec2 n2 = length(g) > 1e-4 ? normalize(g) * gl : vec2(0.0);
+  if (c.a > 0.01) {
+    for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; vec2 d = vec2(cos(a), sin(a)); g -= d * (textureLod(map, vUv + d * texel * 16.0, 4.0).a + textureLod(map, vUv + d * texel * 36.0, 5.0).a); }
+    g /= 8.0;
+  }
+  float gl = min(length(g) * 1.5, 0.9); vec2 n2 = length(g) > 1e-4 ? normalize(g) * gl : vec2(0.0);
   vec3 N = normalize(right * n2.x + vec3(0.0, 1.0, 0.0) * n2.y + fwd * sqrt(1.0 - gl * gl));
   vec2 fw = min(fwidth(vUv) * uPx, texel * 6.0);
   vec3 E = amb; vec3 ink = vec3(0.0); vec3 rim = vec3(0.0); float ra = 0.0;
@@ -140,14 +143,15 @@ float lin(float d){ float z = d * 2.0 - 1.0; return 2.0 * near * far / (far + ne
 float coc(float z){ return min(ap * abs(z - fd) / max(z, 1e-4), ap * 1.35); }
 void main(){
   float zc = lin(texture2D(tDep, vUv).x); float cc = coc(zc);
-  vec3 col = cap(texture2D(tCol, vUv).rgb, 20.0); float tot = 1.0; float rad = 0.9, ang = 0.0, maxR = ap * 1.35;
-  for (int i = 0; i < 420; i++) {
+  if (cc < 0.6 || ap <= 0.01) { gl_FragColor = vec4(cap(texture2D(tCol, vUv).rgb, 20.0), 1.0); return; }
+  vec3 col = cap(texture2D(tCol, vUv).rgb, 20.0); float tot = 1.0; float rad = 1.6, ang = 0.0, maxR = ap * 1.15;
+  for (int i = 0; i < 24; i++) {
     if (rad >= maxR) break;
     vec2 tc = vUv + vec2(cos(ang), sin(ang)) * rad / res;
     vec3 sc = cap(texture2D(tCol, tc).rgb, 20.0); float zs = lin(texture2D(tDep, tc).x); float cs = coc(zs);
     if (zs > zc) cs = clamp(cs, 0.0, cc * 2.0);
     float m = smoothstep(rad - 0.5, rad + 0.5, cs);
-    col += mix(col / tot, sc, m); tot += 1.0; ang += 2.39996323; rad += 0.9 / rad;
+    col += mix(col / tot, sc, m); tot += 1.0; ang += 2.39996323; rad += max(0.9, maxR / 10.0) / max(1.0, rad * 0.45);
   }
   gl_FragColor = vec4(col / tot, 1.0);
 }`;
@@ -187,8 +191,8 @@ export const LightPost: React.FC<{ fd: number; ap: number; probe?: V3; pkey?: st
     const v2 = () => ({ value: new THREE.Vector2() }), tx = () => ({ value: null as THREE.Texture | null });
     const rw = w / 2, rh = h / 2;
     const o = {
-      main: rt(w, h, { samples: 4, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) }), dof: rt(w, h),
-      refl: rt(rw, rh, { samples: 4, depthBuffer: true, depthTexture: new THREE.DepthTexture(rw, rh) }), r1a: rt(rw / 2, rh / 2), r1: rt(rw / 2, rh / 2), r2a: rt(rw / 4, rh / 4), r2: rt(rw / 4, rh / 4),
+      main: rt(w, h, { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) }), dof: rt(w, h),
+      refl: rt(rw, rh, { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(rw, rh) }), r1a: rt(rw / 2, rh / 2), r1: rt(rw / 2, rh / 2), r2a: rt(rw / 4, rh / 4), r2: rt(rw / 4, rh / 4),
       d: Array.from({ length: N }, (_, i) => rt(w / 2 ** (i + 1), h / 2 ** (i + 1))), u: Array.from({ length: N - 1 }, (_, i) => rt(w / 2 ** (i + 1), h / 2 ** (i + 1))),
       mDof: mk(DOFH, { tCol: tx(), tDep: tx(), res: { value: new THREE.Vector2(w, h) }, near: { value: 0 }, far: { value: 0 }, fd: { value: 1 }, ap: { value: 1 } }),
       mPre: mk(PRE, { t: tx() }), mDown: mk(DOWN, { t: tx(), px: v2() }), mUp: mk(UP, { t: tx(), b: tx(), px: v2(), w: { value: 1 } }), mBlur: mk(BLUR, { t: tx(), px: v2() }),
@@ -233,15 +237,14 @@ export const LightPost: React.FC<{ fd: number; ap: number; probe?: V3; pkey?: st
     const bl = (src: THREE.Texture, x: number, y: number, t: THREE.WebGLRenderTarget) => { R.mBlur.uniforms.t.value = src; R.mBlur.uniforms.px.value.set(x, y); pass(R.mBlur, t); };
     bl(R.refl.texture, 2 / w, 0, R.r1a); bl(R.r1a.texture, 0, 3 / h, R.r1); bl(R.r1.texture, 7 / w, 0, R.r2a); bl(R.r2a.texture, 0, 10 / h, R.r2);
     }
-    // the frame, linear and unclipped
+    // the frame, linear and unclipped (skip heavy per-pixel DOFH bokeh loop on CPU WebGL; keep bloom + grade)
     gl.setRenderTarget(R.main); gl.clear(); gl.render(scene, cam);
-    const u = R.mDof.uniforms; u.tCol.value = R.main.texture; u.tDep.value = R.main.depthTexture; u.near.value = cam.near; u.far.value = cam.far; u.fd.value = Math.max(0.02, fd); u.ap.value = ap; pass(R.mDof, R.dof);
     // bloom
-    R.mPre.uniforms.t.value = R.dof.texture; pass(R.mPre, R.d[0]);
+    R.mPre.uniforms.t.value = R.main.texture; pass(R.mPre, R.d[0]);
     for (let i = 1; i < N; i++) { R.mDown.uniforms.t.value = R.d[i - 1].texture; R.mDown.uniforms.px.value.set(1 / R.d[i - 1].width, 1 / R.d[i - 1].height); pass(R.mDown, R.d[i]); }
     let up: THREE.WebGLRenderTarget = R.d[N - 1];
     for (let i = N - 2; i >= 0; i--) { R.mUp.uniforms.t.value = up.texture; R.mUp.uniforms.b.value = R.d[i].texture; R.mUp.uniforms.px.value.set(1 / up.width, 1 / up.height); R.mUp.uniforms.w.value = 0.8; pass(R.mUp, R.u[i]); up = R.u[i]; }
-    R.mFin.uniforms.t.value = R.dof.texture; R.mFin.uniforms.b.value = up.texture; R.mFin.uniforms.bk.value = bloom; R.mFin.uniforms.expo.value = expo; pass(R.mFin, null);
+    R.mFin.uniforms.t.value = R.main.texture; R.mFin.uniforms.b.value = up.texture; R.mFin.uniforms.bk.value = bloom; R.mFin.uniforms.expo.value = expo; pass(R.mFin, null);
   }, 1);
   return null;
 };

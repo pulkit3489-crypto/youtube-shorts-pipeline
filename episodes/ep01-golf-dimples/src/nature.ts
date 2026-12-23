@@ -55,28 +55,14 @@ export const skyMaterial = (p: SkyP) => new THREE.ShaderMaterial({
   fragmentShader: /* glsl */`
     uniform vec3 uZen, uHor, uSunCol, uBelly, uSun; uniform float uCover, uBase, uThick, uScale, uDens; uniform vec2 uOff;
     varying vec3 vDir;
-    float h3(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-    float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.0-2.0*f);
-      return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
-                 mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); }
-    float fbm(vec3 p, int oc){ float s = 0.0, a = 0.5; for (int i = 0; i < 6; i++){ if (i >= oc) break; s += a*n3(p); p = p*2.03 + vec3(1.7,9.2,3.1); a *= 0.5; } return s; }
-    // coverage: where the clouds are (2D, low frequency, domain-warped so the patches streak and curl) -> 0..1
-    float cov(vec2 q){
-      vec2 w = vec2(fbm(vec3(q * 0.7, 1.3), 3), fbm(vec3(q * 0.7 + 5.2, 2.1), 3));
-      float lf = fbm(vec3(q * vec2(0.5, 0.8) + uOff + (w - 0.5) * 1.1, 0.5), 5);
-      return smoothstep(1.0 - uCover - 0.04, 1.0 - uCover + 0.26, lf);
-    }
-    float dens(vec3 p, float c){
-      float h = clamp((p.y - uBase) / uThick, 0.0, 1.0);
-      float hb = h + (n3(p * 3.0 + 7.0) - 0.5) * 0.18;           // ragged base, not a flat shelf
-      float top = 0.2 + 0.8 * c;
-      float prof = smoothstep(0.0, 0.12, hb) * (1.0 - smoothstep(top * 0.5, top, h));
-      float d = c * prof;
-      vec3 q = vec3(p.x * 0.6, p.y, p.z) * 5.6 * uScale + vec3(uOff.x, 0.0, uOff.y);
-      float det = fbm(q, 5);
-      float det2 = fbm(p * 17.0 + 3.1, 3);
-      d = d - (1.0 - det) * (0.5 - 0.15 * h) - (1.0 - det2) * 0.16;
-      return clamp(d * 4.0, 0.0, 1.0) * uDens;
+    float h2(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float n2(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x),
+                 mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y); }
+    float fbm2s(vec2 p){
+      float s = 0.0, a = 0.5;
+      for (int i = 0; i < 4; i++) { s += a * n2(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+      return s;
     }
     void main(){
       vec3 d = normalize(vDir);
@@ -85,42 +71,24 @@ export const skyMaterial = (p: SkyP) => new THREE.ShaderMaterial({
       float sd = max(dot(d, uSun), 0.0);
       sky += uSunCol * (pow(sd, 900.0) * 1.2 + pow(sd, 18.0) * 0.10 + pow(sd, 4.0) * 0.05);
       vec3 col = sky;
-      if (d.y > 0.012) {
-        float t0 = uBase / d.y, t1 = (uBase + uThick) / d.y;
-        float maxT = 60.0;
-        if (t0 < maxT) {
-          t1 = min(t1, t0 + 3.0);
-          const int N = 72;
-          float dt = (t1 - t0) / float(N);
-          float j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);
-          float T = 1.0; vec3 acc = vec3(0.0);
-          float g = 0.35; float ph = (1.0 - g*g) / pow(1.0 + g*g - 2.0*g*dot(d,uSun), 1.5) * 0.25 + 0.75;
-          for (int i = 0; i < N; i++){
-            float t = t0 + (float(i) + j) * dt;
-            vec3 p = d * t * uScale; p.y = d.y * t;
-            float c = cov(p.xz);
-            if (c < 0.01) continue;
-            float de = dens(p, c);
-            if (de < 0.004) continue;
-            // light march toward the sun
-            float od = 0.0;
-            for (int k = 1; k <= 5; k++){ vec3 q = p + uSun * (0.035 * float(k) * float(k)); od += dens(q, cov(q.xz)) * 0.06 * float(k); }
-            float hh = clamp((p.y - uBase) / uThick, 0.0, 1.0);
-            float lit = exp(-od * 3.2) ;
-            float powder = 1.0 - exp(-de * 6.0);
-            vec3 amb = mix(uBelly, mix(uZen, vec3(1.0), 0.6), smoothstep(0.0, 0.9, hh));
-            vec3 s = uSunCol * lit * ph * mix(0.75, 1.1, powder) * 0.95 + amb * 0.72;
-            float a = 1.0 - exp(-de * dt * 26.0);
-            acc += T * a * s;
-            T *= 1.0 - a;
-            if (T < 0.02) break;
-          }
-          float fade = exp(-t0 * 0.055);                         // far clouds sink into the horizon haze
-          vec3 cl = acc + T * sky;
-          col = mix(sky, cl, fade);
+      if (d.y > 0.02 && uCover > 0.01) {
+        float t0 = uBase / d.y;
+        if (t0 < 40.0) {
+          vec2 q = d.xz * t0 * 0.65 * uScale + uOff;
+          vec2 w = vec2(fbm2s(q * 0.55 + vec2(1.3, 0.7)), fbm2s(q * 0.55 + vec2(5.2, 2.1)));
+          float lf = fbm2s(q + (w - 0.5) * 0.9);
+          float cov = smoothstep(1.0 - uCover - 0.08, 1.0 - uCover + 0.28, lf);
+          float det = fbm2s(q * 2.7 + vec2(3.1, -1.7));
+          float alpha = clamp((cov * (0.72 + 0.45 * det)) * uDens, 0.0, 1.0);
+          vec2 sd2 = normalize(uSun.xz + vec2(1e-4)) * 0.18;
+          float litN = fbm2s(q + sd2 + (w - 0.5) * 0.9);
+          float lit = clamp(0.55 + (lf - litN) * 3.8 + sd * 0.22, 0.0, 1.0);
+          vec3 cloudTop = mix(vec3(1.0), uSunCol, 0.35);
+          vec3 cCol = mix(uBelly, cloudTop, smoothstep(0.15, 0.9, lit));
+          float fade = exp(-t0 * 0.065);
+          col = mix(sky, cCol, alpha * fade * 0.92);
         }
       }
-      // keep the horizon band milky
       col = mix(col, uHor, smoothstep(0.08, 0.0, abs(d.y)) * 0.5);
       gl_FragColor = vec4(col, 1.0);
     }`,

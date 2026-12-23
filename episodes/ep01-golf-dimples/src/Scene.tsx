@@ -88,17 +88,15 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
       <primitive object={sunTarget} position={[look.x, look.y, look.z]} />
       <directionalLight target={sunTarget} position={[look.x + sd[0] * sDist, look.y + sd[1] * sDist, look.z + sd[2] * sDist]}
         intensity={pal.sunI * 1.12} color={pal.sun} castShadow
-        shadow-mapSize-width={4096} shadow-mapSize-height={4096} shadow-normalBias={0.02}
+        shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-normalBias={0.02}
         shadow-camera-left={-sc} shadow-camera-right={sc} shadow-camera-top={sc} shadow-camera-bottom={-sc}
-        shadow-camera-near={sDist - 300} shadow-camera-far={sDist + 300} shadow-bias={-0.0004} shadow-radius={2.5} />
+        shadow-camera-near={sDist - 300} shadow-camera-far={sDist + 300} shadow-bias={-0.0004} shadow-radius={2.0} />
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={i === 0}
-        shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-bias={-0.0015} shadow-radius={3} shadow-camera-near={0.05} shadow-camera-far={40} />)}
+        shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.5} shadow-camera-near={0.05} shadow-camera-far={40} />)}
       <World t={t} cam={c.p} actors={actors} />
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
-      {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp}
-        probe={tod === 'tunnel' ? [TUNNEL_BALL_SMOOTH[0], TUNNEL_BALL_SMOOTH[1], TUNNEL_BALL_SMOOTH[2] + 1.2] : undefined}
-        pkey={tod === 'tunnel' ? 'tunnel' : undefined} metal={1.2} />}
+      {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}
     </>
   );
 };

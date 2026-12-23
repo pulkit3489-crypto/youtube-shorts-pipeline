@@ -67,7 +67,7 @@ const signTex = (key: string, bg: string, border: string, title: string, sub?: s
     g.lineWidth = 14;
     g.strokeRect(12, 12, 488, 256);
     g.fillStyle = txtCol;
-    g.font = '800 58px sans-serif';
+    g.font = '800 46px sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(title, 256, sub ? 112 : 142);
@@ -117,7 +117,7 @@ const SunGlow: React.FC<{ t: number; cam: V3 }> = ({ t, cam }) => {
 // ---------------------------------------------------------------- Set A: Golf Fairway Tee Box (S1, S2)
 const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(110, 110, 110, 110);
+    const g = new THREE.PlaneGeometry(110, 110, 48, 48);
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i)));
@@ -335,7 +335,7 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[] }> = ({ t, ca
   const tod = todOf(shotNo(t));
   return (
     <>
-      <Sky t={t} cam={cam} />
+      {tod === 'day' && <Sky t={t} cam={cam} />}
       {tod === 'day' && <SunGlow t={t} cam={cam} />}
       <GolfSet t={t} />
       <WindTunnelSet t={t} />

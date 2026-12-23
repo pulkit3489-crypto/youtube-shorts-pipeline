@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# End-to-end daily orchestrator for "Looks Stupid. Works." (Pip series)
+# End-to-end daily orchestrator for "Looks Stupid. Works." (Kiggy series)
 # Works inside GitHub Actions, Cloud Run Jobs (with Cloud Scheduler), or local/VPS cron.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

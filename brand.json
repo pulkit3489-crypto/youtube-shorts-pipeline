@@ -5,7 +5,7 @@
   },
   "host": {
     "use_host": true,
-    "name": "Pip",
+    "name": "Kiggy",
     "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
     "head_shape": "wide bean",
     "head_tilt_deg": 3,
@@ -21,12 +21,13 @@
     "signature_expression": "shock (ring eyes, o mouth)"
   },
   "voice": {
-    "provider": "ElevenLabs",
-    "voice_name": "",
-    "voice_id": "",
-    "model": "eleven_v3",
+    "provider": "Edge TTS",
+    "voice_name": "en-US-AndrewNeural",
+    "voice_id": "en-US-AndrewNeural",
+    "rate": "+18%",
+    "pitch": "-2Hz",
     "accent": "American",
-    "persona": "young adult male, warm and conversational, like telling a friend something wild",
+    "persona": "young adult male, fast and conversational, curious physics storyteller",
     "language": "English",
     "commercial_use_confirmed": false
   },

@@ -95,7 +95,7 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
 def build_prompt(topic: dict, brand: dict, skill_excerpt: str, channel_skill: str = "") -> str:
     return f"""You are writing the next vertical animated YouTube Short (1080x1920, 30 fps)
 for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-series "Looks Stupid. Works." starring recurring host Pip, combining engineering reveals with high-retention mystery pacing.
+series "Looks Stupid. Works." starring recurring host Kiggy, combining real-world physical engineering reveals with high-retention mystery pacing.
 
 HOST / BRAND CONFIG:
 {json.dumps(brand, indent=2)}
@@ -116,7 +116,7 @@ Return STRICT JSON with keys:
 - "first_comment": engaging top-level comment linking back to previous_trophy_prop and teasing next_episode_teaser
 - "narration_plain": clean 45-60s script (approx 160-200 words, short sentences, Frame 1 hook under 18 words, silence beat before reveal, no "did you know", no CTA, closer under 12 words)
 - "narration_directed": same script with inline [emotion] tags for ElevenLabs v3
-- "shots": array of objects with {{"shot": int, "start_word_hint": str, "visual": str, "visible_light": str, "camera": str, "pip_mood": str, "in_world_sign": str}}
+- "shots": array of objects with {{"shot": int, "start_word_hint": str, "visual": str, "visible_light": str, "camera": str, "kiggy_mood": str, "in_world_sign": str}}
 - "honesty_note": list of facts that must be verified and what is dramatized
 - "ro_studio_lua_notes": concise scene & camera spec for lightweight Android 16 / Xiaomi preview
 """
@@ -151,7 +151,7 @@ def main() -> int:
             "id": topic["id"],
             "title": topic.get("short_title") or topic["title"],
             "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
-            "tags": ["shorts", "science", "engineering", "animation", "Pip", "WiggyKiwi"],
+            "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
             "first_comment": topic["pinned_comment_draft"],
             "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full 60s script.)",
             "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
@@ -172,7 +172,7 @@ def main() -> int:
                 "id": topic["id"],
                 "title": topic.get("short_title") or topic["title"],
                 "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
-                "tags": ["shorts", "science", "engineering", "animation", "Pip", "WiggyKiwi"],
+                "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
                 "first_comment": topic["pinned_comment_draft"],
                 "narration_plain": topic.get("hidden_mechanism", ""),
                 "narration_directed": topic.get("hidden_mechanism", ""),
