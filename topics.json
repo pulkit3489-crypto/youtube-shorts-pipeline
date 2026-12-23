@@ -2,6 +2,7 @@
   {
     "id": "ep01-golf-dimples",
     "status": "wip_paused",
+    "short_title": "Dented Ball ⛳",
     "title": "Why Golfers Smashed Brand-New Balls",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -18,6 +19,7 @@
   {
     "id": "ep02-f1-skid-plank",
     "status": "queued",
+    "short_title": "Wooden Speed 🪵",
     "title": "The Wooden Plank Under Every F1 Car",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -34,6 +36,7 @@
   {
     "id": "ep03-anchor-chain",
     "status": "queued",
+    "short_title": "Heavy Truth ⚓",
     "title": "Why Ships Trust Heavy Chain Over Anchors",
     "story_type": "Type E: Build Chain",
     "hook_formula": "D: Too-simple start",
@@ -50,6 +53,7 @@
   {
     "id": "ep04-round-plane-windows",
     "status": "queued",
+    "short_title": "Square Trap ✈️",
     "title": "Why Square Airplane Windows Were Deadly",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -66,6 +70,7 @@
   {
     "id": "ep05-skyscraper-pendulum",
     "status": "queued",
+    "short_title": "Sky Pendulum 🏙️",
     "title": "The Giant Gold Ball Inside a Skyscraper",
     "story_type": "Type B: Inside the System",
     "hook_formula": "C: Status mismatch",

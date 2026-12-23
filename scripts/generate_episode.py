@@ -42,9 +42,10 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
     return data["candidates"][0]["content"]["parts"][0]["text"]
 
 
-def build_prompt(topic: dict, brand: dict, skill_excerpt: str) -> str:
+def build_prompt(topic: dict, brand: dict, skill_excerpt: str, channel_skill: str = "") -> str:
     return f"""You are writing the next vertical animated YouTube Short (1080x1920, 30 fps)
-for the connected series "Looks Stupid. Works." starring the recurring host Pip.
+for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
+series "Looks Stupid. Works." starring recurring host Pip, combining engineering reveals with high-retention mystery pacing.
 
 HOST / BRAND CONFIG:
 {json.dumps(brand, indent=2)}
@@ -52,15 +53,18 @@ HOST / BRAND CONFIG:
 SELECTED TOPIC:
 {json.dumps(topic, indent=2)}
 
-CORE SKILL RULES (excerpt):
-{skill_excerpt[:6000]}
+CHANNEL SCRIPT SKILL:
+{channel_skill[:3500]}
+
+CORE ANIMATION SKILL RULES (excerpt):
+{skill_excerpt[:4500]}
 
 Return STRICT JSON with keys:
-- "title": 4-7 words, object + tension, no spoiler
-- "description": concise YouTube description ending with #Shorts
+- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Dented Ball ⛳")
+- "description": 1 short hook line + concise hashtags ending with #Shorts #WiggyKiwi
 - "tags": list of 6-10 relevant tags
 - "first_comment": engaging top-level comment linking back to previous_trophy_prop and teasing next_episode_teaser
-- "narration_plain": clean 45-60s script (approx 160-200 words, short sentences, hook under 20 words, no "did you know", no CTA, closer under 15 words)
+- "narration_plain": clean 45-60s script (approx 160-200 words, short sentences, Frame 1 hook under 18 words, silence beat before reveal, no "did you know", no CTA, closer under 12 words)
 - "narration_directed": same script with inline [emotion] tags for ElevenLabs v3
 - "shots": array of objects with {{"shot": int, "start_word_hint": str, "visual": str, "visible_light": str, "camera": str, "pip_mood": str, "in_world_sign": str}}
 - "honesty_note": list of facts that must be verified and what is dramatized
@@ -78,6 +82,8 @@ def main() -> int:
     topics = json.loads(TOPICS_PATH.read_text(encoding="utf-8"))
     brand = json.loads(BRAND_PATH.read_text(encoding="utf-8"))
     skill_text = SKILL_PATH.read_text(encoding="utf-8") if SKILL_PATH.exists() else ""
+    channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
+    channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
 
     if args.episode_id:
         topic = next((t for t in topics if t["id"] == args.episode_id), None)
@@ -93,9 +99,9 @@ def main() -> int:
     if args.dry_run:
         episode = {
             "id": topic["id"],
-            "title": topic["title"],
-            "description": f"{topic['looks_wrong']} #Shorts",
-            "tags": ["shorts", "science", "engineering", "animation", "Pip"],
+            "title": topic.get("short_title") or topic["title"],
+            "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
+            "tags": ["shorts", "science", "engineering", "animation", "Pip", "WiggyKiwi"],
             "first_comment": topic["pinned_comment_draft"],
             "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full 60s script.)",
             "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
@@ -105,7 +111,7 @@ def main() -> int:
         }
     else:
         model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-        raw = call_gemini(build_prompt(topic, brand, skill_text), model=model)
+        raw = call_gemini(build_prompt(topic, brand, skill_text, channel_skill_text), model=model)
         episode = json.loads(raw)
         episode["id"] = topic["id"]
         episode["topic"] = topic

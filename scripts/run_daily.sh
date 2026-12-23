@@ -17,20 +17,43 @@ if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 
-echo "==> [2/5] Building word timings & SRT captions"
-node "$EP_DIR/tools/make_words.mjs"
-python3 "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
+echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
+TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
+TTS_RATE="${EDGE_TTS_RATE:-+18%}"
+TTS_PITCH="${EDGE_TTS_PITCH:--2Hz}"
+# Keep exact 41-word narration aligned to ep01 cues.ts word indices (0..40)
+EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
+MIX_WAV="$EP_DIR/public/mix.wav"
+if python3 "$ROOT_DIR/scripts/build_edge_tts.py" \
+  --text "$EP01_TEXT" \
+  --voice "$TTS_VOICE" \
+  --rate="$TTS_RATE" \
+  --pitch="$TTS_PITCH" \
+  --out-wav "$MIX_WAV" \
+  --out-words "$EP_DIR/src/words.json"; then
+  echo "    Built $MIX_WAV with Edge TTS ($TTS_VOICE)."
+else
+  echo "WARN: Edge TTS failed; falling back to placeholder timings (noAudio)."
+  node "$EP_DIR/tools/make_words.mjs"
+fi
 
-echo "==> [3/5] Optional: ElevenLabs TTS + Whisper alignment"
-echo "    (Wire tools/gen_take.mjs + tools/transcribe.py once ELEVENLABS_API_KEY & VOICE_ID are set.)"
+echo "==> [3/5] Building SRT closed captions from synced words.json"
+python3 "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
 
 echo "==> [4/5] Rendering Remotion vertical Short (1080x1920 @ 30fps) & QC"
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
-  (
-    cd "$EP_DIR"
-    npx remotion render src/index.ts Film "$OUT_MP4" --gl=swangle --crf=17 --props='{"noAudio":true}'
-  )
+  if [[ -s "$MIX_WAV" ]]; then
+    (
+      cd "$EP_DIR"
+      npx remotion render src/index.ts Film "$OUT_MP4" --gl=swangle --crf=17 --audio-bitrate=192k
+    )
+  else
+    (
+      cd "$EP_DIR"
+      npx remotion render src/index.ts Film "$OUT_MP4" --gl=swangle --crf=17 --props='{"noAudio":true}'
+    )
+  fi
   python3 "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix missing or outside -14 LUFS target."
 else
   echo "    SKIP_RENDER=1 set; skipping render step."
