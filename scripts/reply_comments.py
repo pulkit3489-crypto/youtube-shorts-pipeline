@@ -52,8 +52,21 @@ def get_youtube_service():
     return build("youtube", "v3", credentials=creds)
 
 
+def _http_error_info(err) -> tuple[int | None, str]:
+    raw_content = getattr(err, "content", b"") or b""
+    if isinstance(raw_content, bytes):
+        raw_content = raw_content.decode("utf-8", errors="ignore")
+    status_raw = getattr(getattr(err, "resp", None), "status", None)
+    try:
+        status = int(status_raw) if status_raw is not None else None
+    except (TypeError, ValueError):
+        status = None
+    reason = str(getattr(err, "reason", "") or "")
+    return status, f"{reason} {raw_content}"
+
+
 def draft_reply_gemini(video_title: str, comment_text: str) -> str:
-    from urllib.error import HTTPError
+    from urllib.error import HTTPError, URLError
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -105,13 +118,25 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        try:
-            with urllib.request.urlopen(req, timeout=45) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-            return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
-        except HTTPError as err:
-            if err.code != 404:
-                raise
+        for attempt in range(2):
+            try:
+                with urllib.request.urlopen(req, timeout=45) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+            except HTTPError as err:
+                if err.code == 404:
+                    break
+                if err.code in (429, 500, 502, 503, 504) and attempt == 0:
+                    time.sleep(3)
+                    continue
+                print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; skipping.")
+                return ""
+            except (TimeoutError, URLError, OSError, KeyError, IndexError, ValueError) as err:
+                if attempt == 0 and isinstance(err, (TimeoutError, URLError, OSError)):
+                    time.sleep(3)
+                    continue
+                print(f"WARN: Gemini draft failed ({type(err).__name__}: {err}); skipping.")
+                return ""
     return ""
 
 
@@ -182,8 +207,9 @@ def main() -> int:
     now_utc = dt.datetime.now(dt.timezone.utc)
     replied = 0
 
+    quota_hit = False
     for item in pl.get("items", []):
-        if replied >= args.max_replies:
+        if replied >= args.max_replies or quota_hit:
             break
         vid = item["snippet"]["resourceId"]["videoId"]
         vtitle = item["snippet"].get("title", "")
@@ -192,17 +218,21 @@ def main() -> int:
                 part="snippet,replies", videoId=vid, maxResults=20, order="time"
             ).execute()
         except HttpError as err:
-            raw_content = getattr(err, "content", b"") or b""
-            if isinstance(raw_content, bytes):
-                raw_content = raw_content.decode("utf-8", errors="ignore")
-            status = getattr(getattr(err, "resp", None), "status", None)
-            if status == 403 and "commentsDisabled" in str(raw_content):
-                print(f"Skipping video {vid}: comments are disabled.")
+            status, detail = _http_error_info(err)
+            if status == 403 and ("quotaExceeded" in detail or "dailyLimitExceeded" in detail):
+                print("WARN: YouTube API quota reached; stopping run cleanly until reset.")
+                quota_hit = True
+                break
+            if status == 403 and any(k in detail for k in ("commentsDisabled", "forbidden")):
+                print(f"Skipping video {vid}: comments disabled or inaccessible (HTTP 403).")
+                continue
+            if status == 404 and "videoNotFound" in detail:
+                print(f"Skipping video {vid}: video not found (HTTP 404).")
                 continue
             raise
 
         for th in threads.get("items", []):
-            if replied >= args.max_replies:
+            if replied >= args.max_replies or quota_hit:
                 break
             top = th["snippet"]["topLevelComment"]
             top_snip = top["snippet"]
@@ -224,10 +254,23 @@ def main() -> int:
                 delay = random.randint(max(0, args.sleep_min_sec), max(args.sleep_min_sec, args.sleep_max_sec))
                 time.sleep(delay)
 
-            yt.comments().insert(
-                part="snippet",
-                body={"snippet": {"parentId": top["id"], "textOriginal": reply_text}},
-            ).execute()
+            try:
+                yt.comments().insert(
+                    part="snippet",
+                    body={"snippet": {"parentId": top["id"], "textOriginal": reply_text}},
+                ).execute()
+            except HttpError as err:
+                status, detail = _http_error_info(err)
+                if status == 403 and ("quotaExceeded" in detail or "dailyLimitExceeded" in detail):
+                    print("WARN: YouTube API quota reached while replying; stopping run cleanly.")
+                    quota_hit = True
+                    break
+                if status in (400, 403, 404) and any(
+                    k in detail for k in ("commentsDisabled", "commentNotFound", "forbidden", "videoNotFound")
+                ):
+                    print(f"Skipping reply to {top['id']} on {vid} (HTTP {status}).")
+                    continue
+                raise
             replied += 1
             print(f"Replied to comment {top['id']} on {vid} ({replied}/{args.max_replies}).")
 
