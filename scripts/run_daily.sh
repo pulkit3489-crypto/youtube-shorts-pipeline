@@ -69,6 +69,12 @@ if p.exists():
     d = json.loads(p.read_text(encoding='utf-8'))
     if d.get('visual_theme'):
         props['theme'] = d['visual_theme']
+    if d.get('npc_cast'):
+        props['npcCast'] = d['npc_cast']
+    if d.get('signs'):
+        props['signs'] = d['signs']
+    if d.get('backdrop'):
+        props['backdrop'] = d['backdrop']
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))

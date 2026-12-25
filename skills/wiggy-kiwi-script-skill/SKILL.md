@@ -8,9 +8,10 @@ description: Write high-retention vertical animated YouTube Shorts scripts for W
 Original IP only. Transform any engineering, physics, historical invention, biology, or regulatory concept into a standalone vertical animated Short (9:16) that blends high-stakes micro-drama with crystal-clear real-world science. Apply structural retention patterns — **never copy any other creator's plots, characters, titles, or dialogue**.
 
 ## 1. Daily Uniqueness & 100-Script Scale (Mandatory)
-- **Every single day (and every 2× daily slot) must produce a different, standalone script** — never repeat the same topic, hook, or plot template within the same week.
-- Across a 100-script batch, vary the **setting**, **rival/authority figure** (skeptical boss, mocking crowd, rival builder, strict inspector, lethal predator/threat), **wager or stakes** (financial loss, structural failure, disqualification, survival), and **hook formula** so no two episodes share the same template while pacing stays uniform.
-- Record a `uniqueness_fingerprint` (`setting`, `rival_or_authority`, `wager_or_stakes`, `hook_formula`) in every generated `episode.json`.
+- **Every single run (scheduled or manual Actions run) produces a distinct episode, visual theme, backdrop scenery pack, and NPC cast** (`GITHUB_RUN_NUMBER` rotation in `generate_episode.py`).
+- **Storytelling blueprint (human fable-meets-engineering):** Authority figure + named Rival (fresh name every episode) + Kiggy + reacting Crowd → fast textbook build vs "looks stupid" Kiggy build → public mockery quote → time jump / stress test where Rival's fails → 0.4s silence beat → dead-simple everyday analogy explaining real physics → Authority hands contract/win to Kiggy + Trophy Shelf closer.
+- **Original IP / Copyright safety:** 100% original characters (locked 2.5D Hybrid Kiggy + role-dressed NPCs), procedural Three.js scenery (`town`, `highway`, `harbor`, `airport`, `track`, `city`, `castle`), original scripts, and synthetic ambient drone. Never copy Roblox assets, third-party plots, or unlicensed music. Confirm commercial voice licensing before enabling monetization (`brand.json` → `commercial_use_confirmed`).
+- Record a `uniqueness_fingerprint` (`setting`, `authority`, `rival`, `wager_or_stakes`, `everyday_analogy`, `hook_formula`), `npc_cast`, `signs`, and `backdrop` in every generated `episode.json`.
 
 ## 2. Title Formula (1–3 Words + 1 Emoji, Zero Spoiler)
 Keep every title **1–3 punchy words + 1 trailing emoji** creating an instant curiosity gap:
