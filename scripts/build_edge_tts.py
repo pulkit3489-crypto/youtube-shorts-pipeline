@@ -49,18 +49,32 @@ def align_words(script_tokens: list[str], events: list[dict], total_dur: float) 
 
 
 async def synthesize(text: str, voice: str, rate: str, pitch: str, mp3_path: Path) -> list[dict]:
-    comm = edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch, boundary="WordBoundary")
-    events = []
-    with mp3_path.open("wb") as f:
-        async for chunk in comm.stream():
-            ctype = chunk.get("type")
-            if ctype == "audio":
-                f.write(chunk["data"])
-            elif ctype == "WordBoundary":
-                s = chunk["offset"] / 10_000_000.0
-                d = chunk["duration"] / 10_000_000.0
-                events.append({"w": chunk["text"], "s": s, "e": s + d})
-    return events
+    fallback_voices = [voice, voice, "en-US-GuyNeural" if voice != "en-US-GuyNeural" else "en-US-DavisNeural"]
+    last_err: Exception | None = None
+    for attempt, chosen_voice in enumerate(fallback_voices, start=1):
+        if attempt > 1:
+            await asyncio.sleep(2.5 * attempt)
+        try:
+            comm = edge_tts.Communicate(text, voice=chosen_voice, rate=rate, pitch=pitch, boundary="WordBoundary")
+            events = []
+            with mp3_path.open("wb") as f:
+                async for chunk in comm.stream():
+                    ctype = chunk.get("type")
+                    if ctype == "audio":
+                        f.write(chunk["data"])
+                    elif ctype == "WordBoundary":
+                        s = chunk["offset"] / 10_000_000.0
+                        d = chunk["duration"] / 10_000_000.0
+                        events.append({"w": chunk["text"], "s": s, "e": s + d})
+            if mp3_path.exists() and mp3_path.stat().st_size > 1000:
+                if chosen_voice != voice:
+                    print(f"WARN: Edge TTS fell back to voice '{chosen_voice}' after retry.", flush=True)
+                return events
+            raise RuntimeError("Edge TTS returned empty audio stream.")
+        except Exception as exc:
+            last_err = exc
+            print(f"WARN: Edge TTS attempt {attempt}/{len(fallback_voices)} ({chosen_voice}) failed: {type(exc).__name__}", flush=True)
+    raise RuntimeError(f"Edge TTS failed after {len(fallback_voices)} attempts: {last_err}")
 
 
 def ffprobe_duration(path: Path) -> float:
