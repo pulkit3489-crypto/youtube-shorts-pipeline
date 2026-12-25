@@ -1,8 +1,9 @@
 // THE CONTRACT: Episode 1 Trial Reel — "The Dented Golf Ball" (Series: "Looks Stupid. Works." starring Pip)
 // Five shots, ~14.5s vertical 9:16 (1080x1920, 30 fps). All cuts, camera keys, faces, and SFX follow words.json.
+import { getInputProps } from 'remotion';
 import words from './words.json';
 
-export const FPS = 30;
+export const FPS = 12;
 const WD = words as { w: string; s: number; e: number }[];
 const s = (i: number) => WD[Math.min(i, WD.length - 1)].s;
 const e = (i: number) => WD[Math.min(i, WD.length - 1)].e;
@@ -14,25 +15,31 @@ export const DURATION = Math.round((e(WD.length - 1) + 0.85) * FPS) / FPS;
 // 16:You 17:see, 18:smooth 19:balls 20:drag 21:a 22:giant 23:pocket 24:of 25:slow 26:air 27:behind 28:them.
 // 29:Dents 30:trap 31:air 32:close, 33:shrinking 34:the 35:drag.
 // 36:Ugly 37:ball. 38:Way 39:longer 40:flight.
+const isEp01 = WD.length === 41;
+const wi = (epIdx: number, pct: number) =>
+  isEp01 ? epIdx : Math.min(WD.length - 1, Math.floor(WD.length * pct));
+
 export const T = {
-  smashed: s(1),
-  dents: s(3),
-  laughed: s(10),
-  ruin: s(12),
-  smooth1: s(14),
-  yousee: s(16),
-  drag1: s(20),
-  giant: s(22),
-  slow: s(25),
-  dents2: s(29),
-  trap: s(30),
-  shrinking: s(33),
-  ugly: s(36),
-  longer: s(39),
-  flight: s(40),
+  smashed: s(wi(1, 0.03)),
+  dents: s(wi(3, 0.08)),
+  laughed: s(wi(10, 0.18)),
+  ruin: s(wi(12, 0.24)),
+  smooth1: s(wi(14, 0.30)),
+  yousee: s(wi(16, 0.36)),
+  drag1: s(wi(20, 0.45)),
+  giant: s(wi(22, 0.50)),
+  slow: s(wi(25, 0.58)),
+  dents2: s(wi(29, 0.68)),
+  trap: s(wi(30, 0.72)),
+  shrinking: s(wi(33, 0.79)),
+  ugly: s(wi(36, 0.87)),
+  longer: s(wi(39, 0.94)),
+  flight: s(wi(40, 0.98)),
 };
 
-const SHOT_WORDS = [0, 9, 16, 29, 36];
+const SHOT_WORDS = isEp01
+  ? [0, 9, 16, 29, 36]
+  : [0, wi(9, 0.16), wi(16, 0.36), wi(29, 0.68), wi(36, 0.86)];
 
 // ---------- maths ----------
 export const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -111,7 +118,23 @@ const PALS: Record<Tod, Pal> = {
     amb: '#B89EFF', ambI: 0.34,
   },
 };
-export const palette = (t: number): Pal => PALS[todOf(shotNo(t))];
+type ThemeOverride = {
+  id?: string;
+  label?: string;
+  bgHex?: string;
+  accent?: string;
+  captionStroke?: string;
+  day?: Partial<Pal>;
+  tunnel?: Partial<Pal>;
+  shop?: Partial<Pal>;
+};
+export const palette = (t: number): Pal => {
+  const tod = todOf(shotNo(t));
+  const base = PALS[tod];
+  const props = typeof getInputProps === 'function' ? (getInputProps() as { theme?: ThemeOverride }) : {};
+  const override = props?.theme?.[tod];
+  return override ? { ...base, ...override } : base;
+};
 export const sunDir = (t: number): V3 => {
   const p = palette(t);
   return [Math.sin(p.az) * Math.cos(p.elev), Math.sin(p.elev), Math.cos(p.az) * Math.cos(p.elev)];

@@ -21,6 +21,80 @@ BRAND_PATH = ROOT / "brand.json"
 SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
 
 
+THEME_PRESETS = [
+    {
+        "id": "sunrise_amber",
+        "label": "Golden Sunrise",
+        "bgHex": "#1C1410",
+        "accent": "#FFB347",
+        "captionStroke": "#1A0F0A",
+        "day": {"sun": "#FFD7A0", "hemiTop": "#F0A87B", "hemiBot": "#5E3C54", "zen": "#3D5B9E", "hor": "#F7C59F", "fog": "#E8BFA2"},
+        "tunnel": {"zen": "#1B1530", "hor": "#3E2640", "fog": "#261B36", "amb": "#FF9E7A"},
+        "shop": {"zen": "#221614", "hor": "#4A2A1E", "fog": "#2A1B16", "amb": "#FFC078"},
+    },
+    {
+        "id": "coastal_teal",
+        "label": "Coastal Teal",
+        "bgHex": "#0E1D21",
+        "accent": "#4AE3D8",
+        "captionStroke": "#07181B",
+        "day": {"sun": "#FFF4D9", "hemiTop": "#5FC4D8", "hemiBot": "#2C596B", "zen": "#136880", "hor": "#B7E7E6", "fog": "#A6D9DC"},
+        "tunnel": {"zen": "#0C2229", "hor": "#1B4450", "fog": "#14313B", "amb": "#64E8DC"},
+        "shop": {"zen": "#102126", "hor": "#26424A", "fog": "#172E36", "amb": "#7CE0D3"},
+    },
+    {
+        "id": "arctic_cyan",
+        "label": "Arctic Daylight",
+        "bgHex": "#0F1726",
+        "accent": "#6AD7FF",
+        "captionStroke": "#0A1424",
+        "day": {"sun": "#F2F8FF", "hemiTop": "#8CB8FF", "hemiBot": "#415A8A", "zen": "#1E51A4", "hor": "#DCEEFF", "fog": "#C9E0F7"},
+        "tunnel": {"zen": "#0F1936", "hor": "#1E3563", "fog": "#16264A", "amb": "#7AD1FF"},
+        "shop": {"zen": "#141D30", "hor": "#2B3C5E", "fog": "#1C2942", "amb": "#9EDBFF"},
+    },
+    {
+        "id": "workshop_copper",
+        "label": "Copper Workshop",
+        "bgHex": "#1F130D",
+        "accent": "#FF8C52",
+        "captionStroke": "#1A0D07",
+        "day": {"sun": "#FFE3BE", "hemiTop": "#C7967A", "hemiBot": "#54372D", "zen": "#4F5A82", "hor": "#EBD0B9", "fog": "#D6B7A0"},
+        "tunnel": {"zen": "#21161C", "hor": "#472C26", "fog": "#2B1C1B", "amb": "#FFA46B"},
+        "shop": {"zen": "#24140D", "hor": "#542C1B", "fog": "#301A12", "amb": "#FFB573"},
+    },
+    {
+        "id": "blueprint_indigo",
+        "label": "Blueprint Indigo",
+        "bgHex": "#10122A",
+        "accent": "#8F9BFF",
+        "captionStroke": "#0A0C1F",
+        "day": {"sun": "#EEF0FF", "hemiTop": "#7D87F0", "hemiBot": "#3A3170", "zen": "#273399", "hor": "#CCD4FF", "fog": "#B4BEF0"},
+        "tunnel": {"zen": "#111233", "hor": "#262863", "fog": "#1A1B47", "amb": "#9EA6FF"},
+        "shop": {"zen": "#161638", "hor": "#312E6B", "fog": "#201F4C", "amb": "#B7A6FF"},
+    },
+    {
+        "id": "terracotta_dusk",
+        "label": "Terracotta Dusk",
+        "bgHex": "#211116",
+        "accent": "#FF9770",
+        "captionStroke": "#1A0B10",
+        "day": {"sun": "#FFD6B0", "hemiTop": "#D4889E", "hemiBot": "#5C2F40", "zen": "#573B7A", "hor": "#F5B89E", "fog": "#DF9FA0"},
+        "tunnel": {"zen": "#241226", "hor": "#4D233D", "fog": "#33182B", "amb": "#FF9A8B"},
+        "shop": {"zen": "#26131A", "hor": "#542834", "fog": "#361A24", "amb": "#FFB08F"},
+    },
+    {
+        "id": "midnight_emerald",
+        "label": "Midnight Emerald",
+        "bgHex": "#0C1B15",
+        "accent": "#6BF2A6",
+        "captionStroke": "#07140F",
+        "day": {"sun": "#F2FFE8", "hemiTop": "#6EC79E", "hemiBot": "#264F3E", "zen": "#1E6659", "hor": "#C8EBD9", "fog": "#B0DEC7"},
+        "tunnel": {"zen": "#0C1F1A", "hor": "#1B4237", "fog": "#132E27", "amb": "#6BF2A6"},
+        "shop": {"zen": "#10211A", "hor": "#234738", "fog": "#183026", "amb": "#8DF5BC"},
+    },
+]
+
+
 def select_daily_topic(topics: list[dict], now_utc: dt.datetime | None = None) -> tuple[dict, int]:
     """Rotate deterministically across queued topics so every day (and AM/PM slot) gets a distinct script."""
     queued = [t for t in topics if t.get("status") == "queued"] or topics
@@ -28,6 +102,14 @@ def select_daily_topic(topics: list[dict], now_utc: dt.datetime | None = None) -
     day_of_year = now.timetuple().tm_yday
     slot = (now.year * 1000 + day_of_year) * 2 + (1 if now.hour >= 12 else 0)
     return queued[slot % len(queued)], slot
+
+
+def select_daily_theme(slot: int | None = None, now_utc: dt.datetime | None = None) -> dict:
+    """Pick a distinct visual background/lighting theme for each day/slot so videos never share one template."""
+    if slot is None:
+        now = now_utc or dt.datetime.now(dt.timezone.utc)
+        slot = now.timetuple().tm_yday
+    return THEME_PRESETS[slot % len(THEME_PRESETS)]
 
 
 def clean_narration_plain(text: str) -> str:
@@ -120,18 +202,22 @@ def build_prompt(
     skill_excerpt: str,
     channel_skill: str = "",
     avoid_topics: list[dict] | None = None,
+    theme: dict | None = None,
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
         for t in (avoid_topics or [])[:14]
         if t.get("id") != topic.get("id")
     ]
+    theme_summary = {k: v for k, v in (theme or {}).items() if k in ("id", "label", "accent")}
     return f"""You are the Lead Scriptwriter for an automated 100-episode viral edu-fun vertical animation pipeline (9:16, 1080x1920, 30 fps)
 for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
 series "Looks Stupid. Works." starring the exact same recurring protagonist Kiggy.
 
-DAILY UNIQUENESS MANDATE (CRITICAL):
-- Every day (and every 2x daily slot) MUST be a completely distinct standalone script — never reuse yesterday's setting, rival/authority figure, wager, opening hook phrasing, or plot template.
+DAILY UNIQUENESS & VISUAL THEME MANDATE (CRITICAL):
+- Tell a COMPLETE micro-drama STORY (never just a flat topic summary or textbook fact list).
+- Every day (and every 2x daily slot) MUST be a completely distinct standalone script AND fresh visual theme — never reuse yesterday's setting, rival/authority figure, wager, opening hook phrasing, or background palette.
+- Today's assigned visual theme preset: {json.dumps(theme_summary)}
 - Do NOT mirror the hooks or setups of these sibling episodes:
 {json.dumps(avoid_summary, indent=2)}
 
@@ -187,8 +273,11 @@ def main() -> int:
     slot = None
     if args.episode_id:
         topic = next((t for t in topics if t["id"] == args.episode_id), None)
+        idx = next((i for i, t in enumerate(topics) if t["id"] == args.episode_id), 0)
+        theme = select_daily_theme(idx)
     else:
         topic, slot = select_daily_topic(topics)
+        theme = select_daily_theme(slot)
     if not topic:
         print("No matching topic found in topics.json", file=sys.stderr)
         return 1
@@ -207,6 +296,7 @@ def main() -> int:
         episode = {
             "id": topic["id"],
             "rotation_slot": slot,
+            "visual_theme": theme,
             "title": topic.get("short_title") or topic["title"],
             "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
             "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
@@ -222,12 +312,13 @@ def main() -> int:
         model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
         try:
             raw = call_gemini(
-                build_prompt(topic, brand, skill_text, channel_skill_text, avoid_topics=topics),
+                build_prompt(topic, brand, skill_text, channel_skill_text, avoid_topics=topics, theme=theme),
                 model=model,
             )
             episode = json.loads(raw)
             episode["id"] = topic["id"]
             episode["rotation_slot"] = slot
+            episode["visual_theme"] = theme
             episode["topic"] = topic
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
@@ -236,6 +327,7 @@ def main() -> int:
             episode = {
                 "id": topic["id"],
                 "rotation_slot": slot,
+                "visual_theme": theme,
                 "title": topic.get("short_title") or topic["title"],
                 "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
                 "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
@@ -250,12 +342,13 @@ def main() -> int:
 
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
     (out_dir / "script.md").write_text(
-        f"# {episode['title']}\n\n## Plain Script\n{episode['narration_plain']}\n\n"
+        f"# {episode['title']}\n\n**Theme:** {theme['label']} (`{theme['id']}`)\n\n"
+        f"## Plain Script\n{episode['narration_plain']}\n\n"
         f"## Directed Voiceover\n{episode['narration_directed']}\n\n"
         f"## First Comment\n{episode['first_comment']}\n",
         encoding="utf-8",
     )
-    print(f"Prepared episode {episode['id']} (slot={slot}) -> {out_dir}")
+    print(f"Prepared episode {episode['id']} (slot={slot}, theme={theme['id']}) -> {out_dir}")
     return 0
 
 
