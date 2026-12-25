@@ -1,0 +1,72 @@
+name: Weekly Long-Form Draft Pipeline (Tue & Wed)
+
+on:
+  schedule:
+    # Runs every Tuesday & Wednesday at 04:00 UTC (9:30 AM IST)
+    - cron: "0 4 * * 2,3"
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Optional topic id from topics.json"
+        required: false
+        default: ""
+
+concurrency:
+  group: weekly-longform-draft
+  cancel-in-progress: false
+
+jobs:
+  build-longform-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system deps (ffmpeg)
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -version | head -n 1
+          else
+            sudo apt-get update -o Acquire::Retries=3 -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
+          fi
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Generate multi-stage walkthrough script (90-110s) & Edge TTS audio
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
+        run: |
+          mkdir -p build/weekly_longform
+          GEN_ARGS=(--mode longform --out-dir build/weekly_longform)
+          if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
+          if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
+          python3 -u scripts/generate_episode.py "${GEN_ARGS[@]}"
+          SCRIPT_TEXT="$(python3 -c "
+          import json
+          d = json.load(open('build/weekly_longform/episode.json', encoding='utf-8'))
+          print((d.get('narration_plain') or '').strip())
+          ")"
+          if [[ -n "$SCRIPT_TEXT" && "$SCRIPT_TEXT" != *"Dry-run placeholder"* ]]; then
+            python3 -u scripts/build_edge_tts.py \
+              --text "$SCRIPT_TEXT" \
+              --voice "${EDGE_TTS_VOICE:-en-US-AndrewNeural}" \
+              --rate="+12%" \
+              --pitch="-2Hz" \
+              --out-wav build/weekly_longform/longform_mix.wav \
+              --out-words build/weekly_longform/words.json
+            python3 -u scripts/make_srt.py build/weekly_longform/words.json build/weekly_longform/captions.srt
+          fi
+
+      - name: Upload long-form draft package
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-longform-${{ github.run_id }}
+          path: build/weekly_longform/
+          retention-days: 14

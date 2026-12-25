@@ -152,14 +152,18 @@ def discover_flash_model(api_key: str) -> str | None:
     return candidates[0] if candidates else None
 
 
-def _post_gemini(api_key: str, model: str, prompt: str) -> str:
+def _post_gemini(api_key: str, model: str, prompt: str, timeout: int = 120) -> str:
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent?key={api_key}"
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.75},
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "temperature": 0.7,
+            "maxOutputTokens": 2048,
+        },
     }
     req = urllib.request.Request(
         url,
@@ -167,7 +171,7 @@ def _post_gemini(api_key: str, model: str, prompt: str) -> str:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=90) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     return data["candidates"][0]["content"]["parts"][0]["text"]
 
@@ -179,21 +183,44 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
     if not api_key:
         raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
     tried = []
-    for candidate in (model, "gemini-flash-latest"):
+    discovered = discover_flash_model(api_key)
+    candidates = [c for c in (discovered, model, "gemini-flash-latest") if c]
+    last_err = None
+    for candidate in candidates:
         if candidate in tried:
             continue
         tried.append(candidate)
         try:
-            return _post_gemini(api_key, candidate, prompt)
+            print(f"Trying Gemini model: {candidate}", file=sys.stderr)
+            return _post_gemini(api_key, candidate, prompt, timeout=120)
         except HTTPError as err:
+            last_err = err
             if err.code != 404:
                 raise
             print(f"WARN: Gemini model '{candidate}' returned 404; trying next.", file=sys.stderr)
-    discovered = discover_flash_model(api_key)
-    if discovered and discovered not in tried:
-        print(f"Using discovered Gemini model: {discovered}", file=sys.stderr)
-        return _post_gemini(api_key, discovered, prompt)
-    raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, discovered: {discovered}).")
+        except (TimeoutError, OSError) as err:
+            last_err = err
+            print(f"WARN: Gemini model '{candidate}' timed out ({err}); trying next.", file=sys.stderr)
+    raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {last_err}).")
+
+
+def build_story_fallback(topic: dict) -> str:
+    """Create a multi-beat edu-fun fallback story (never a flat 1-line topic definition)."""
+    looks = (topic.get("looks_wrong") or "Everyone thought this move was completely crazy.").rstrip(".")
+    mech = (topic.get("hidden_mechanism") or "").rstrip(".")
+    title = topic.get("title") or "this wild engineering trick"
+    return (
+        f"Kiggy walked straight up and bet everything on a move that looked totally broken. "
+        f"{looks}. "
+        f"The crew laughed and yelled that he was about to wreck the whole job. "
+        f"Nobody wanted their name tied to {title}. "
+        f"Then Kiggy stopped smiling, tapped the test switch, and waited one quiet beat. "
+        f"Here is the real physics nobody saw coming. "
+        f"{mech}. "
+        f"The doubters went dead silent. "
+        f"Kiggy calmly wiped his hands and racked up another trophy on the shelf. "
+        f"Looks stupid. Works."
+    )
 
 
 def build_prompt(
@@ -203,6 +230,7 @@ def build_prompt(
     channel_skill: str = "",
     avoid_topics: list[dict] | None = None,
     theme: dict | None = None,
+    mode: str = "short",
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
@@ -210,13 +238,19 @@ def build_prompt(
         if t.get("id") != topic.get("id")
     ]
     theme_summary = {k: v for k, v in (theme or {}).items() if k in ("id", "label", "accent")}
+    if mode == "longform":
+        target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating stages/tests before the final reveal)"
+    else:
+        target_spec = "55-65s vertical Short (~180-215 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+18%)"
     return f"""You are the Lead Scriptwriter for an automated 100-episode viral edu-fun vertical animation pipeline (9:16, 1080x1920, 30 fps)
 for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
 series "Looks Stupid. Works." starring the exact same recurring protagonist Kiggy.
 
+EPISODE MODE: {target_spec}
+
 DAILY UNIQUENESS & VISUAL THEME MANDATE (CRITICAL):
 - Tell a COMPLETE micro-drama STORY (never just a flat topic summary or textbook fact list).
-- Every day (and every 2x daily slot) MUST be a completely distinct standalone script AND fresh visual theme — never reuse yesterday's setting, rival/authority figure, wager, opening hook phrasing, or background palette.
+- Every day MUST be a completely distinct standalone script AND fresh visual theme — never reuse yesterday's setting, rival/authority figure, wager, opening hook phrasing, or background palette.
 - Today's assigned visual theme preset: {json.dumps(theme_summary)}
 - Do NOT mirror the hooks or setups of these sibling episodes:
 {json.dumps(avoid_summary, indent=2)}
@@ -233,13 +267,13 @@ CHANNEL SCRIPT SKILL:
 CORE ANIMATION SKILL RULES (excerpt):
 {skill_excerpt[:3500]}
 
-BEAT & PACING RULES (calibrated to Edge TTS en-US-AndrewNeural --rate=+18% ≈ 3.4-3.6 words/sec):
-- Target 180-215 spoken words in narration_plain (~55-65s runtime), short active-voice sentences (6-12 words each), visual beat shifts every 2-3.5s.
+BEAT & PACING RULES:
+- Use short active-voice sentences (6-12 words each), visual beat shifts every 2-3.5s.
 - 0:00-0:04 In-Media-Res Absurd Hook (<18 words): shocking counterintuitive act, wager, or disaster. Never start with "Did you know?" or greetings.
 - 0:04-0:22 Escalation & Ridicule: skeptical boss, mocking crowd, rival, strict inspector, or threat with clear stakes.
 - 0.3-0.6s Silence Beat right before the turn (mark it in shots[] and narration_directed).
-- 0:22-0:45 Counterintuitive Mechanism Reveal: accurate, verifiable physics/engineering/biology/rule explained plainly using X-ray, cross-section, or microscopic cues in shots[]. Never invent fake science.
-- 0:45-0:60 Vindication & Comedic Payoff: earned win for Kiggy + sharp doubter reaction.
+- Counterintuitive Mechanism Reveal: accurate, verifiable physics/engineering/biology/rule explained plainly using X-ray, cross-section, or microscopic cues in shots[]. Never invent fake science.
+- Vindication & Comedic Payoff: earned win for Kiggy + sharp doubter reaction.
 - Last 4s Hard-Stop Closer (<12 words): quotable line, ZERO verbal CTA in narration_plain, hero prop placed on Trophy Shelf beside previous_trophy_prop teasing next_episode_teaser.
 - Put the reality-anchor takeaway + punchy binary/personal-choice question inside "first_comment" (posted 3-10 min after upload).
 
@@ -248,7 +282,7 @@ Return STRICT JSON with keys:
 - "description": 1 short hook line + concise hashtags ending with #Shorts #WiggyKiwi
 - "tags": list of 6-10 relevant tags
 - "first_comment": reality anchor + punchy binary/personal-choice question linking previous_trophy_prop and teasing next_episode_teaser
-- "narration_plain": clean spoken script ONLY (180-215 words, ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA)
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA)
 - "narration_directed": same script with inline [emotion] and [pause 0.4s] direction for ElevenLabs v3
 - "uniqueness_fingerprint": {{"setting": str, "rival_or_authority": str, "wager_or_stakes": str, "hook_formula": str}}
 - "shots": array of objects with {{"shot": int, "timestamp": str, "start_word_hint": str, "visual": str, "xray_or_cue": str, "visible_light": str, "camera": str, "kiggy_mood": str, "npc_outfit": str, "in_world_sign": str}}
@@ -260,6 +294,7 @@ Return STRICT JSON with keys:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--episode-id", help="Specific topic id from topics.json (default: daily UTC rotation across queued)")
+    ap.add_argument("--mode", choices=["short", "longform"], default="short", help="short (55-65s) or longform (90-110s)")
     ap.add_argument("--out-dir", default=str(ROOT / "build" / "current_episode"))
     ap.add_argument("--dry-run", action="store_true", help="Write draft from topics.json without calling LLM API")
     args = ap.parse_args()
@@ -295,13 +330,14 @@ def main() -> int:
     if args.dry_run:
         episode = {
             "id": topic["id"],
+            "mode": args.mode,
             "rotation_slot": slot,
             "visual_theme": theme,
             "title": topic.get("short_title") or topic["title"],
             "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
             "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
             "first_comment": topic["pinned_comment_draft"],
-            "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full 55-65s script.)",
+            "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full story script.)",
             "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
             "uniqueness_fingerprint": fallback_fingerprint,
             "shots": [],
@@ -312,28 +348,31 @@ def main() -> int:
         model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
         try:
             raw = call_gemini(
-                build_prompt(topic, brand, skill_text, channel_skill_text, avoid_topics=topics, theme=theme),
+                build_prompt(topic, brand, skill_text, channel_skill_text, avoid_topics=topics, theme=theme, mode=args.mode),
                 model=model,
             )
             episode = json.loads(raw)
             episode["id"] = topic["id"]
+            episode["mode"] = args.mode
             episode["rotation_slot"] = slot
             episode["visual_theme"] = theme
             episode["topic"] = topic
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
-            print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); falling back to topics.json metadata.", file=sys.stderr)
+            print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); using multi-beat story fallback.", file=sys.stderr)
+            fallback_story = build_story_fallback(topic)
             episode = {
                 "id": topic["id"],
+                "mode": args.mode,
                 "rotation_slot": slot,
                 "visual_theme": theme,
                 "title": topic.get("short_title") or topic["title"],
                 "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
                 "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
                 "first_comment": topic["pinned_comment_draft"],
-                "narration_plain": clean_narration_plain(topic.get("hidden_mechanism", "")),
-                "narration_directed": topic.get("hidden_mechanism", ""),
+                "narration_plain": clean_narration_plain(fallback_story),
+                "narration_directed": fallback_story,
                 "uniqueness_fingerprint": fallback_fingerprint,
                 "shots": [],
                 "honesty_note": topic.get("facts_to_verify_before_publish", []),

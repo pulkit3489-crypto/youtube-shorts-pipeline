@@ -77,7 +77,7 @@ echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   (
     cd "$EP_DIR"
-    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale=0.6667 --crf=19 --audio-bitrate=192k --props="$PROPS_JSON"
+    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale=0.5 --crf=19 --audio-bitrate=192k --props="$PROPS_JSON"
   )
   ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
     -vf "scale=1080:1920:flags=lanczos" -r 30 \
@@ -90,8 +90,9 @@ else
 fi
 
 echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
-PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-5}"
-PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-15}"
+# 03:00 UTC (8:30 AM IST) finishes ~8:45-8:50 AM IST -> jitter lands inside 9:00-9:20 AM IST
+PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
+PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
 COMMENT_DELAY_MIN_SEC="${COMMENT_DELAY_MIN_SEC:-180}"
 COMMENT_DELAY_MAX_SEC="${COMMENT_DELAY_MAX_SEC:-600}"
 

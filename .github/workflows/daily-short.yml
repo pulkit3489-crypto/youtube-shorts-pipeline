@@ -2,11 +2,9 @@ name: Daily YouTube Short Pipeline
 
 on:
   schedule:
-    # Two daily private-draft runs staying inside GitHub Actions 2,000 free min/month (~29 min/run -> ~1,740 min/mo):
-    # 03:00 UTC = 8:30 AM IST (finishes ~9:00 AM IST)
-    # 15:00 UTC = 8:30 PM IST (evening private draft batch)
+    # 1x daily at 03:00 UTC (8:30 AM IST) -> renders in ~10-15 min and schedules publishAt inside 9:00-9:20 AM IST.
+    # Well inside GitHub Actions 2,000 free min/month (~450 min/mo).
     - cron: "0 3 * * *"
-    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
       episode_id:
