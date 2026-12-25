@@ -75,6 +75,8 @@ if p.exists():
         props['signs'] = d['signs']
     if d.get('backdrop'):
         props['backdrop'] = d['backdrop']
+    if d.get('scene_assets'):
+        props['sceneAssets'] = d['scene_assets']
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))

@@ -137,6 +137,16 @@ export const handWorld = (a: Actor, cam: V3, side: 'L' | 'R', fwd = 0.03): V3 =>
   return [a.pos[0] + Math.cos(yaw) * right + Math.sin(yaw) * fwd, a.pos[1] + up, a.pos[2] - Math.sin(yaw) * right + Math.cos(yaw) * fwd];
 };
 
+const ALLOWED_KIGGY_TOOLS = new Set<Prop>([
+  'gavel', 'pointer', 'telescope', 'rope', 'pencil', 'chalk', 'bucket', 'stick', 'planner', 'flag', 'book', 'paper',
+]);
+
+const resolveKiggyTool = (): Prop => {
+  const props = typeof getInputProps === 'function' ? (getInputProps() as { sceneAssets?: { kiggyTool?: string } }) : {};
+  const raw = (props?.sceneAssets?.kiggyTool || 'gavel').toLowerCase() as Prop;
+  return ALLOWED_KIGGY_TOOLS.has(raw) ? raw : 'gavel';
+};
+
 export function castAt(t: number, _cam: V3): Actor[] {
   const n = shotNo(t);
   const out: Actor[] = [];
@@ -144,11 +154,13 @@ export function castAt(t: number, _cam: V3): Actor[] {
   const AUTH = buildNpcSpec(0);
   const RIVAL = buildNpcSpec(1);
   const CROWD = buildNpcSpec(2);
+  const kiggyTool = resolveKiggyTool();
 
   switch (n) {
     case 1: {
-      // S1 Hook: Kiggy front-left with mallet, Rival smug right-back, Authority skeptical left-back
+      // S1 Hook: Kiggy front-left with topic-matched tool, Rival smug right-back, Authority skeptical left-back
       const hit = act(t, T.smashed, 0.28, 0.11);
+      const isMallet = kiggyTool === 'gavel';
       out.push({
         id: id('pip'),
         pos: [GOLF_POS[0] - 0.05, 0, GOLF_POS[2] - 0.35],
@@ -161,11 +173,11 @@ export function castAt(t: number, _cam: V3): Actor[] {
             [T.smashed, 'smug', { look: 0.55, brow: 0.35 }],
           ]),
           {
-            propR: 'gavel',
-            armR: lerp(2.25, 0.88, hit),
-            bendR: lerp(38, 12, hit),
+            propR: kiggyTool,
+            armR: isMallet ? lerp(2.25, 0.88, hit) : lerp(1.28, 0.92, hit),
+            bendR: isMallet ? lerp(38, 12, hit) : lerp(28, 18, hit),
             armL: lerp(0.32, 0.52, hit),
-            lean: lerp(-0.04, 0.16, hit),
+            lean: isMallet ? lerp(-0.04, 0.16, hit) : lerp(0.0, 0.08, hit),
           },
           life(t, 0.2),
         ),
