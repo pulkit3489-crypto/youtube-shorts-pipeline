@@ -22,11 +22,27 @@ echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.js
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
 TTS_RATE="${EDGE_TTS_RATE:-+18%}"
 TTS_PITCH="${EDGE_TTS_PITCH:--2Hz}"
-# Keep exact 41-word narration aligned to ep01 cues.ts word indices (0..40)
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
+# Use full generated story from episode.json when available (>= 25 words, non-placeholder)
+SCRIPT_TEXT="$(python3 -c "
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+if p.exists():
+    d = json.loads(p.read_text(encoding='utf-8'))
+    txt = (d.get('narration_plain') or '').strip()
+    if len(txt.split()) >= 25 and 'Dry-run placeholder' not in txt:
+        print(txt)
+" "$BUILD_DIR/episode.json")"
+if [[ -z "$SCRIPT_TEXT" ]]; then
+  echo "    Using fallback EP01_TEXT (no full generated story found)."
+  SCRIPT_TEXT="$EP01_TEXT"
+else
+  echo "    Using full generated story ($(echo "$SCRIPT_TEXT" | wc -w | tr -d ' ') words)."
+fi
 MIX_WAV="$EP_DIR/public/mix.wav"
 if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
-  --text "$EP01_TEXT" \
+  --text "$SCRIPT_TEXT" \
   --voice "$TTS_VOICE" \
   --rate="$TTS_RATE" \
   --pitch="$TTS_PITCH" \
@@ -41,20 +57,33 @@ fi
 echo "==> [3/5] Building SRT closed captions from synced words.json"
 python3 -u "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
 
-echo "==> [4/5] Rendering Remotion vertical Short (1080x1920 @ 30fps) & QC"
+echo "==> [4/5] Rendering Remotion vertical Short (12fps fast -> 1080x1920 @ 30fps upscale) & QC"
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
+RAW_MP4="$RENDER_DIR/raw_12fps.mp4"
+PROPS_JSON="$(python3 -c "
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+props = {}
+if p.exists():
+    d = json.loads(p.read_text(encoding='utf-8'))
+    if d.get('visual_theme'):
+        props['theme'] = d['visual_theme']
+if sys.argv[2] == '1':
+    props['noAudio'] = True
+print(json.dumps(props))
+" "$BUILD_DIR/episode.json" "$([[ -s "$MIX_WAV" ]] && echo 0 || echo 1)")"
+echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
-  if [[ -s "$MIX_WAV" ]]; then
-    (
-      cd "$EP_DIR"
-      npx remotion render src/index.ts Film "$OUT_MP4" --gl=swangle --crf=17 --audio-bitrate=192k
-    )
-  else
-    (
-      cd "$EP_DIR"
-      npx remotion render src/index.ts Film "$OUT_MP4" --gl=swangle --crf=17 --props='{"noAudio":true}'
-    )
-  fi
+  (
+    cd "$EP_DIR"
+    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale=0.6667 --crf=19 --audio-bitrate=192k --props="$PROPS_JSON"
+  )
+  ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
+    -vf "scale=1080:1920:flags=lanczos" -r 30 \
+    -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \
+    -c:a copy "$OUT_MP4"
+  rm -f "$RAW_MP4"
   python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix missing or outside -14 LUFS target."
 else
   echo "    SKIP_RENDER=1 set; skipping render step."

@@ -9,7 +9,7 @@ import words from './words.json';
 const inter = loadInter('normal', { weights: ['700', '900'] });
 
 // one word at a time, just below the middle
-const Captions: React.FC<{ t: number }> = ({ t }) => {
+const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t, stroke = '#000', accent = '#fff' }) => {
   const W = words as { w: string; s: number; e: number }[];
   let i = -1;
   for (let k = 0; k < W.length; k++) { if (W[k].s <= t + 0.02) i = k; else break; }
@@ -17,12 +17,13 @@ const Captions: React.FC<{ t: number }> = ({ t }) => {
   const nextS = i + 1 < W.length ? W[i + 1].s : W[i].e + 0.3;
   if (t > Math.min(W[i].e + 0.35, nextS)) return null;
   const pop = Math.min(1, (t - W[i].s + 0.02) / 0.07);
+  const textColor = i % 5 === 0 ? accent : '#fff';
   return (
     <div style={{ position: 'absolute', left: 40, right: 40, top: 1150, textAlign: 'center' }}>
       <span style={{
         display: 'inline-block', transform: `scale(${0.82 + 0.18 * pop})`,
-        fontFamily: inter.fontFamily, fontWeight: 900, fontSize: 66, lineHeight: 1.1, color: '#fff',
-        WebkitTextStroke: '11px #000', paintOrder: 'stroke fill', textShadow: '0 4px 12px rgba(0,0,0,0.45)',
+        fontFamily: inter.fontFamily, fontWeight: 900, fontSize: 66, lineHeight: 1.1, color: textColor,
+        WebkitTextStroke: `11px ${stroke}`, paintOrder: 'stroke fill', textShadow: '0 4px 12px rgba(0,0,0,0.45)',
       }}>{W[i].w.replace(/["“”]/g, '').replace(/[.,!?:;]+$/, '')}</span>
     </div>
   );
@@ -51,15 +52,27 @@ export const Video: React.FC = () => {
   useEffect(() => {
     Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
-  const props = getInputProps() as { noCaptions?: boolean; noAudio?: boolean };
+  const props = getInputProps() as {
+    noCaptions?: boolean;
+    noAudio?: boolean;
+    theme?: { bgHex?: string; accent?: string; captionStroke?: string };
+  };
+  const bgHex = props.theme?.bgHex || '#10141c';
+  const accent = props.theme?.accent || '#fff';
+  const stroke = props.theme?.captionStroke || '#000';
   return (
-    <AbsoluteFill style={{ backgroundColor: '#10141c' }}>
+    <AbsoluteFill style={{ backgroundColor: bgHex }}>
       {ready && (
         <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
           <Scene t={t} frame={frame} />
         </ThreeCanvas>
       )}
-      {!props.noCaptions && <Captions t={t} />}
+      <div style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none',
+        boxShadow: `inset 0 0 110px 8px ${bgHex}88`,
+        borderTop: props.theme?.accent ? `6px solid ${accent}aa` : undefined,
+      }} />
+      {!props.noCaptions && <Captions t={t} stroke={stroke} accent={accent} />}
       {!props.noAudio && <Audio src={staticFile('mix.wav')} />}
     </AbsoluteFill>
   );

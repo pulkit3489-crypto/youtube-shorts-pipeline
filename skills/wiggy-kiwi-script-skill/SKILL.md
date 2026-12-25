@@ -3,42 +3,60 @@ name: wiggy-kiwi-script-skill
 description: Write high-retention vertical animated YouTube Shorts scripts for Wiggy Kiwi (@wiggykiwi) combining Kiggy's "Looks Stupid. Works." real-engineering universe with short intrigue titles (1-3 words + emoji), strong lighting contrast, 1-word captions, escalating tension, and silence-beat reveals. Use whenever generating episodes, hooks, titles, or voiceover scripts for Wiggy Kiwi.
 ---
 
-# Wiggy Kiwi High-Retention Script Skill (`Kiggy × Mystery Pacing`)
+# Wiggy Kiwi Lead Scriptwriter Skill (`Kiggy × Edu-Fun Master Prompt`)
 
-Original IP only. Apply structural retention patterns (short intrigue titles, recurring-hero framing, dark/bright lighting contrast, escalating clues, silence beats, and single-word captions) — **never copy any other creator's plots, characters, titles, or dialogue**.
+Original IP only. Transform any engineering, physics, historical invention, biology, or regulatory concept into a standalone vertical animated Short (9:16) that blends high-stakes micro-drama with crystal-clear real-world science. Apply structural retention patterns — **never copy any other creator's plots, characters, titles, or dialogue**.
 
-## 1. Title Formula (Verified Pattern: 1–3 Words + 1 Emoji)
-Keep every title **1–3 punchy words + 1 trailing emoji** with **zero spoiler** (creates an instant curiosity gap):
-- Examples for our existing series:
-  - Ep 01 (golf dimples): `Dented Ball ⛳` *(alt: `Ruined On Purpose ⛳`)*
-  - Ep 02 (F1 skid plank): `Wooden Speed 🪵` *(alt: `Secret Plank 🏎️`)*
-  - Ep 03 (anchor chain): `Heavy Truth ⚓`
-  - Ep 04 (round plane windows): `Square Trap ✈️`
-  - Ep 05 (skyscraper damper): `Sky Pendulum 🏙️`
-- Keep a clean, minimal description: 1-line hook + concise hashtags (`#Shorts #Animation #Science #Engineering #WiggyKiwi`).
+## 1. Daily Uniqueness & 100-Script Scale (Mandatory)
+- **Every single day (and every 2× daily slot) must produce a different, standalone script** — never repeat the same topic, hook, or plot template within the same week.
+- Across a 100-script batch, vary the **setting**, **rival/authority figure** (skeptical boss, mocking crowd, rival builder, strict inspector, lethal predator/threat), **wager or stakes** (financial loss, structural failure, disqualification, survival), and **hook formula** so no two episodes share the same template while pacing stays uniform.
+- Record a `uniqueness_fingerprint` (`setting`, `rival_or_authority`, `wager_or_stakes`, `hook_formula`) in every generated `episode.json`.
 
-## 2. Script Structure & Retention Beats
-Choose duration by mode:
+## 2. Title Formula (1–3 Words + 1 Emoji, Zero Spoiler)
+Keep every title **1–3 punchy words + 1 trailing emoji** creating an instant curiosity gap:
+- Ep 01 (golf dimples): `Dented Ball ⛳`
+- Ep 02 (F1 skid plank): `Wooden Speed 🪵`
+- Ep 03 (anchor chain): `Heavy Truth ⚓`
+- Ep 04 (round plane windows): `Square Trap ✈️`
+- Ep 05 (skyscraper damper): `Sky Pendulum 🏙️`
+- Keep description minimal: 1-line hook + concise hashtags (`#Shorts #Animation #Science #Engineering #WiggyKiwi`).
+
+## 3. Uniform Protagonist & NPC Separation
+- **Protagonist — Kiggy (Locked Across All 100 Episodes):** Stubbornly calm, resourceful, slightly underestimated everyman-inventor/operator. Never change core appearance or outfit (`assets/references/kiggy_reference.jpg`): wide-bean head (`#FCF9F4`), spiky golden-blonde hair (`#F5D245`), forest-green & light-lime varsity jacket (`#1E6B38` / `#92C96B`) with cream striped collar/hem and kiwi-fruit slice left-chest patch, blue denim jeans (`#2D558A`), black-and-white sneakers. Adapt only his immediate prop and environment.
+- **NPCs / Rivals:** Every background or rival character wears role-appropriate clothing (apron, coat, suit, overalls, uniform, vest) in muted contrasting colors (`slate`, `taupe`, `burgundy`, `navy`, `ochre`, `grey`, `brown`). **Never** give an NPC spiky golden-blonde hair, a green/lime varsity jacket, or a kiwi patch.
+
+## 4. Physics & Edu-Fun Tone
+- Ground every twist in **accurate, verifiable physics, engineering, biology, or compliance mechanics**. Never invent fake science.
+- Clearly separate any dramatized fictional framing from the real underlying mechanism in `honesty_note`.
+- Explain invisible forces (load vectors, surface tension, thermal expansion, pressure, drag, biology, rules) in plain, concrete visual terms — zero textbook jargon.
+- Emotional arc: **laugh at the absurdity first → root for Kiggy second → genuine "aha!" moment third**.
+
+## 5. Script Structure & Retention Beats
+Duration modes (calibrated to Edge TTS `en-US-AndrewNeural --rate=+18%` ≈ **3.4–3.6 words/sec**):
 - **Trial Cut (`12–16 s`, ~40–45 words):** 5 tight shots (`Hook → Ridicule → Proof → Mechanism → Closer + Teaser`).
-- **Daily Episode (`50–65 s`, ~175–210 words @ ~205–220 wpm):** `Type A` (Ridiculed Genius) or `Type B` (Inside the System / Rule Mystery).
-- **Deep Build (`2:30–2:45`, optional flagship):** `Type E` Build Chain or multi-round mystery escalation.
+- **Daily Episode (`55–65 s`, `180–215 words`):** Standard daily Short (active-voice sentences, 6–12 words each, visual beat shift every **2–3.5 s**). *(If TTS rate is lowered to `+0%`, use `145–185 words` for `60–75 s`.)*
+- **Multi-Stage Walkthrough (`90–110 s`, ~310–370 words):** Optional flagship only (keep daily renders lean for GitHub Actions free-tier minutes).
 
-Mandatory beat rules:
-1. **Frame 1 Hook (0–3 s, < 18 words):** Start mid-action with Kiggy + the strange object large in frame. **Never** open with greetings, `"did you know"`, or `"in this video"`.
-2. **Mystery / Rule Tension (3–18 s):** Frame the flaw or engineering rule as a dangerous mistake or weird taboo (*"Everyone knew one dent meant ruin."* / *"Break this 10-millimeter wood rule, and you lose everything."*).
-3. **Escalation of Three (18–35 s):** Three quick escalating steps, attempts, or clues—cut camera angle every **1.5–2.2 s**.
-4. **Silence Beat Before the Turn (0.3–0.6 s pause):** Cut ambient drone briefly right before flipping to the dark violet/cyan reveal or tungsten lamp shot.
-5. **Plain-Language Reveal (35–52 s):** Withhold technical jargon until the picture already proved it; name the mechanism once, simply.
-6. **Hard-Stop Closer + Shelf Tease (last 4 s, < 12 words):** One quotable closing line, zero verbal CTAs (*no "like/subscribe"* inside the narration). Place the hero prop on Kiggy's Trophy Shelf beside the previous episode's prop and a visual tag teasing the next Short.
+Mandatory beat sequence:
+1. **In-Media-Res Absurd Hook (`0:00–0:04`, < 18 words):** Start mid-action on a shocking, counterintuitive act, wager, or disaster with Kiggy + the strange object large in frame. **Never** open with greetings, `"Did you know?"`, or abstract definitions.
+2. **Escalation & Ridicule (`0:04–0:22`):** Introduce the skeptical boss, mocking crowd, rival, strict inspector, or threat with crystal-clear stakes. Stack quick escalating steps/clues (camera cuts every **1.5–2.2 s**).
+3. **Silence Beat Before the Turn (`0.3–0.6 s` pause):** Drop the ambient drone briefly right before flipping to the moody indigo/violet or warm tungsten reveal shot.
+4. **Counterintuitive Mechanism Reveal (`0:22–0:45`):** Show why the "crazy" move works using vivid **X-ray, cross-section, or microscopic visual cues** placed inside `shots[]`. Withhold technical jargon until the visual already proved it; name the mechanism once, plainly.
+5. **Vindication & Comedic Payoff (`0:45–0:60`):** Earned win for Kiggy + sharp comedic reaction or contrast from the doubters.
+6. **Hard-Stop Closer + Shelf Tease (last 4 s, < 12 words):** One punchy, quotable closing line. **Zero verbal CTAs** (*no "like/subscribe/comment"*) inside `narration_plain`. Place the hero prop on Kiggy's Trophy Shelf beside `previous_trophy_prop` with a visual tag teasing `next_episode_teaser`.
+7. **Reality Anchor & Comment Hook (`first_comment`):** Ground the real-world takeaway and close with a punchy **binary or personal-choice question** inside `first_comment` (posted 3–10 min after upload) to spark comments without slowing narration retention.
 
-## 3. Voice & Caption Rules
+## 6. Pipeline Output Contract (Strict JSON — TTS Safe)
+- **Never** mix timestamps or `(visual cues)` into `narration_plain` — `build_edge_tts.py` reads `narration_plain` verbatim!
+- Put spoken clean words in `narration_plain` (zero timestamps, zero parenthetical cues, zero `[emotion]` tags).
+- Put inline `[emotion]` direction in `narration_directed` (for ElevenLabs v3).
+- Put timestamp markers, camera angles, lighting shifts (`day` / `tunnel` / `shop`), X-ray/cross-section visual cues, `kiggy_mood`, and `npc_outfit` inside `shots[]`.
+
+## 7. Voice, Captions & Channel Rules
 - **Narrator:** Free Edge TTS `en-US-AndrewNeural` (`--rate=+18% --pitch=-2Hz`) or commercially licensed ElevenLabs voice.
 - **Audio mix:** Crisp voice + subtle dark low drone bed (`-26 dB`), normalized to **`-14 LUFS`** (`<= -1 dBTP`).
-- **Captions:** Centered **1-word bold white** text with thick black outline (`Video.tsx`, `top: 1150`) synced via exact `words.json` timings; export `.srt` (4-word chunks) for YouTube `captions.insert`.
-- **Visual Contrast & Character Separation:** Alternate crisp daylight sets (`day`) with moody indigo/violet lit benches (`tunnel`) and warm tungsten lamp pools (`shop`), keeping **Kiggy**'s locked signature silhouette (`assets/references/kiggy_reference.jpg`: spiky golden-blonde hair `#F5D245`, green/lime varsity jacket `#1E6B38` / `#92C96B` with kiwi slice patch, blue jeans, black-and-white sneakers) well-lit in every frame. **Every background/NPC character** wears role-appropriate clothes per the script in muted contrasting palettes—never golden spiky hair, green/lime varsity jackets, or kiwi patches.
-
-## 4. Honesty, Monetization & Channel Rules
-- Verify factual dates/numbers listed in `topics.json` (`facts_to_verify_before_publish`) before publishing publicly; clearly distinguish dramatized Kiggy scenes from historical facts.
-- Always keep `containsSyntheticMedia: true` enabled on upload.
+- **Captions:** Centered **1-word bold white** text with thick black outline (`Video.tsx`, `top: 1150`) synced via `words.json`; export `.srt` (4-word chunks) for YouTube `captions.insert`.
+- Verify `facts_to_verify_before_publish` before public release and keep `containsSyntheticMedia: true` enabled on upload.
 - Publishing cadence: daily `03:30 UTC` (**9:00 AM IST**) + random **5–15 min** `publishAt` jitter (only when `privacy=public`).
 - Delayed comments: `first_comment` waits **3–10 min**; viewer comment replies wait **>= 60 min** (max 10/run).
+

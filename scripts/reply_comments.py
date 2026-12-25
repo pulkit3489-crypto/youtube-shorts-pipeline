@@ -168,6 +168,8 @@ def main() -> int:
         print("GEMINI_API_KEY missing; skipping automated comment replies.")
         return 0
 
+    from googleapiclient.errors import HttpError
+
     yt = get_youtube_service()
     ch = yt.channels().list(part="id,contentDetails", mine=True).execute()
     if not ch.get("items"):
@@ -185,9 +187,19 @@ def main() -> int:
             break
         vid = item["snippet"]["resourceId"]["videoId"]
         vtitle = item["snippet"].get("title", "")
-        threads = yt.commentThreads().list(
-            part="snippet,replies", videoId=vid, maxResults=20, order="time"
-        ).execute()
+        try:
+            threads = yt.commentThreads().list(
+                part="snippet,replies", videoId=vid, maxResults=20, order="time"
+            ).execute()
+        except HttpError as err:
+            raw_content = getattr(err, "content", b"") or b""
+            if isinstance(raw_content, bytes):
+                raw_content = raw_content.decode("utf-8", errors="ignore")
+            status = getattr(getattr(err, "resp", None), "status", None)
+            if status == 403 and "commentsDisabled" in str(raw_content):
+                print(f"Skipping video {vid}: comments are disabled.")
+                continue
+            raise
 
         for th in threads.get("items", []):
             if replied >= args.max_replies:
