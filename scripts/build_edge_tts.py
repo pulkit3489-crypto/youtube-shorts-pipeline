@@ -180,9 +180,43 @@ def build_mix_wav(mp3_path: Path, out_wav: Path, duration: float, mood: str = "c
     ], check=True)
 
 
+def split_text_chunks(text: str, max_words: int = 850) -> list[str]:
+    """Split long narration text on paragraph/sentence boundaries for reliable Edge TTS streaming."""
+    words = text.split()
+    if len(words) <= max_words:
+        return [text]
+    chunks: list[str] = []
+    cur: list[str] = []
+    cur_len = 0
+    for para in re.split(r"\n{2,}", text.strip()):
+        p = para.strip()
+        if not p:
+            continue
+        pw = p.split()
+        if len(pw) > max_words:
+            sentences = re.split(r"(?<=[.!?])\s+", p)
+            for s in sentences:
+                sw = len(s.split())
+                if cur and cur_len + sw > max_words:
+                    chunks.append(" ".join(cur))
+                    cur, cur_len = [], 0
+                cur.append(s)
+                cur_len += sw
+        else:
+            if cur and cur_len + len(pw) > max_words:
+                chunks.append(" ".join(cur))
+                cur, cur_len = [], 0
+            cur.append(p)
+            cur_len += len(pw)
+    if cur:
+        chunks.append(" ".join(cur))
+    return chunks or [text]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--text", required=True, help="Exact narration text")
+    ap.add_argument("--text", help="Exact narration text")
+    ap.add_argument("--text-file", help="Path to UTF-8 file containing narration text (preferred for 1-hour drafts)")
     ap.add_argument("--voice", default="en-US-AndrewNeural")
     ap.add_argument("--rate", default="+18%")
     ap.add_argument("--pitch", default="-2Hz")
@@ -191,15 +225,48 @@ def main() -> int:
     ap.add_argument("--out-words", required=True)
     args = ap.parse_args()
 
-    script_tokens = args.text.split()
+    if args.text_file:
+        full_text = Path(args.text_file).read_text(encoding="utf-8").strip()
+    elif args.text:
+        full_text = args.text.strip()
+    else:
+        raise SystemExit("Provide --text or --text-file.")
+
+    chunks = split_text_chunks(full_text, max_words=850)
     with tempfile.TemporaryDirectory() as td:
-        mp3 = Path(td) / "voice.mp3"
-        events = asyncio.run(synthesize(args.text, args.voice, args.rate, args.pitch, mp3))
-        dur = ffprobe_duration(mp3)
-        aligned = align_words(script_tokens, events, dur)
+        td_path = Path(td)
+        if len(chunks) == 1:
+            mp3 = td_path / "voice.mp3"
+            events = asyncio.run(synthesize(chunks[0], args.voice, args.rate, args.pitch, mp3))
+            dur = ffprobe_duration(mp3)
+            aligned = align_words(chunks[0].split(), events, dur)
+        else:
+            part_mp3s: list[Path] = []
+            aligned: list[dict] = []
+            offset = 0.0
+            for idx, chunk_text in enumerate(chunks, start=1):
+                part = td_path / f"part_{idx:02d}.mp3"
+                events = asyncio.run(synthesize(chunk_text, args.voice, args.rate, args.pitch, part))
+                part_dur = ffprobe_duration(part)
+                part_words = align_words(chunk_text.split(), events, part_dur)
+                for w in part_words:
+                    aligned.append({"w": w["w"], "s": round(w["s"] + offset, 3), "e": round(w["e"] + offset, 3)})
+                part_mp3s.append(part)
+                offset += part_dur
+                print(f"    TTS chunk {idx}/{len(chunks)}: {len(part_words)} words, {part_dur:.1f}s")
+            list_file = td_path / "concat.txt"
+            list_file.write_text("\n".join(f"file '{p.as_posix()}'" for p in part_mp3s), encoding="utf-8")
+            mp3 = td_path / "voice.mp3"
+            subprocess.run([
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", str(list_file),
+                "-c", "copy", str(mp3),
+            ], check=True)
+            dur = ffprobe_duration(mp3)
+
         Path(args.out_words).write_text(json.dumps(aligned), encoding="utf-8")
         build_mix_wav(mp3, Path(args.out_wav), dur, mood=args.mood)
-        print(f"Edge TTS OK: {len(aligned)} words, {dur:.2f}s voice, mood={args.mood} -> {args.out_wav}")
+        print(f"Edge TTS OK: {len(aligned)} words, {dur:.2f}s voice ({len(chunks)} chunk(s)), mood={args.mood} -> {args.out_wav}")
     return 0
 
 

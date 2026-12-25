@@ -96,7 +96,8 @@ echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   (
     cd "$EP_DIR"
-    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale=0.5 --crf=19 --audio-bitrate=192k --props="$PROPS_JSON"
+    # scale=0.4 -> exact even 432x768 (36% fewer CPU WebGL pixels than 0.5), upscaled cleanly to 1080x1920
+    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale=0.4 --crf=19 --audio-bitrate=192k --props="$PROPS_JSON"
   )
   ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
     -vf "scale=1080:1920:flags=lanczos" -r 30 \
