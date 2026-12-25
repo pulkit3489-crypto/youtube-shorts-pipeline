@@ -17,8 +17,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPICS_PATH = ROOT / "topics.json"
+WEIRD_RULES_TOPICS_PATH = ROOT / "weird_rules_topics.json"
 BRAND_PATH = ROOT / "brand.json"
 SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
+TRACK_CHOICES = ("auto", "physics", "weird_rules")
+ALLOWED_MUSIC_MOODS = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
+
+WEIRD_RULES_REFERENCE_GUIDELINE = (
+    "Use emotionally vivid, high-stakes micro-drama pacing ONLY as a structural reference: "
+    "one simple everyday rule creates immediate tension, workarounds escalate with real consequences, "
+    "and a memorable twist lands hard (either funny, emotional, bittersweet, eerie/horror, or thriller). "
+    "STRICT ANTI-REPETITION: Never copy, remake, or write anything related to reference examples "
+    "(no apology-count/sorry-limit plots, no forbidden-word-summons-parent plots, no cloned characters or props). "
+    "Every episode must invent a totally fresh premise, tone, setting, cast, and ending."
+)
 
 
 THEME_PRESETS = [
@@ -129,6 +141,12 @@ TOPIC_CAST_OVERRIDES = {
     "ep13-coned-train-wheels": ("Rail Director", "suit", "peaked", "#3B3140", "#221D26", "#CF9C46"),
     "ep14-bridge-gaps": ("City Mayor", "suit", "top", "#393E52", "#242733", "#A63F45"),
     "ep15-crinkle-crankle-wall": ("Estate Boss", "tweed", "bowler", "#665242", "#3A2F26", "#B86E48"),
+    "wr01-borrowed-shadows": ("Night Warden", "uniform", "peaked", "#2A2E3F", "#1B1D28", "#C48A5A"),
+    "wr02-pause-button-debt": ("Head Judge", "gent", "top", "#4C3748", "#271E26", "#D9A44B"),
+    "wr03-rented-laugh": ("Old Baker", "apron", "chef", "#6A5648", "#362D27", "#C89558"),
+    "wr04-echo-doorbell": ("Landlord", "tweed", "bowler", "#4A3A3A", "#261E1E", "#B87A4B"),
+    "wr05-gravity-tax": ("Town Mayor", "suit", "top", "#3B3E52", "#232533", "#C97A42"),
+    "wr06-last-footstep": ("Harbor Master", "uniform", "peaked", "#243A52", "#1C2430", "#D1A34B"),
 }
 SAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -228,22 +246,33 @@ def _short_upper(text: str, max_len: int = 15, default: str = "") -> str:
     return clean[:max_len].rsplit(" ", 1)[0] or clean[:max_len]
 
 
-def build_default_signs(topic: dict, rival_name: str = "RIVAL") -> dict:
+def build_default_signs(topic: dict, rival_name: str = "RIVAL", track: str = "physics") -> dict:
     title_raw = (topic.get("short_title") or topic.get("title") or "KIGGY TEST")
     title_clean = _short_upper(title_raw, 13, "NEW TEST")
     next_raw = (topic.get("next_episode_teaser") or "next_trick").replace("_", " ")
-    ep_match = re.match(r"ep(\d+)", topic.get("id", ""), re.IGNORECASE)
-    ep_num = int(ep_match.group(1)) if ep_match else 1
+    tid = topic.get("id", "")
+    wr_match = re.match(r"wr(\d+)", tid, re.IGNORECASE)
+    ep_match = re.match(r"ep(\d+)", tid, re.IGNORECASE)
+    if track == "weird_rules" or wr_match:
+        prefix = "WR"
+        ep_num = int(wr_match.group(1)) if wr_match else 1
+        s4_sub = _short_upper(topic.get("tone") or "WEIRD RULE", 13, "WEIRD RULE")
+        s3_sub = "BROKE RULE"
+    else:
+        prefix = "EP"
+        ep_num = int(ep_match.group(1)) if ep_match else 1
+        s4_sub = "REAL PHYSICS"
+        s3_sub = "FAILS TEST"
     return {
         "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
         "board_sub": title_clean,
         "s3_title": f"{rival_name.upper()}'S WAY"[:14],
-        "s3_sub": "FAILS TEST",
-        "s4_title": "KIGGY'S FIX",
-        "s4_sub": "REAL PHYSICS",
-        "ep_label": f"EP {ep_num:02d}",
+        "s3_sub": s3_sub,
+        "s4_title": "KIGGY'S MOVE" if prefix == "WR" else "KIGGY'S FIX",
+        "s4_sub": s4_sub,
+        "ep_label": f"{prefix} {ep_num:02d}",
         "ep_sub": title_clean,
-        "next_label": f"NEXT: EP {ep_num + 1:02d}",
+        "next_label": f"NEXT: {prefix} {ep_num + 1:02d}",
         "next_sub": _short_upper(next_raw, 13, "NEXT TEST"),
     }
 
@@ -269,16 +298,25 @@ def sanitize_signs(raw_signs: object, fallback: dict) -> dict:
     return out
 
 
-def select_daily_topic(topics: list[dict], now_utc: dt.datetime | None = None) -> tuple[dict, int]:
-    """Rotate strictly across queued topics so every scheduled OR manual Actions run gets a new episode."""
-    queued = [t for t in topics if t.get("status") == "queued"] or topics
+def get_rotation_slot(now_utc: dt.datetime | None = None) -> int:
     run_num = os.environ.get("GITHUB_RUN_NUMBER", "").strip()
     if run_num.isdigit():
-        slot = int(run_num)
-    else:
-        now = now_utc or dt.datetime.now(dt.timezone.utc)
-        slot = now.toordinal()
-    return queued[slot % len(queued)], slot
+        return int(run_num)
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
+    return now.toordinal()
+
+
+def select_daily_topic(
+    topics: list[dict],
+    now_utc: dt.datetime | None = None,
+    slot_override: int | None = None,
+    stride_div: int = 1,
+) -> tuple[dict, int]:
+    """Rotate strictly across queued topics so every scheduled OR manual Actions run gets a new episode."""
+    queued = [t for t in topics if t.get("status") == "queued"] or topics
+    slot = slot_override if slot_override is not None else get_rotation_slot(now_utc)
+    idx = (slot // max(1, stride_div)) % len(queued)
+    return queued[idx], slot
 
 
 def select_daily_theme(slot: int | None = None, now_utc: dt.datetime | None = None) -> dict:
@@ -395,10 +433,24 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
     raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {last_err}).")
 
 
-def build_story_fallback(topic: dict, cast: list[dict]) -> str:
+def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") -> str:
     """Create a human-paced Authority-vs-Rival-vs-Kiggy story fallback when Gemini hits quota."""
     authority = cast[0]["name"]
     rival = cast[1]["name"]
+    if track == "weird_rules":
+        rule = (topic.get("weird_rule") or "Every choice in this town came with an impossible price").rstrip(".")
+        looks = (topic.get("looks_wrong") or "Kiggy prepared for the rule in a way everyone mocked").rstrip(".")
+        stakes = (topic.get("stakes") or f"Soon {rival} pushed the rule too far right in front of the {authority}").rstrip(".")
+        twist = (topic.get("twist") or f"The rule snapped back on {rival} while Kiggy stayed calm").rstrip(".")
+        return (
+            f"{rule}. "
+            f"So {looks}. "
+            f"The {authority} laughed out loud while {rival} smirked at the crowd. "
+            f"{stakes}. "
+            f"Everybody went dead quiet. "
+            f"{twist}. "
+            f"Weird rule. Real consequences."
+        )
     raw_looks = (topic.get("looks_wrong") or "building something that looked completely backwards").rstrip(".")
     looks = raw_looks[0].lower() + raw_looks[1:] if len(raw_looks) > 1 else raw_looks.lower()
     mech = (topic.get("hidden_mechanism") or "").rstrip(".")
@@ -428,6 +480,7 @@ def build_prompt(
     theme: dict | None = None,
     mode: str = "short",
     default_cast: list[dict] | None = None,
+    track: str = "physics",
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
@@ -440,6 +493,63 @@ def build_prompt(
         target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating tests before the final reveal)"
     else:
         target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+18%)"
+    if track == "weird_rules":
+        tone = str(topic.get("tone") or "comedy").lower()
+        mood = pick_music_mood(topic, track)
+        return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
+Track 2: **"Weird Rules"** (fictional high-concept Shorts spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
+
+EPISODE MODE: {target_spec}
+TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
+
+# REFERENCE GUIDELINE (TONE & PACING ONLY — ZERO PLOT REPETITION!)
+{WEIRD_RULES_REFERENCE_GUIDELINE}
+
+# WEIRD RULES STORYTELLING BLUEPRINT (KEEP KIGGY LOCKED!)
+1. **Shared Recurring Hero (Kiggy):** Keep Kiggy's exact locked personality and look from `brand.json`. He is the calm, observant person living inside this bizarre town/world rule — never swap him out!
+2. **Fresh Supporting Cast:** Include a topic-matched **Authority figure**, a fresh **named Rival**, and a **reacting Crowd/Witness** with distinct muted clothes (NEVER Kiggy's colors/hair). Give them natural punchy dialogue.
+3. **Hook (0-4s, <18 words):** Drop straight into the strange rule + immediate personal stakes. Zero "Did you know?" or greetings.
+4. **Escalation & Workarounds (0:04-0:36):** Show how ordinary people bend/dodge the rule, while Kiggy handles it in a counterintuitive way everyone mocks. Match pacing to target tone `{tone}` (sharp timing for comedy, dread/shadows for horror, tension pulses for thriller, warmth/weight for emotional or bittersweet).
+5. **0.4s Silence Beat → Twist / Payoff:** Drop music/drone right before the decisive reveal or twist. Hit the emotional, funny, eerie, or suspenseful punch cleanly, then stop hard (< 12 words, ZERO verbal CTA in `narration_plain`).
+6. **Music Mood Tag:** Choose the best matching `music_mood` from {list(ALLOWED_MUSIC_MOODS)} so `build_edge_tts.py` synthesizes the right procedural background bed (`horror` eerie drone, `thriller` suspense pulse, `emotional`/`bittersweet` warm pads, `comedy` light bouncy pulse).
+
+# DAILY UNIQUENESS & VISUAL THEME
+- Assigned visual theme preset: {json.dumps(theme_summary)}
+- Suggested default cast seed (customize names/clothes/colors to match SELECTED TOPIC — NEVER match Kiggy's colors/hair): {json.dumps(cast_seed)}
+- Do NOT mirror sibling episodes:
+{json.dumps(avoid_summary, indent=2)}
+
+# LOCKED KIGGY & NPC SEPARATION RULES
+{json.dumps(brand, indent=2)}
+
+# SELECTED WEIRD-RULE TOPIC
+{json.dumps(topic, indent=2)}
+
+# CHANNEL SCRIPT SKILL (excerpt)
+{channel_skill[:2400]}
+
+# CORE ANIMATION RULES (excerpt)
+{skill_excerpt[:1400]}
+
+Return STRICT JSON with keys:
+- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Loose Shadow 🕯️")
+- "description": 1 short human hook line + concise hashtags ending with #Shorts #WeirdRules #WiggyKiwi
+- "tags": list of 6-10 relevant tags
+- "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
+- "first_comment": short punchy choice/what-would-you-do question for viewers
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA)
+- "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
+- "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "tone": str, "hook_formula": str}}
+- "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
+  {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
+  (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
+- "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+  {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
+- "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
+- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str}}
+- "honesty_note": list clearly stating this is an imagined fictional Weird Rules scenario separate from Real Physics topics
+- "ro_studio_lua_notes": concise scene & camera spec
+"""
     return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
 series "Looks Stupid. Works." starring the exact same recurring hero **Kiggy** and the exact same fast, curious, friendly human narrator voice.
 
@@ -482,6 +592,7 @@ Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
 - "description": 1 short human hook line + concise hashtags ending with #Shorts #WiggyKiwi
 - "tags": list of 6-10 relevant tags
+- "music_mood": one of {list(ALLOWED_MUSIC_MOODS)} (use "curious" for Real Physics unless a lighter/tenser tone fits better)
 - "first_comment": short natural reality anchor + challenge asking viewers what weird trick/problem Kiggy should test next
 - "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA)
 - "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
@@ -514,58 +625,129 @@ TOPIC_BACKDROPS = {
     "ep13-coned-train-wheels": "highway",
     "ep14-bridge-gaps": "highway",
     "ep15-crinkle-crankle-wall": "town",
+    "wr01-borrowed-shadows": "city",
+    "wr02-pause-button-debt": "town",
+    "wr03-rented-laugh": "town",
+    "wr04-echo-doorbell": "castle",
+    "wr05-gravity-tax": "highway",
+    "wr06-last-footstep": "harbor",
 }
 
 
 def pick_backdrop(topic: dict, slot: int = 0) -> str:
+    explicit = str(topic.get("backdrop") or "").lower().strip()
+    if explicit in BACKDROP_PRESETS:
+        return explicit
     return TOPIC_BACKDROPS.get(topic.get("id", ""), BACKDROP_PRESETS[slot % len(BACKDROP_PRESETS)])
+
+
+def pick_music_mood(topic: dict, track: str = "physics", raw_mood: str | None = None) -> str:
+    for candidate in (raw_mood, topic.get("music_mood"), topic.get("tone")):
+        m = str(candidate or "").lower().strip()
+        if m in ALLOWED_MUSIC_MOODS:
+            return m
+    return "curious" if track == "physics" else "comedy"
+
+
+def choose_track(
+    requested: str,
+    episode_id: str | None,
+    physics_topics: list[dict],
+    weird_topics: list[dict],
+    slot: int,
+) -> str:
+    req = (requested or "auto").lower().strip()
+    if req in ("physics", "weird_rules"):
+        return req
+    if episode_id:
+        if any(t.get("id") == episode_id for t in weird_topics):
+            return "weird_rules"
+        if any(t.get("id") == episode_id for t in physics_topics):
+            return "physics"
+    if weird_topics and (slot % 2 == 1):
+        return "weird_rules"
+    return "physics"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--episode-id", help="Specific topic id from topics.json (default: daily UTC rotation across queued)")
+    ap.add_argument("--track", choices=list(TRACK_CHOICES), default="auto", help="physics, weird_rules, or auto (alternates daily)")
+    ap.add_argument("--episode-id", help="Specific topic id from topics.json or weird_rules_topics.json")
     ap.add_argument("--mode", choices=["short", "longform"], default="short", help="short (55-65s) or longform (90-110s)")
     ap.add_argument("--out-dir", default=str(ROOT / "build" / "current_episode"))
-    ap.add_argument("--dry-run", action="store_true", help="Write draft from topics.json without calling LLM API")
+    ap.add_argument("--dry-run", action="store_true", help="Write draft from queue without calling LLM API")
     args = ap.parse_args()
 
-    topics = json.loads(TOPICS_PATH.read_text(encoding="utf-8"))
+    physics_topics = json.loads(TOPICS_PATH.read_text(encoding="utf-8"))
+    weird_topics = (
+        json.loads(WEIRD_RULES_TOPICS_PATH.read_text(encoding="utf-8"))
+        if WEIRD_RULES_TOPICS_PATH.exists()
+        else []
+    )
     brand = json.loads(BRAND_PATH.read_text(encoding="utf-8"))
     skill_text = SKILL_PATH.read_text(encoding="utf-8") if SKILL_PATH.exists() else ""
     channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
     channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
 
-    slot = 0
+    base_slot = get_rotation_slot()
+    track = choose_track(args.track, args.episode_id, physics_topics, weird_topics, base_slot)
+    topics = weird_topics if (track == "weird_rules" and weird_topics) else physics_topics
+    if track == "weird_rules" and not weird_topics:
+        print("WARN: weird_rules_topics.json missing/empty; falling back to physics topics.json.", file=sys.stderr)
+        track = "physics"
+
+    slot = base_slot
     if args.episode_id:
         topic = next((t for t in topics if t["id"] == args.episode_id), None)
         idx = next((i for i, t in enumerate(topics) if t["id"] == args.episode_id), 0)
         slot = idx
         theme = select_daily_theme(idx)
     else:
-        topic, slot = select_daily_topic(topics)
+        stride = 2 if (args.track == "auto" and weird_topics) else 1
+        topic, slot = select_daily_topic(topics, slot_override=base_slot, stride_div=stride)
         theme = select_daily_theme(slot)
     if not topic:
-        print("No matching topic found in topics.json", file=sys.stderr)
+        print(f"No matching topic found for track={track} (episode_id={args.episode_id})", file=sys.stderr)
         return 1
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     default_cast = build_default_cast(topic, slot)
-    default_signs = build_default_signs(topic, rival_name=default_cast[1]["name"])
+    default_signs = build_default_signs(topic, rival_name=default_cast[1]["name"], track=track)
     default_backdrop = pick_backdrop(topic, slot)
+    default_mood = pick_music_mood(topic, track)
+    default_tags = (
+        ["shorts", "weirdrules", "animation", str(topic.get("tone") or "comedy"), "Kiggy", "WiggyKiwi"]
+        if track == "weird_rules"
+        else ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"]
+    )
+    default_desc = (
+        f"{topic.get('weird_rule') or topic.get('looks_wrong', '')} #Shorts #WeirdRules #Animation #WiggyKiwi"
+        if track == "weird_rules"
+        else f"{topic.get('looks_wrong', '')} #Shorts #Animation #Science #WiggyKiwi"
+    )
+    default_honesty = (
+        [f"Imagined scenario (Weird Rules Track 2, tone={topic.get('tone', 'mixed')}): fictional story starring Kiggy, separate from Real Physics topics.json."]
+        if track == "weird_rules"
+        else topic.get("facts_to_verify_before_publish", [])
+    )
 
     fallback_fingerprint = {
+        "track": track,
         "setting": f"{topic.get('id', 'unknown')} ({default_backdrop})",
         "authority": default_cast[0]["name"],
         "rival": default_cast[1]["name"],
-        "wager_or_stakes": topic.get("looks_wrong", ""),
+        "wager_or_stakes": topic.get("stakes") or topic.get("looks_wrong", ""),
+        "tone": topic.get("tone") or "curious",
         "hook_formula": topic.get("hook_formula", ""),
     }
 
     if args.dry_run:
         episode = {
             "id": topic["id"],
+            "track": track,
+            "music_mood": default_mood,
             "mode": args.mode,
             "rotation_slot": slot,
             "visual_theme": theme,
@@ -573,14 +755,14 @@ def main() -> int:
             "npc_cast": default_cast,
             "signs": default_signs,
             "title": topic.get("short_title") or topic["title"],
-            "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
-            "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
+            "description": default_desc,
+            "tags": default_tags,
             "first_comment": topic["pinned_comment_draft"],
             "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full story script.)",
             "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
             "uniqueness_fingerprint": fallback_fingerprint,
             "shots": [],
-            "honesty_note": topic.get("facts_to_verify_before_publish", []),
+            "honesty_note": default_honesty,
             "topic": topic,
         }
     else:
@@ -596,17 +778,20 @@ def main() -> int:
                     theme=theme,
                     mode=args.mode,
                     default_cast=default_cast,
+                    track=track,
                 ),
                 model=model,
             )
             episode = json.loads(raw)
             episode["id"] = topic["id"]
+            episode["track"] = track
+            episode["music_mood"] = pick_music_mood(topic, track, episode.get("music_mood"))
             episode["mode"] = args.mode
             episode["rotation_slot"] = slot
             episode["visual_theme"] = theme
             episode["npc_cast"] = sanitize_npc_cast(episode.get("npc_cast"), default_cast)
             rival_name = episode["npc_cast"][1]["name"]
-            episode["signs"] = sanitize_signs(episode.get("signs"), build_default_signs(topic, rival_name=rival_name))
+            episode["signs"] = sanitize_signs(episode.get("signs"), build_default_signs(topic, rival_name=rival_name, track=track))
             raw_bd = str(episode.get("backdrop") or "").lower().strip()
             episode["backdrop"] = raw_bd if raw_bd in BACKDROP_PRESETS else default_backdrop
             episode["topic"] = topic
@@ -614,9 +799,11 @@ def main() -> int:
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
             print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); using multi-beat story fallback.", file=sys.stderr)
-            fallback_story = build_story_fallback(topic, default_cast)
+            fallback_story = build_story_fallback(topic, default_cast, track=track)
             episode = {
                 "id": topic["id"],
+                "track": track,
+                "music_mood": default_mood,
                 "mode": args.mode,
                 "rotation_slot": slot,
                 "visual_theme": theme,
@@ -624,14 +811,14 @@ def main() -> int:
                 "npc_cast": default_cast,
                 "signs": default_signs,
                 "title": topic.get("short_title") or topic["title"],
-                "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
-                "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
+                "description": default_desc,
+                "tags": default_tags,
                 "first_comment": topic["pinned_comment_draft"],
                 "narration_plain": clean_narration_plain(fallback_story),
                 "narration_directed": fallback_story,
                 "uniqueness_fingerprint": fallback_fingerprint,
                 "shots": [],
-                "honesty_note": topic.get("facts_to_verify_before_publish", []),
+                "honesty_note": default_honesty,
                 "topic": topic,
             }
 
@@ -639,6 +826,7 @@ def main() -> int:
     cast_lines = ", ".join(f"{c['role']}={c['name']} ({c['outfit']})" for c in episode["npc_cast"])
     (out_dir / "script.md").write_text(
         f"# {episode['title']}\n\n"
+        f"**Track:** `{episode['track']}` | **Music Mood:** `{episode['music_mood']}` | "
         f"**Theme:** {theme['label']} (`{theme['id']}`) | **Backdrop:** `{episode['backdrop']}`\n"
         f"**Cast:** Kiggy + {cast_lines}\n\n"
         f"## Plain Script\n{episode['narration_plain']}\n\n"
@@ -646,7 +834,7 @@ def main() -> int:
         f"## First Comment\n{episode['first_comment']}\n",
         encoding="utf-8",
     )
-    print(f"Prepared episode {episode['id']} (slot={slot}, theme={theme['id']}, backdrop={episode['backdrop']}) -> {out_dir}")
+    print(f"Prepared episode {episode['id']} (track={track}, mood={episode['music_mood']}, slot={slot}, theme={theme['id']}, backdrop={episode['backdrop']}) -> {out_dir}")
     return 0
 
 

@@ -12,8 +12,8 @@ PRIVACY="${YT_PRIVACY:-private}"
 export PYTHONUNBUFFERED=1
 mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 
-echo "==> [1/5] Generating episode script & metadata"
-GEN_ARGS=(--out-dir "$BUILD_DIR")
+echo "==> [1/5] Generating episode script & metadata (track=${TRACK:-auto})"
+GEN_ARGS=(--out-dir "$BUILD_DIR" --track "${TRACK:-auto}")
 if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
@@ -23,7 +23,7 @@ TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
 TTS_RATE="${EDGE_TTS_RATE:-+18%}"
 TTS_PITCH="${EDGE_TTS_PITCH:--2Hz}"
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
-# Use full generated story from episode.json when available (>= 25 words, non-placeholder)
+# Use full generated story & mood from episode.json when available (>= 25 words, non-placeholder)
 SCRIPT_TEXT="$(python3 -c "
 import json, sys
 from pathlib import Path
@@ -34,11 +34,23 @@ if p.exists():
     if len(txt.split()) >= 25 and 'Dry-run placeholder' not in txt:
         print(txt)
 " "$BUILD_DIR/episode.json")"
+MUSIC_MOOD="$(python3 -c "
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+mood = 'curious'
+if p.exists():
+    d = json.loads(p.read_text(encoding='utf-8'))
+    m = str(d.get('music_mood') or '').lower().strip()
+    if m in ('curious', 'comedy', 'emotional', 'horror', 'thriller', 'bittersweet'):
+        mood = m
+print(mood)
+" "$BUILD_DIR/episode.json")"
 if [[ -z "$SCRIPT_TEXT" ]]; then
   echo "    Using fallback EP01_TEXT (no full generated story found)."
   SCRIPT_TEXT="$EP01_TEXT"
 else
-  echo "    Using full generated story ($(echo "$SCRIPT_TEXT" | wc -w | tr -d ' ') words)."
+  echo "    Using full generated story ($(echo "$SCRIPT_TEXT" | wc -w | tr -d ' ') words, mood=$MUSIC_MOOD)."
 fi
 MIX_WAV="$EP_DIR/public/mix.wav"
 if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
@@ -46,9 +58,10 @@ if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
   --voice "$TTS_VOICE" \
   --rate="$TTS_RATE" \
   --pitch="$TTS_PITCH" \
+  --mood="$MUSIC_MOOD" \
   --out-wav "$MIX_WAV" \
   --out-words "$EP_DIR/src/words.json"; then
-  echo "    Built $MIX_WAV with Edge TTS ($TTS_VOICE)."
+  echo "    Built $MIX_WAV with Edge TTS ($TTS_VOICE, mood=$MUSIC_MOOD)."
 else
   echo "WARN: Edge TTS failed; falling back to placeholder timings (noAudio)."
   node "$EP_DIR/tools/make_words.mjs"

@@ -7,8 +7,14 @@ on:
     - cron: "0 3 * * *"
   workflow_dispatch:
     inputs:
+      track:
+        description: "Episode track (auto alternates physics & weird_rules)"
+        required: false
+        default: "auto"
+        type: choice
+        options: [auto, physics, weird_rules]
       episode_id:
-        description: "Optional topic id from topics.json"
+        description: "Optional topic id from topics.json or weird_rules_topics.json"
         required: false
         default: ""
       privacy:
@@ -66,6 +72,7 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          TRACK: ${{ github.event.inputs.track || 'auto' }}
           EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
           YT_PRIVACY: ${{ github.event.inputs.privacy || 'private' }}
         run: bash scripts/run_daily.sh
