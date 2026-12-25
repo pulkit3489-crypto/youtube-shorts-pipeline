@@ -7,8 +7,10 @@ first comment, and a lightweight Ro-Studio Luau companion script.
 Supports Gemini API (GEMINI_API_KEY) out of the box. Zero secrets hardcoded.
 """
 import argparse
+import datetime as dt
 import json
 import os
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -17,6 +19,26 @@ ROOT = Path(__file__).resolve().parent.parent
 TOPICS_PATH = ROOT / "topics.json"
 BRAND_PATH = ROOT / "brand.json"
 SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
+
+
+def select_daily_topic(topics: list[dict], now_utc: dt.datetime | None = None) -> tuple[dict, int]:
+    """Rotate deterministically across queued topics so every day (and AM/PM slot) gets a distinct script."""
+    queued = [t for t in topics if t.get("status") == "queued"] or topics
+    now = now_utc or dt.datetime.now(dt.timezone.utc)
+    day_of_year = now.timetuple().tm_yday
+    slot = (now.year * 1000 + day_of_year) * 2 + (1 if now.hour >= 12 else 0)
+    return queued[slot % len(queued)], slot
+
+
+def clean_narration_plain(text: str) -> str:
+    """Remove accidental inline timestamps, [emotion] tags, or (visual cues) so Edge TTS speaks only dialogue."""
+    if not text:
+        return ""
+    cleaned = re.sub(r"\[[^\]]*\]", " ", text)
+    cleaned = re.sub(r"\((?:\d+:\d+|\s*visual|\s*cut|\s*sfx|\s*camera)[^)]*\)", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b\d{1,2}:\d{2}\s*[–-]\s*\d{1,2}:\d{2}\b", " ", cleaned)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
 
 
 def discover_flash_model(api_key: str) -> str | None:
@@ -55,7 +77,7 @@ def _post_gemini(api_key: str, model: str, prompt: str) -> str:
     )
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.75},
     }
     req = urllib.request.Request(
         url,
@@ -92,39 +114,66 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
     raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, discovered: {discovered}).")
 
 
-def build_prompt(topic: dict, brand: dict, skill_excerpt: str, channel_skill: str = "") -> str:
-    return f"""You are writing the next vertical animated YouTube Short (1080x1920, 30 fps)
+def build_prompt(
+    topic: dict,
+    brand: dict,
+    skill_excerpt: str,
+    channel_skill: str = "",
+    avoid_topics: list[dict] | None = None,
+) -> str:
+    avoid_summary = [
+        {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
+        for t in (avoid_topics or [])[:14]
+        if t.get("id") != topic.get("id")
+    ]
+    return f"""You are the Lead Scriptwriter for an automated 100-episode viral edu-fun vertical animation pipeline (9:16, 1080x1920, 30 fps)
 for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-series "Looks Stupid. Works." starring recurring host Kiggy, combining real-world physical engineering reveals with high-retention mystery pacing.
+series "Looks Stupid. Works." starring the exact same recurring protagonist Kiggy.
 
-HOST / BRAND CONFIG:
+DAILY UNIQUENESS MANDATE (CRITICAL):
+- Every day (and every 2x daily slot) MUST be a completely distinct standalone script — never reuse yesterday's setting, rival/authority figure, wager, opening hook phrasing, or plot template.
+- Do NOT mirror the hooks or setups of these sibling episodes:
+{json.dumps(avoid_summary, indent=2)}
+
+HOST / BRAND CONFIG (LOCKED KIGGY LOOK & NPC SEPARATION):
 {json.dumps(brand, indent=2)}
 
 SELECTED TOPIC:
 {json.dumps(topic, indent=2)}
 
 CHANNEL SCRIPT SKILL:
-{channel_skill[:3500]}
+{channel_skill[:4500]}
 
 CORE ANIMATION SKILL RULES (excerpt):
-{skill_excerpt[:4500]}
+{skill_excerpt[:3500]}
+
+BEAT & PACING RULES (calibrated to Edge TTS en-US-AndrewNeural --rate=+18% ≈ 3.4-3.6 words/sec):
+- Target 180-215 spoken words in narration_plain (~55-65s runtime), short active-voice sentences (6-12 words each), visual beat shifts every 2-3.5s.
+- 0:00-0:04 In-Media-Res Absurd Hook (<18 words): shocking counterintuitive act, wager, or disaster. Never start with "Did you know?" or greetings.
+- 0:04-0:22 Escalation & Ridicule: skeptical boss, mocking crowd, rival, strict inspector, or threat with clear stakes.
+- 0.3-0.6s Silence Beat right before the turn (mark it in shots[] and narration_directed).
+- 0:22-0:45 Counterintuitive Mechanism Reveal: accurate, verifiable physics/engineering/biology/rule explained plainly using X-ray, cross-section, or microscopic cues in shots[]. Never invent fake science.
+- 0:45-0:60 Vindication & Comedic Payoff: earned win for Kiggy + sharp doubter reaction.
+- Last 4s Hard-Stop Closer (<12 words): quotable line, ZERO verbal CTA in narration_plain, hero prop placed on Trophy Shelf beside previous_trophy_prop teasing next_episode_teaser.
+- Put the reality-anchor takeaway + punchy binary/personal-choice question inside "first_comment" (posted 3-10 min after upload).
 
 Return STRICT JSON with keys:
-- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Dented Ball ⛳")
+- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
 - "description": 1 short hook line + concise hashtags ending with #Shorts #WiggyKiwi
 - "tags": list of 6-10 relevant tags
-- "first_comment": engaging top-level comment linking back to previous_trophy_prop and teasing next_episode_teaser
-- "narration_plain": clean 45-60s script (approx 160-200 words, short sentences, Frame 1 hook under 18 words, silence beat before reveal, no "did you know", no CTA, closer under 12 words)
-- "narration_directed": same script with inline [emotion] tags for ElevenLabs v3
-- "shots": array of objects with {{"shot": int, "start_word_hint": str, "visual": str, "visible_light": str, "camera": str, "kiggy_mood": str, "in_world_sign": str}}
-- "honesty_note": list of facts that must be verified and what is dramatized
+- "first_comment": reality anchor + punchy binary/personal-choice question linking previous_trophy_prop and teasing next_episode_teaser
+- "narration_plain": clean spoken script ONLY (180-215 words, ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA)
+- "narration_directed": same script with inline [emotion] and [pause 0.4s] direction for ElevenLabs v3
+- "uniqueness_fingerprint": {{"setting": str, "rival_or_authority": str, "wager_or_stakes": str, "hook_formula": str}}
+- "shots": array of objects with {{"shot": int, "timestamp": str, "start_word_hint": str, "visual": str, "xray_or_cue": str, "visible_light": str, "camera": str, "kiggy_mood": str, "npc_outfit": str, "in_world_sign": str}}
+- "honesty_note": list separating real verifiable facts (with items to confirm) from dramatized Kiggy framing
 - "ro_studio_lua_notes": concise scene & camera spec for lightweight Android 16 / Xiaomi preview
 """
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--episode-id", help="Specific topic id from topics.json (default: first queued)")
+    ap.add_argument("--episode-id", help="Specific topic id from topics.json (default: daily UTC rotation across queued)")
     ap.add_argument("--out-dir", default=str(ROOT / "build" / "current_episode"))
     ap.add_argument("--dry-run", action="store_true", help="Write draft from topics.json without calling LLM API")
     args = ap.parse_args()
@@ -135,10 +184,11 @@ def main() -> int:
     channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
     channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
 
+    slot = None
     if args.episode_id:
         topic = next((t for t in topics if t["id"] == args.episode_id), None)
     else:
-        topic = next((t for t in topics if t.get("status") == "queued"), topics[0])
+        topic, slot = select_daily_topic(topics)
     if not topic:
         print("No matching topic found in topics.json", file=sys.stderr)
         return 1
@@ -146,15 +196,24 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    fallback_fingerprint = {
+        "setting": topic.get("id", "unknown"),
+        "rival_or_authority": topic.get("story_type", "skeptical crowd"),
+        "wager_or_stakes": topic.get("looks_wrong", ""),
+        "hook_formula": topic.get("hook_formula", ""),
+    }
+
     if args.dry_run:
         episode = {
             "id": topic["id"],
+            "rotation_slot": slot,
             "title": topic.get("short_title") or topic["title"],
             "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
             "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
             "first_comment": topic["pinned_comment_draft"],
-            "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full 60s script.)",
+            "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full 55-65s script.)",
             "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
+            "uniqueness_fingerprint": fallback_fingerprint,
             "shots": [],
             "honesty_note": topic.get("facts_to_verify_before_publish", []),
             "topic": topic,
@@ -162,20 +221,28 @@ def main() -> int:
     else:
         model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
         try:
-            raw = call_gemini(build_prompt(topic, brand, skill_text, channel_skill_text), model=model)
+            raw = call_gemini(
+                build_prompt(topic, brand, skill_text, channel_skill_text, avoid_topics=topics),
+                model=model,
+            )
             episode = json.loads(raw)
             episode["id"] = topic["id"]
+            episode["rotation_slot"] = slot
             episode["topic"] = topic
+            episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
+            episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
             print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); falling back to topics.json metadata.", file=sys.stderr)
             episode = {
                 "id": topic["id"],
+                "rotation_slot": slot,
                 "title": topic.get("short_title") or topic["title"],
                 "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
                 "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
                 "first_comment": topic["pinned_comment_draft"],
-                "narration_plain": topic.get("hidden_mechanism", ""),
+                "narration_plain": clean_narration_plain(topic.get("hidden_mechanism", "")),
                 "narration_directed": topic.get("hidden_mechanism", ""),
+                "uniqueness_fingerprint": fallback_fingerprint,
                 "shots": [],
                 "honesty_note": topic.get("facts_to_verify_before_publish", []),
                 "topic": topic,
@@ -188,9 +255,10 @@ def main() -> int:
         f"## First Comment\n{episode['first_comment']}\n",
         encoding="utf-8",
     )
-    print(f"Prepared episode {episode['id']} -> {out_dir}")
+    print(f"Prepared episode {episode['id']} (slot={slot}) -> {out_dir}")
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
