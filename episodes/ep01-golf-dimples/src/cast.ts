@@ -1,6 +1,7 @@
 // Episode 1 Trial Reel cast: Pip in all 5 shots of "The Dented Golf Ball" ("Looks Stupid. Works.").
 // Follows LOOK_MOTION.md: dead still between accents, wind-up -> fast move -> hold (act()), face changes on 1 frame.
-import { CharSpec, FEET, PX } from './draw';
+import { getInputProps } from 'remotion';
+import { CharSpec, Hat, Prop, FEET, PX } from './draw';
 import { PIP } from './chars';
 import { T, V3, shotNo, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
 
@@ -19,6 +20,76 @@ export type Actor = {
   deck?: 'boat' | 'gallery';
 };
 
+type NpcInput = {
+  role?: string;
+  name?: string;
+  outfit?: string;
+  hat?: string;
+  coat?: string;
+  trousers?: string;
+  accent?: string;
+  glasses?: boolean;
+  mustache?: boolean;
+  prop?: string;
+};
+
+const ALLOWED_OUTFITS = new Set([
+  'suit', 'tweed', 'uniform', 'apron', 'overalls', 'tunic', 'waiter', 'sport', 'lady', 'gent', 'doctor', 'sweeper',
+]);
+const ALLOWED_HATS = new Set([
+  'top', 'bowler', 'cap', 'fedora', 'workcap', 'visor', 'peaked', 'chef', 'porkpie', 'none',
+]);
+const ALLOWED_PROPS = new Set([
+  'paper', 'planner', 'pointer', 'mug', 'sign', 'book', 'stick', 'none',
+]);
+const FORBIDDEN_HEX = new Set(['#f5d245', '#1e6b38', '#92c96b', '#83be3f']);
+
+const DEFAULT_NPCS: Required<Pick<NpcInput, 'role' | 'outfit' | 'hat' | 'coat' | 'trousers' | 'accent' | 'glasses' | 'mustache' | 'prop'>>[] = [
+  { role: 'authority', outfit: 'suit', hat: 'top', coat: '#3A3F52', trousers: '#262A36', accent: '#9E3A42', glasses: true, mustache: true, prop: 'planner' },
+  { role: 'rival', outfit: 'overalls', hat: 'cap', coat: '#7A3636', trousers: '#2B2D36', accent: '#C98D52', glasses: false, mustache: false, prop: 'paper' },
+  { role: 'crowd', outfit: 'apron', hat: 'workcap', coat: '#586170', trousers: '#36363D', accent: '#D6C5B0', glasses: false, mustache: false, prop: 'mug' },
+];
+
+const safeHex = (val: string | undefined, fallback: string) => {
+  const v = (val || '').trim();
+  if (!/^#[0-9a-fA-F]{6}$/.test(v) || FORBIDDEN_HEX.has(v.toLowerCase())) return fallback;
+  return v.toUpperCase();
+};
+
+const buildNpcSpec = (idx: number): CharSpec => {
+  const props = typeof getInputProps === 'function' ? (getInputProps() as { npcCast?: NpcInput[] }) : {};
+  const fb = DEFAULT_NPCS[idx];
+  const raw = props?.npcCast?.[idx] ?? {};
+  const outfitRaw = (raw.outfit || fb.outfit).toLowerCase();
+  const outfit = (ALLOWED_OUTFITS.has(outfitRaw) ? outfitRaw : fb.outfit) as CharSpec['outfit'];
+  const hatRaw = (raw.hat || fb.hat).toLowerCase();
+  const hat = (ALLOWED_HATS.has(hatRaw) ? hatRaw : fb.hat) as Hat;
+  const propRaw = (raw.prop || fb.prop).toLowerCase();
+  const propR = propRaw !== 'none' && ALLOWED_PROPS.has(propRaw) ? (propRaw as Prop) : undefined;
+  return {
+    coat: safeHex(raw.coat, fb.coat),
+    trousers: safeHex(raw.trousers, fb.trousers),
+    accent: safeHex(raw.accent, fb.accent),
+    outfit,
+    hat,
+    hatCol: safeHex(raw.coat, fb.coat),
+    glasses: Boolean(raw.glasses ?? fb.glasses),
+    mustache: Boolean(raw.mustache ?? fb.mustache),
+    propR,
+    headShape: idx === 0 ? 'squircle' : idx === 1 ? 'egg' : 'round',
+    bodyShape: idx === 0 ? 'stout' : idx === 1 ? 'bell' : 'bean',
+    eyes: 'half',
+    mouth: 'line',
+    brow: 0.1,
+    armL: 0.25,
+    armR: 0.35,
+    legL: 0.04,
+    legR: -0.04,
+    bendL: 18,
+    bendR: 22,
+  };
+};
+
 type F = Partial<CharSpec>;
 const MOOD: Record<string, F> = {
   deadpan: { eyes: 'half', mouth: 'line', brow: 0.05, headRot: 0.08, headDY: 2, look: 0 },
@@ -27,11 +98,12 @@ const MOOD: Record<string, F> = {
   puzzled: { eyes: 'dot', mouth: 'squiggle', brow: -0.45, headRot: 0.16, headDY: 3, look: 0 },
   shock: { eyes: 'ring', mouth: 'o', brow: -0.55, headRot: -0.06, headDY: -2, look: 0.4 },
   grin: { eyes: 'arc', mouth: 'grin', brow: -0.25, headRot: -0.1, headDY: -2, look: 0 },
+  laugh: { eyes: 'arc', mouth: 'laughHold', brow: -0.35, headRot: -0.12, headDY: -2, look: 0.2 },
 };
 
 const face = (m: string, extra: F = {}): F => ({ ...MOOD[m], ...extra });
-// Breathing only: ~1 px subtle rise every ~3 s
-const life = (t: number, ph: number, k = 1): F => ({ __life: true, headDY: k * 1.0 * Math.sin(t * 2.1 + ph) } as F);
+// Subtle rounded breathing so Kiggy feels alive without thrashing texture cache
+const life = (t: number, ph: number, k = 1): F => ({ __life: true, headDY: Math.round(k * 1.0 * Math.sin(t * 2.1 + ph)) } as F);
 const mix = (base: CharSpec, ...fs: F[]): CharSpec => {
   const out = { ...base } as Record<string, unknown>;
   const adds: F[] = [];
@@ -69,10 +141,13 @@ export function castAt(t: number, _cam: V3): Actor[] {
   const n = shotNo(t);
   const out: Actor[] = [];
   const id = (name: string) => name + n;
+  const AUTH = buildNpcSpec(0);
+  const RIVAL = buildNpcSpec(1);
+  const CROWD = buildNpcSpec(2);
 
   switch (n) {
     case 1: {
-      // S1 Hook: Pip on fairway tee box smashing dents into a brand-new ball with a mallet (gavel)
+      // S1 Hook: Kiggy front-left with mallet, Rival smug right-back, Authority skeptical left-back
       const hit = act(t, T.smashed, 0.28, 0.11);
       out.push({
         id: id('pip'),
@@ -95,10 +170,40 @@ export function castAt(t: number, _cam: V3): Actor[] {
           life(t, 0.2),
         ),
       });
+      out.push({
+        id: id('auth'),
+        pos: [GOLF_POS[0] - 0.96, 0, GOLF_POS[2] - 1.68],
+        facing: 1,
+        ground: true,
+        s: 0.84,
+        spec: mix(
+          AUTH,
+          beats(t, [
+            [0, 'deadpan', { look: 0.5 }],
+            [T.smashed, 'puzzled', { look: 0.55 }],
+          ]),
+          { armR: 0.58, bendR: 32, armL: 0.26 },
+        ),
+      });
+      out.push({
+        id: id('rival'),
+        pos: [GOLF_POS[0] + 1.08, 0, GOLF_POS[2] - 1.48],
+        facing: -1,
+        ground: true,
+        s: 0.85,
+        spec: mix(
+          RIVAL,
+          beats(t, [
+            [0, 'smug', { look: -0.45 }],
+            [T.smashed, 'laugh', { look: -0.5 }],
+          ]),
+          { armL: 0.48, armR: 0.45, bendR: 40 },
+        ),
+      });
       break;
     }
     case 2: {
-      // S2 Ridicule: Close medium in front of "SMOOTH = FAST?" chalkboard
+      // S2 Ridicule: Authority mocking, Rival grinning, Crowd witness laughing behind
       const shrug = act(t, T.ruin, 0.26, 0.18);
       out.push({
         id: id('pip'),
@@ -120,10 +225,49 @@ export function castAt(t: number, _cam: V3): Actor[] {
           life(t, 0.5),
         ),
       });
+      out.push({
+        id: id('auth'),
+        pos: [GOLF_POS[0] + 1.02, 0, GOLF_POS[2] - 1.42],
+        facing: -1,
+        ground: true,
+        s: 0.86,
+        spec: mix(
+          AUTH,
+          beats(t, [
+            [0, 'puzzled', { look: -0.45 }],
+            [T.ruin, 'laugh', { look: -0.5 }],
+          ]),
+          { armL: 0.85, bendL: 35, armR: 0.42 },
+        ),
+      });
+      out.push({
+        id: id('rival'),
+        pos: [GOLF_POS[0] - 0.88, 0, GOLF_POS[2] - 1.52],
+        facing: 1,
+        ground: true,
+        s: 0.84,
+        spec: mix(
+          RIVAL,
+          face('smug', { look: 0.45 }),
+          { armR: 0.52, bendR: 36, armL: 0.45 },
+        ),
+      });
+      out.push({
+        id: id('folk'),
+        pos: [GOLF_POS[0] - 0.45, 0, GOLF_POS[2] - 2.25],
+        facing: 1,
+        ground: true,
+        s: 0.78,
+        spec: mix(
+          CROWD,
+          face('laugh', { look: 0.3 }),
+          { armR: 1.45, armL: 0.45, bendR: 18 },
+        ),
+      });
       break;
     }
     case 3: {
-      // S3 Proof: Wind-tunnel bench — Pip behind bench on left, smooth ball trails giant turbulent red wake
+      // S3 Stress Test: Rival's textbook approach fails — Rival panics beside bench!
       out.push({
         id: id('pip'),
         pos: [TUNNEL_POS[0] - 0.92, 0.14, TUNNEL_POS[2] - 1.12],
@@ -140,10 +284,25 @@ export function castAt(t: number, _cam: V3): Actor[] {
           life(t, 0.9),
         ),
       });
+      out.push({
+        id: id('rival'),
+        pos: [TUNNEL_POS[0] + 1.08, 0.18, TUNNEL_POS[2] - 1.78],
+        facing: -1,
+        ground: true,
+        s: 0.92,
+        spec: mix(
+          RIVAL,
+          beats(t, [
+            [0, 'smug', { look: -0.45 }],
+            [T.giant, 'shock', { look: -0.5, sweat: true }],
+          ]),
+          { armL: 0.92, armR: 0.85, bendL: 34, bendR: 34 },
+        ),
+      });
       break;
     }
     case 4: {
-      // S4 Mechanism: Dimpled ball swaps in — Pip reacts with signature shock cleanly clear of streamlines!
+      // S4 Mechanism Reveal: Authority shocked as Kiggy's weird design passes smoothly!
       const leanIn = act(t, T.trap + 0.35, 0.28, 0.18);
       out.push({
         id: id('pip'),
@@ -166,10 +325,25 @@ export function castAt(t: number, _cam: V3): Actor[] {
           life(t, 1.3),
         ),
       });
+      out.push({
+        id: id('auth'),
+        pos: [TUNNEL_POS[0] + 1.04, 0.18, TUNNEL_POS[2] - 1.72],
+        facing: -1,
+        ground: true,
+        s: 0.92,
+        spec: mix(
+          AUTH,
+          beats(t, [
+            [0, 'puzzled', { look: -0.5 }],
+            [T.trap, 'shock', { look: -0.55 }],
+          ]),
+          { armL: 0.62, bendL: 30, armR: 0.32 },
+        ),
+      });
       break;
     }
     case 5: {
-      // S5 Closer + Ep 02 Tease: Lamp-lit workshop trophy shelf with Pip cleanly behind bench
+      // S5 Closer + Payoff: Authority smiling on right, Rival defeated far-left, Kiggy grins beside shelf
       const point = act(t, T.longer, 0.28, 0.16);
       out.push({
         id: id('pip'),
@@ -190,6 +364,30 @@ export function castAt(t: number, _cam: V3): Actor[] {
             lean: lerp(0.02, 0.06, point),
           },
           life(t, 0.4),
+        ),
+      });
+      out.push({
+        id: id('auth'),
+        pos: [SHOP_POS[0] + 1.32, 0.14, SHOP_POS[2] - 1.15],
+        facing: -1,
+        ground: true,
+        s: 0.88,
+        spec: mix(
+          AUTH,
+          face('grin', { look: -0.45 }),
+          { armL: 0.82, bendL: 28, armR: 0.35 },
+        ),
+      });
+      out.push({
+        id: id('rival'),
+        pos: [SHOP_POS[0] - 1.12, 0.14, SHOP_POS[2] - 1.48],
+        facing: 1,
+        ground: true,
+        s: 0.82,
+        spec: mix(
+          RIVAL,
+          face('deadpan', { look: 0.45, sweat: true }),
+          { armL: 0.2, armR: 0.2, headRot: 0.14, headDY: 4 },
         ),
       });
       break;

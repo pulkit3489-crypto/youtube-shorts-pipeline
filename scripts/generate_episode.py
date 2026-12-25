@@ -28,6 +28,7 @@ THEME_PRESETS = [
         "bgHex": "#1C1410",
         "accent": "#FFB347",
         "captionStroke": "#1A0F0A",
+        "surfaces": {"grassTint": "#D9C38F", "pad": "#8C9E54", "tunnelFloor": "#2B1E1A", "tunnelWall": "#3D2922", "bench": "#4A3228", "shopFloor": "#2D1E19", "shopWall": "#432B24"},
         "day": {"sun": "#FFD7A0", "hemiTop": "#F0A87B", "hemiBot": "#5E3C54", "zen": "#3D5B9E", "hor": "#F7C59F", "fog": "#E8BFA2"},
         "tunnel": {"zen": "#1B1530", "hor": "#3E2640", "fog": "#261B36", "amb": "#FF9E7A"},
         "shop": {"zen": "#221614", "hor": "#4A2A1E", "fog": "#2A1B16", "amb": "#FFC078"},
@@ -38,6 +39,7 @@ THEME_PRESETS = [
         "bgHex": "#0E1D21",
         "accent": "#4AE3D8",
         "captionStroke": "#07181B",
+        "surfaces": {"grassTint": "#A8DCD2", "pad": "#428A84", "tunnelFloor": "#122A30", "tunnelWall": "#1B3B45", "bench": "#234954", "shopFloor": "#14272D", "shopWall": "#1F3B44"},
         "day": {"sun": "#FFF4D9", "hemiTop": "#5FC4D8", "hemiBot": "#2C596B", "zen": "#136880", "hor": "#B7E7E6", "fog": "#A6D9DC"},
         "tunnel": {"zen": "#0C2229", "hor": "#1B4450", "fog": "#14313B", "amb": "#64E8DC"},
         "shop": {"zen": "#102126", "hor": "#26424A", "fog": "#172E36", "amb": "#7CE0D3"},
@@ -48,6 +50,7 @@ THEME_PRESETS = [
         "bgHex": "#0F1726",
         "accent": "#6AD7FF",
         "captionStroke": "#0A1424",
+        "surfaces": {"grassTint": "#CFE0EE", "pad": "#5A8BA6", "tunnelFloor": "#162138", "tunnelWall": "#213254", "bench": "#2B4068", "shopFloor": "#162033", "shopWall": "#263654"},
         "day": {"sun": "#F2F8FF", "hemiTop": "#8CB8FF", "hemiBot": "#415A8A", "zen": "#1E51A4", "hor": "#DCEEFF", "fog": "#C9E0F7"},
         "tunnel": {"zen": "#0F1936", "hor": "#1E3563", "fog": "#16264A", "amb": "#7AD1FF"},
         "shop": {"zen": "#141D30", "hor": "#2B3C5E", "fog": "#1C2942", "amb": "#9EDBFF"},
@@ -58,6 +61,7 @@ THEME_PRESETS = [
         "bgHex": "#1F130D",
         "accent": "#FF8C52",
         "captionStroke": "#1A0D07",
+        "surfaces": {"grassTint": "#D9B796", "pad": "#8D7D50", "tunnelFloor": "#2B1914", "tunnelWall": "#42271D", "bench": "#543123", "shopFloor": "#2B1811", "shopWall": "#45261A"},
         "day": {"sun": "#FFE3BE", "hemiTop": "#C7967A", "hemiBot": "#54372D", "zen": "#4F5A82", "hor": "#EBD0B9", "fog": "#D6B7A0"},
         "tunnel": {"zen": "#21161C", "hor": "#472C26", "fog": "#2B1C1B", "amb": "#FFA46B"},
         "shop": {"zen": "#24140D", "hor": "#542C1B", "fog": "#301A12", "amb": "#FFB573"},
@@ -68,6 +72,7 @@ THEME_PRESETS = [
         "bgHex": "#10122A",
         "accent": "#8F9BFF",
         "captionStroke": "#0A0C1F",
+        "surfaces": {"grassTint": "#B4C0E8", "pad": "#4E68A6", "tunnelFloor": "#171A40", "tunnelWall": "#23285E", "bench": "#2F3570", "shopFloor": "#191B3A", "shopWall": "#292B5C"},
         "day": {"sun": "#EEF0FF", "hemiTop": "#7D87F0", "hemiBot": "#3A3170", "zen": "#273399", "hor": "#CCD4FF", "fog": "#B4BEF0"},
         "tunnel": {"zen": "#111233", "hor": "#262863", "fog": "#1A1B47", "amb": "#9EA6FF"},
         "shop": {"zen": "#161638", "hor": "#312E6B", "fog": "#201F4C", "amb": "#B7A6FF"},
@@ -78,6 +83,7 @@ THEME_PRESETS = [
         "bgHex": "#211116",
         "accent": "#FF9770",
         "captionStroke": "#1A0B10",
+        "surfaces": {"grassTint": "#D9A89C", "pad": "#8C6858", "tunnelFloor": "#2C1622", "tunnelWall": "#452334", "bench": "#562D3F", "shopFloor": "#2A151D", "shopWall": "#44232E"},
         "day": {"sun": "#FFD6B0", "hemiTop": "#D4889E", "hemiBot": "#5C2F40", "zen": "#573B7A", "hor": "#F5B89E", "fog": "#DF9FA0"},
         "tunnel": {"zen": "#241226", "hor": "#4D233D", "fog": "#33182B", "amb": "#FF9A8B"},
         "shop": {"zen": "#26131A", "hor": "#542834", "fog": "#361A24", "amb": "#FFB08F"},
@@ -88,27 +94,198 @@ THEME_PRESETS = [
         "bgHex": "#0C1B15",
         "accent": "#6BF2A6",
         "captionStroke": "#07140F",
+        "surfaces": {"grassTint": "#9ED4B6", "pad": "#3D7D5C", "tunnelFloor": "#122620", "tunnelWall": "#1B3B31", "bench": "#244A3D", "shopFloor": "#14241E", "shopWall": "#213A30"},
         "day": {"sun": "#F2FFE8", "hemiTop": "#6EC79E", "hemiBot": "#264F3E", "zen": "#1E6659", "hor": "#C8EBD9", "fog": "#B0DEC7"},
         "tunnel": {"zen": "#0C1F1A", "hor": "#1B4237", "fog": "#132E27", "amb": "#6BF2A6"},
         "shop": {"zen": "#10211A", "hor": "#234738", "fog": "#183026", "amb": "#8DF5BC"},
     },
 ]
 
+ALLOWED_NPC_OUTFITS = ("suit", "tweed", "uniform", "apron", "overalls", "tunic", "waiter", "sport", "lady", "gent", "doctor", "sweeper")
+ALLOWED_NPC_HATS = ("top", "bowler", "cap", "fedora", "workcap", "visor", "peaked", "chef", "porkpie", "none")
+ALLOWED_NPC_PROPS = ("paper", "planner", "pointer", "mug", "sign", "book", "stick", "none")
+FORBIDDEN_KIGGY_HEX = {"#f5d245", "#1e6b38", "#92c96b", "#83be3f"}
+RIVAL_NAMES = ["Bob", "Marcus", "Derek", "Victor", "Toby", "Greg", "Hector", "Neil", "Owen", "Pete", "Frank", "Arthur", "Leo", "Sam"]
+AUTHORITY_ROLES = [
+    ("Mayor", "suit", "top", "#3A3F52", "#262A36", "#9E3A42"),
+    ("Chief Inspector", "tweed", "bowler", "#6D5A4B", "#3B312A", "#B8843B"),
+    ("Harbor Master", "uniform", "peaked", "#283850", "#1F2633", "#C89D46"),
+    ("Director", "suit", "fedora", "#4A2E3B", "#262228", "#D4A359"),
+    ("Foreman", "overalls", "workcap", "#4C5866", "#2E3640", "#C97A40"),
+    ("Lead Judge", "gent", "top", "#3F3547", "#241E2B", "#C7A652"),
+]
+TOPIC_CAST_OVERRIDES = {
+    "ep02-f1-skid-plank": ("Race Steward", "uniform", "cap", "#7A2828", "#2B2D36", "#E0B64A"),
+    "ep03-anchor-chain": ("Harbor Master", "uniform", "peaked", "#243A52", "#1C2430", "#D1A34B"),
+    "ep04-round-plane-windows": ("Air Inspector", "suit", "peaked", "#303D54", "#1F2633", "#C79B46"),
+    "ep05-skyscraper-pendulum": ("City Mayor", "suit", "top", "#3D354A", "#25212E", "#C9963B"),
+    "ep06-tiny-jeans-pocket": ("Factory Boss", "tweed", "bowler", "#6B5240", "#382D24", "#C78D4B"),
+    "ep07-rumble-strips": ("Highway Chief", "overalls", "workcap", "#4F5A66", "#2E353D", "#D98A3C"),
+    "ep08-lightening-holes": ("Wing Inspector", "tunic", "cap", "#434E5E", "#282E38", "#D1A04D"),
+    "ep09-lighthouse-stripes": ("Coast Captain", "uniform", "peaked", "#223952", "#1A222E", "#DF6B52"),
+    "ep10-spiral-stairs-clockwise": ("Castle Lord", "gent", "top", "#542B36", "#2B1E22", "#D4AE58"),
+    "ep11-ground-pin-longer": ("Safety Chief", "suit", "fedora", "#3E4A5C", "#242A33", "#E0A84A"),
+    "ep12-bulbous-bow": ("Fleet Admiral", "uniform", "peaked", "#23344D", "#19212E", "#D6B05A"),
+    "ep13-coned-train-wheels": ("Rail Director", "suit", "peaked", "#3B3140", "#221D26", "#CF9C46"),
+    "ep14-bridge-gaps": ("City Mayor", "suit", "top", "#393E52", "#242733", "#A63F45"),
+    "ep15-crinkle-crankle-wall": ("Estate Boss", "tweed", "bowler", "#665242", "#3A2F26", "#B86E48"),
+}
+SAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def _safe_hex(val: str, fallback: str) -> str:
+    v = (val or "").strip()
+    if not SAFE_HEX_RE.match(v) or v.lower() in FORBIDDEN_KIGGY_HEX:
+        return fallback
+    return v.upper()
+
+
+def build_default_cast(topic: dict, slot: int = 0) -> list[dict]:
+    """Build 3 distinct themed NPCs guaranteed not to collide with Kiggy's hero look."""
+    tid = topic.get("id", "")
+    auth_role, auth_out, auth_hat, auth_coat, auth_tr, auth_acc = TOPIC_CAST_OVERRIDES.get(
+        tid, AUTHORITY_ROLES[slot % len(AUTHORITY_ROLES)]
+    )
+    rival_name = RIVAL_NAMES[(slot * 3 + len(tid)) % len(RIVAL_NAMES)]
+    rival_coats = ["#7A3636", "#4B4468", "#6B563E", "#3E4F6E", "#69384D"]
+    crowd_coats = ["#586170", "#7D6A57", "#6B4E57", "#4D5561", "#6D5B47"]
+    return [
+        {
+            "role": "authority",
+            "name": auth_role,
+            "outfit": auth_out,
+            "hat": auth_hat,
+            "coat": auth_coat,
+            "trousers": auth_tr,
+            "accent": auth_acc,
+            "glasses": slot % 2 == 0,
+            "mustache": True,
+            "prop": "planner" if auth_out in ("suit", "tweed", "gent") else "pointer",
+        },
+        {
+            "role": "rival",
+            "name": rival_name,
+            "outfit": "overalls" if slot % 2 == 0 else "sport",
+            "hat": "cap" if slot % 2 == 0 else "porkpie",
+            "coat": rival_coats[slot % len(rival_coats)],
+            "trousers": "#2B2D36",
+            "accent": "#C98D52",
+            "glasses": slot % 3 == 0,
+            "mustache": False,
+            "prop": "paper",
+        },
+        {
+            "role": "crowd",
+            "name": "Local Witness",
+            "outfit": "apron" if slot % 2 == 0 else "sweeper",
+            "hat": "visor" if slot % 3 == 0 else "workcap",
+            "coat": crowd_coats[slot % len(crowd_coats)],
+            "trousers": "#36363D",
+            "accent": "#D6C5B0",
+            "glasses": False,
+            "mustache": False,
+            "prop": "mug",
+        },
+    ]
+
+
+def sanitize_npc_cast(raw_cast: object, fallback: list[dict]) -> list[dict]:
+    if not isinstance(raw_cast, list) or not raw_cast:
+        return fallback
+    roles = ["authority", "rival", "crowd"]
+    out = []
+    for idx, role in enumerate(roles):
+        fb = fallback[idx]
+        item = raw_cast[idx] if idx < len(raw_cast) and isinstance(raw_cast[idx], dict) else {}
+        outfit = str(item.get("outfit") or fb["outfit"]).lower()
+        if outfit not in ALLOWED_NPC_OUTFITS:
+            outfit = fb["outfit"]
+        hat = str(item.get("hat") or fb["hat"]).lower()
+        if hat not in ALLOWED_NPC_HATS:
+            hat = fb["hat"]
+        prop = str(item.get("prop") or fb["prop"]).lower()
+        if prop not in ALLOWED_NPC_PROPS:
+            prop = fb["prop"]
+        out.append({
+            "role": role,
+            "name": str(item.get("name") or fb["name"])[:24],
+            "outfit": outfit,
+            "hat": hat,
+            "coat": _safe_hex(str(item.get("coat") or ""), fb["coat"]),
+            "trousers": _safe_hex(str(item.get("trousers") or ""), fb["trousers"]),
+            "accent": _safe_hex(str(item.get("accent") or ""), fb["accent"]),
+            "glasses": bool(item.get("glasses", fb["glasses"])),
+            "mustache": bool(item.get("mustache", fb["mustache"])),
+            "prop": prop,
+        })
+    return out
+
+
+def _short_upper(text: str, max_len: int = 15, default: str = "") -> str:
+    clean = re.sub(r"[^\w\s&?!\-/:.]", "", (text or default)).strip().upper()
+    if len(clean) <= max_len:
+        return clean or default
+    return clean[:max_len].rsplit(" ", 1)[0] or clean[:max_len]
+
+
+def build_default_signs(topic: dict, rival_name: str = "RIVAL") -> dict:
+    title_raw = (topic.get("short_title") or topic.get("title") or "KIGGY TEST")
+    title_clean = _short_upper(title_raw, 13, "NEW TEST")
+    next_raw = (topic.get("next_episode_teaser") or "next_trick").replace("_", " ")
+    ep_match = re.match(r"ep(\d+)", topic.get("id", ""), re.IGNORECASE)
+    ep_num = int(ep_match.group(1)) if ep_match else 1
+    return {
+        "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
+        "board_sub": title_clean,
+        "s3_title": f"{rival_name.upper()}'S WAY"[:14],
+        "s3_sub": "FAILS TEST",
+        "s4_title": "KIGGY'S FIX",
+        "s4_sub": "REAL PHYSICS",
+        "ep_label": f"EP {ep_num:02d}",
+        "ep_sub": title_clean,
+        "next_label": f"NEXT: EP {ep_num + 1:02d}",
+        "next_sub": _short_upper(next_raw, 13, "NEXT TEST"),
+    }
+
+
+def sanitize_signs(raw_signs: object, fallback: dict) -> dict:
+    if not isinstance(raw_signs, dict):
+        return fallback
+    limits = {
+        "board_title": 16,
+        "board_sub": 14,
+        "s3_title": 14,
+        "s3_sub": 14,
+        "s4_title": 14,
+        "s4_sub": 14,
+        "ep_label": 10,
+        "ep_sub": 14,
+        "next_label": 13,
+        "next_sub": 14,
+    }
+    out = {}
+    for k, mx in limits.items():
+        out[k] = _short_upper(str(raw_signs.get(k) or ""), mx, fallback[k])
+    return out
+
 
 def select_daily_topic(topics: list[dict], now_utc: dt.datetime | None = None) -> tuple[dict, int]:
-    """Rotate deterministically across queued topics so every day (and AM/PM slot) gets a distinct script."""
+    """Rotate strictly across queued topics so every scheduled OR manual Actions run gets a new episode."""
     queued = [t for t in topics if t.get("status") == "queued"] or topics
-    now = now_utc or dt.datetime.now(dt.timezone.utc)
-    day_of_year = now.timetuple().tm_yday
-    slot = (now.year * 1000 + day_of_year) * 2 + (1 if now.hour >= 12 else 0)
+    run_num = os.environ.get("GITHUB_RUN_NUMBER", "").strip()
+    if run_num.isdigit():
+        slot = int(run_num)
+    else:
+        now = now_utc or dt.datetime.now(dt.timezone.utc)
+        slot = now.toordinal()
     return queued[slot % len(queued)], slot
 
 
 def select_daily_theme(slot: int | None = None, now_utc: dt.datetime | None = None) -> dict:
-    """Pick a distinct visual background/lighting theme for each day/slot so videos never share one template."""
+    """Pick a distinct visual background/surface/lighting theme for each run."""
     if slot is None:
         now = now_utc or dt.datetime.now(dt.timezone.utc)
-        slot = now.timetuple().tm_yday
+        slot = now.toordinal()
     return THEME_PRESETS[slot % len(THEME_PRESETS)]
 
 
@@ -123,21 +300,21 @@ def clean_narration_plain(text: str) -> str:
     return cleaned
 
 
-def discover_flash_model(api_key: str) -> str | None:
+def discover_flash_model(api_key: str) -> list[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
     try:
         with urllib.request.urlopen(url, timeout=30) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except Exception as exc:
         print(f"WARN: Gemini ListModels failed: {type(exc).__name__}", file=sys.stderr)
-        return None
+        return []
     candidates = []
     for m in data.get("models", []):
         name = m.get("name", "").replace("models/", "")
         methods = m.get("supportedGenerationMethods", [])
         if "generateContent" not in methods or "flash" not in name.lower():
             continue
-        if any(skip in name.lower() for skip in ("image", "tts", "audio", "embedding", "lite", "exp", "preview")):
+        if any(skip in name.lower() for skip in ("image", "tts", "audio", "embedding", "exp", "preview")):
             continue
         candidates.append(name)
     if not candidates:
@@ -145,11 +322,13 @@ def discover_flash_model(api_key: str) -> str | None:
             m.get("name", "").replace("models/", "")
             for m in data.get("models", [])
             if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m.get("name", "").lower()
-            and not any(skip in m.get("name", "").lower() for skip in ("image", "tts", "audio", "embedding"))
+            and not any(skip in m["name"].lower() for skip in ("image", "tts", "audio", "embedding"))
         ]
-    # Prefer newest stable flash alias/version first
-    candidates.sort(reverse=True)
-    return candidates[0] if candidates else None
+    # Prefer stable flash models first, then flash-lite as a separate-quota backup
+    candidates.sort(key=lambda n: ("lite" in n.lower(), n), reverse=False)
+    stable = sorted([n for n in candidates if "lite" not in n.lower()], reverse=True)
+    lites = sorted([n for n in candidates if "lite" in n.lower()], reverse=True)
+    return (stable + lites)[:4]
 
 
 def _post_gemini(api_key: str, model: str, prompt: str, timeout: int = 120) -> str:
@@ -161,7 +340,7 @@ def _post_gemini(api_key: str, model: str, prompt: str, timeout: int = 120) -> s
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
             "responseMimeType": "application/json",
-            "temperature": 0.7,
+            "temperature": 0.85,
             "maxOutputTokens": 2048,
         },
     }
@@ -177,6 +356,7 @@ def _post_gemini(api_key: str, model: str, prompt: str, timeout: int = 120) -> s
 
 
 def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
+    import time
     from urllib.error import HTTPError
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -184,41 +364,57 @@ def call_gemini(prompt: str, model: str = "gemini-2.5-flash") -> str:
         raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
     tried = []
     discovered = discover_flash_model(api_key)
-    candidates = [c for c in (discovered, model, "gemini-flash-latest") if c]
+    candidates = [c for c in [*discovered, model, "gemini-flash-latest", "gemini-2.0-flash"] if c]
     last_err = None
     for candidate in candidates:
         if candidate in tried:
             continue
         tried.append(candidate)
-        try:
-            print(f"Trying Gemini model: {candidate}", file=sys.stderr)
-            return _post_gemini(api_key, candidate, prompt, timeout=120)
-        except HTTPError as err:
-            last_err = err
-            if err.code != 404:
+        for attempt, delay in enumerate((0, 6, 16)):
+            if delay:
+                time.sleep(delay)
+            try:
+                print(f"Trying Gemini model: {candidate} (attempt {attempt + 1})", file=sys.stderr)
+                return _post_gemini(api_key, candidate, prompt, timeout=90)
+            except HTTPError as err:
+                last_err = err
+                if err.code == 404:
+                    print(f"WARN: Gemini model '{candidate}' returned 404; trying next.", file=sys.stderr)
+                    break
+                if err.code in (429, 500, 502, 503, 504):
+                    print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code}; retrying/switching.", file=sys.stderr)
+                    if attempt == 2:
+                        break
+                    continue
                 raise
-            print(f"WARN: Gemini model '{candidate}' returned 404; trying next.", file=sys.stderr)
-        except (TimeoutError, OSError) as err:
-            last_err = err
-            print(f"WARN: Gemini model '{candidate}' timed out ({err}); trying next.", file=sys.stderr)
+            except (TimeoutError, OSError) as err:
+                last_err = err
+                print(f"WARN: Gemini model '{candidate}' timed out ({err}); retrying/switching.", file=sys.stderr)
+                if attempt == 2:
+                    break
     raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {last_err}).")
 
 
-def build_story_fallback(topic: dict) -> str:
-    """Create a multi-beat edu-fun fallback story (never a flat 1-line topic definition)."""
-    looks = (topic.get("looks_wrong") or "Everyone thought this move was completely crazy.").rstrip(".")
+def build_story_fallback(topic: dict, cast: list[dict]) -> str:
+    """Create a human-paced Authority-vs-Rival-vs-Kiggy story fallback when Gemini hits quota."""
+    authority = cast[0]["name"]
+    rival = cast[1]["name"]
+    raw_looks = (topic.get("looks_wrong") or "building something that looked completely backwards").rstrip(".")
+    looks = raw_looks[0].lower() + raw_looks[1:] if len(raw_looks) > 1 else raw_looks.lower()
     mech = (topic.get("hidden_mechanism") or "").rstrip(".")
-    title = topic.get("title") or "this wild engineering trick"
     return (
-        f"Kiggy walked straight up and bet everything on a move that looked totally broken. "
-        f"{looks}. "
-        f"The crew laughed and yelled that he was about to wreck the whole job. "
-        f"Nobody wanted their name tied to {title}. "
-        f"Then Kiggy stopped smiling, tapped the test switch, and waited one quiet beat. "
-        f"Here is the real physics nobody saw coming. "
+        f"The {authority} hired two builders for one huge contract: {rival} and Kiggy. "
+        f"{rival} finished first with the sleek textbook version everyone praised. "
+        f"Kiggy did the opposite, {looks}. "
+        f"The whole crowd burst out laughing. "
+        f"The {authority} squinted and said, I paid for a real fix, not a joke! "
+        f"Then came the brutal real-world stress test. "
+        f"{rival}'s clean textbook build failed straight away under pressure. "
+        f"Everybody went dead quiet. "
+        f"Kiggy's weird build held rock solid. "
+        f"Here is why it worked in plain English. "
         f"{mech}. "
-        f"The doubters went dead silent. "
-        f"Kiggy calmly wiped his hands and racked up another trophy on the shelf. "
+        f"Right there on the spot, the {authority} handed the entire contract to Kiggy. "
         f"Looks stupid. Works."
     )
 
@@ -231,6 +427,7 @@ def build_prompt(
     avoid_topics: list[dict] | None = None,
     theme: dict | None = None,
     mode: str = "short",
+    default_cast: list[dict] | None = None,
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
@@ -238,57 +435,90 @@ def build_prompt(
         if t.get("id") != topic.get("id")
     ]
     theme_summary = {k: v for k, v in (theme or {}).items() if k in ("id", "label", "accent")}
+    cast_seed = default_cast or build_default_cast(topic)
     if mode == "longform":
-        target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating stages/tests before the final reveal)"
+        target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating tests before the final reveal)"
     else:
-        target_spec = "55-65s vertical Short (~180-215 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+18%)"
-    return f"""You are the Lead Scriptwriter for an automated 100-episode viral edu-fun vertical animation pipeline (9:16, 1080x1920, 30 fps)
-for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-series "Looks Stupid. Works." starring the exact same recurring protagonist Kiggy.
+        target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+18%)"
+    return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
+series "Looks Stupid. Works." starring the exact same recurring hero **Kiggy** and the exact same fast, curious, friendly human narrator voice.
 
 EPISODE MODE: {target_spec}
 
-DAILY UNIQUENESS & VISUAL THEME MANDATE (CRITICAL):
-- Tell a COMPLETE micro-drama STORY (never just a flat topic summary or textbook fact list).
-- Every day MUST be a completely distinct standalone script AND fresh visual theme — never reuse yesterday's setting, rival/authority figure, wager, opening hook phrasing, or background palette.
-- Today's assigned visual theme preset: {json.dumps(theme_summary)}
-- Do NOT mirror the hooks or setups of these sibling episodes:
+# GOLD-STANDARD STORYTELLING BLUEPRINT (MAKE IT FEEL 100% HUMAN, NOT AI!)
+Model the emotional rhythm, character conflict, and everyday analogy on a classic fable-meets-engineering story:
+> Example rhythm (DO NOT copy this bridge plot — write a fresh story for SELECTED TOPIC):
+> "A Mayor hired two builders: Bob and Kiggy. Whoever built the better bridge won every road contract in town. Bob finished first with a shiny solid wall of a bridge. Kiggy's bridge had weird gaps like a tennis racket that whistled in the wind. The Mayor laughed: 'I asked for a bridge, what instrument did you build?!' One year later, a storm and flood smashed the town. Bob's solid bridge trapped all that wind and snapped. Kiggy's stood rock solid. Ever wave a flat board versus a tennis racket? Solid surface traps the push. Holes let air escape. The Mayor handed every contract straight to Kiggy."
+
+Why viewers love this — hit EVERY element naturally:
+1. **Consistent Narrator & Hero:** Same witty, warm, everyday friend telling a cool story over coffee (zero robotic AI hype words like "unleash", "fascinating", "revolutionize", "in a world where", "buckle up", "here's the kicker"). Same calm, resourceful **Kiggy**.
+2. **Real Character Building (NEVER just Kiggy alone!):** Every single episode introduces a fresh **Authority figure** (e.g., Mayor, Chief Inspector, Race Steward, Harbor Master, Principal), a fresh **named Rival** (e.g., Bob, Marcus, Derek, Pete — NEVER reuse the same name twice!), and a **reacting Crowd/Witness**. Give them short natural dialogue lines so it feels alive and human!
+3. **Two Contrasting Builds + Stakes:** Show the rival doing the obvious fast textbook build everyone praises, while Kiggy makes the weird counterintuitive choice for high stakes (a contract, race, bet, safety inspection, reputation).
+4. **Public Mockery & Authority Doubt:** One punchy, funny quote from the Authority or crowd mocking Kiggy.
+5. **Time Jump / Iterative Stress Test:** Later (next race, winter storm, heavy test, 1 year later), show the rival's slick build failing — problem by problem if natural — while Kiggy's survives.
+6. **0.4s Silence Beat → Dead-Simple Everyday Analogy:** Explain the REAL, verifiable physics using ONE instant everyday comparison a 10-year-old pictures immediately (tennis racket vs flat board, straw vs hose, bicycle brake, wet sponge, folded paper, etc.). Name the real concept once, plainly. NEVER invent fake science.
+7. **Earned Human Payoff:** Sharp, funny reaction from the Authority + defeated Rival + Kiggy placing the trophy beside `previous_trophy_prop`. Hard-stop closer (< 12 words). ZERO verbal CTA ("like/subscribe/comment") in `narration_plain`.
+8. **Human Comment Hook (`first_comment`):** Like great episodic animation channels, invite viewers to comment the next crazy idea or real-world problem for Kiggy to test!
+
+# DAILY UNIQUENESS & VISUAL THEME
+- Assigned visual theme preset: {json.dumps(theme_summary)}
+- Suggested default cast seed (customize names/clothes/colors to match SELECTED TOPIC — NEVER match Kiggy's colors/hair): {json.dumps(cast_seed)}
+- Do NOT mirror the hooks or setups of sibling episodes:
 {json.dumps(avoid_summary, indent=2)}
 
-HOST / BRAND CONFIG (LOCKED KIGGY LOOK & NPC SEPARATION):
+# LOCKED KIGGY & NPC SEPARATION RULES
 {json.dumps(brand, indent=2)}
 
-SELECTED TOPIC:
+# SELECTED TOPIC
 {json.dumps(topic, indent=2)}
 
-CHANNEL SCRIPT SKILL:
-{channel_skill[:4500]}
+# CHANNEL SCRIPT SKILL (excerpt)
+{channel_skill[:3200]}
 
-CORE ANIMATION SKILL RULES (excerpt):
-{skill_excerpt[:3500]}
-
-BEAT & PACING RULES:
-- Use short active-voice sentences (6-12 words each), visual beat shifts every 2-3.5s.
-- 0:00-0:04 In-Media-Res Absurd Hook (<18 words): shocking counterintuitive act, wager, or disaster. Never start with "Did you know?" or greetings.
-- 0:04-0:22 Escalation & Ridicule: skeptical boss, mocking crowd, rival, strict inspector, or threat with clear stakes.
-- 0.3-0.6s Silence Beat right before the turn (mark it in shots[] and narration_directed).
-- Counterintuitive Mechanism Reveal: accurate, verifiable physics/engineering/biology/rule explained plainly using X-ray, cross-section, or microscopic cues in shots[]. Never invent fake science.
-- Vindication & Comedic Payoff: earned win for Kiggy + sharp doubter reaction.
-- Last 4s Hard-Stop Closer (<12 words): quotable line, ZERO verbal CTA in narration_plain, hero prop placed on Trophy Shelf beside previous_trophy_prop teasing next_episode_teaser.
-- Put the reality-anchor takeaway + punchy binary/personal-choice question inside "first_comment" (posted 3-10 min after upload).
+# CORE ANIMATION RULES (excerpt)
+{skill_excerpt[:1800]}
 
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
-- "description": 1 short hook line + concise hashtags ending with #Shorts #WiggyKiwi
+- "description": 1 short human hook line + concise hashtags ending with #Shorts #WiggyKiwi
 - "tags": list of 6-10 relevant tags
-- "first_comment": reality anchor + punchy binary/personal-choice question linking previous_trophy_prop and teasing next_episode_teaser
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA)
-- "narration_directed": same script with inline [emotion] and [pause 0.4s] direction for ElevenLabs v3
-- "uniqueness_fingerprint": {{"setting": str, "rival_or_authority": str, "wager_or_stakes": str, "hook_formula": str}}
-- "shots": array of objects with {{"shot": int, "timestamp": str, "start_word_hint": str, "visual": str, "xray_or_cue": str, "visible_light": str, "camera": str, "kiggy_mood": str, "npc_outfit": str, "in_world_sign": str}}
-- "honesty_note": list separating real verifiable facts (with items to confirm) from dramatized Kiggy framing
-- "ro_studio_lua_notes": concise scene & camera spec for lightweight Android 16 / Xiaomi preview
+- "first_comment": short natural reality anchor + challenge asking viewers what weird trick/problem Kiggy should test next
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA)
+- "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
+- "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "everyday_analogy": str, "hook_formula": str}}
+- "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
+  {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
+  (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
+- "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+  {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
+- "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
+- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str}}
+- "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
+- "ro_studio_lua_notes": concise scene & camera spec
 """
+
+
+BACKDROP_PRESETS = ("town", "track", "harbor", "airport", "city", "highway", "castle")
+TOPIC_BACKDROPS = {
+    "ep02-f1-skid-plank": "track",
+    "ep03-anchor-chain": "harbor",
+    "ep04-round-plane-windows": "airport",
+    "ep05-skyscraper-pendulum": "city",
+    "ep06-tiny-jeans-pocket": "town",
+    "ep07-rumble-strips": "highway",
+    "ep08-lightening-holes": "airport",
+    "ep09-lighthouse-stripes": "harbor",
+    "ep10-spiral-stairs-clockwise": "castle",
+    "ep11-ground-pin-longer": "town",
+    "ep12-bulbous-bow": "harbor",
+    "ep13-coned-train-wheels": "highway",
+    "ep14-bridge-gaps": "highway",
+    "ep15-crinkle-crankle-wall": "town",
+}
+
+
+def pick_backdrop(topic: dict, slot: int = 0) -> str:
+    return TOPIC_BACKDROPS.get(topic.get("id", ""), BACKDROP_PRESETS[slot % len(BACKDROP_PRESETS)])
 
 
 def main() -> int:
@@ -305,10 +535,11 @@ def main() -> int:
     channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
     channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
 
-    slot = None
+    slot = 0
     if args.episode_id:
         topic = next((t for t in topics if t["id"] == args.episode_id), None)
         idx = next((i for i, t in enumerate(topics) if t["id"] == args.episode_id), 0)
+        slot = idx
         theme = select_daily_theme(idx)
     else:
         topic, slot = select_daily_topic(topics)
@@ -320,9 +551,14 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    default_cast = build_default_cast(topic, slot)
+    default_signs = build_default_signs(topic, rival_name=default_cast[1]["name"])
+    default_backdrop = pick_backdrop(topic, slot)
+
     fallback_fingerprint = {
-        "setting": topic.get("id", "unknown"),
-        "rival_or_authority": topic.get("story_type", "skeptical crowd"),
+        "setting": f"{topic.get('id', 'unknown')} ({default_backdrop})",
+        "authority": default_cast[0]["name"],
+        "rival": default_cast[1]["name"],
         "wager_or_stakes": topic.get("looks_wrong", ""),
         "hook_formula": topic.get("hook_formula", ""),
     }
@@ -333,6 +569,9 @@ def main() -> int:
             "mode": args.mode,
             "rotation_slot": slot,
             "visual_theme": theme,
+            "backdrop": default_backdrop,
+            "npc_cast": default_cast,
+            "signs": default_signs,
             "title": topic.get("short_title") or topic["title"],
             "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
             "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
@@ -348,7 +587,16 @@ def main() -> int:
         model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
         try:
             raw = call_gemini(
-                build_prompt(topic, brand, skill_text, channel_skill_text, avoid_topics=topics, theme=theme, mode=args.mode),
+                build_prompt(
+                    topic,
+                    brand,
+                    skill_text,
+                    channel_skill_text,
+                    avoid_topics=topics,
+                    theme=theme,
+                    mode=args.mode,
+                    default_cast=default_cast,
+                ),
                 model=model,
             )
             episode = json.loads(raw)
@@ -356,17 +604,25 @@ def main() -> int:
             episode["mode"] = args.mode
             episode["rotation_slot"] = slot
             episode["visual_theme"] = theme
+            episode["npc_cast"] = sanitize_npc_cast(episode.get("npc_cast"), default_cast)
+            rival_name = episode["npc_cast"][1]["name"]
+            episode["signs"] = sanitize_signs(episode.get("signs"), build_default_signs(topic, rival_name=rival_name))
+            raw_bd = str(episode.get("backdrop") or "").lower().strip()
+            episode["backdrop"] = raw_bd if raw_bd in BACKDROP_PRESETS else default_backdrop
             episode["topic"] = topic
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
             print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); using multi-beat story fallback.", file=sys.stderr)
-            fallback_story = build_story_fallback(topic)
+            fallback_story = build_story_fallback(topic, default_cast)
             episode = {
                 "id": topic["id"],
                 "mode": args.mode,
                 "rotation_slot": slot,
                 "visual_theme": theme,
+                "backdrop": default_backdrop,
+                "npc_cast": default_cast,
+                "signs": default_signs,
                 "title": topic.get("short_title") or topic["title"],
                 "description": f"{topic['looks_wrong']} #Shorts #Animation #Science #WiggyKiwi",
                 "tags": ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"],
@@ -380,14 +636,17 @@ def main() -> int:
             }
 
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
+    cast_lines = ", ".join(f"{c['role']}={c['name']} ({c['outfit']})" for c in episode["npc_cast"])
     (out_dir / "script.md").write_text(
-        f"# {episode['title']}\n\n**Theme:** {theme['label']} (`{theme['id']}`)\n\n"
+        f"# {episode['title']}\n\n"
+        f"**Theme:** {theme['label']} (`{theme['id']}`) | **Backdrop:** `{episode['backdrop']}`\n"
+        f"**Cast:** Kiggy + {cast_lines}\n\n"
         f"## Plain Script\n{episode['narration_plain']}\n\n"
         f"## Directed Voiceover\n{episode['narration_directed']}\n\n"
         f"## First Comment\n{episode['first_comment']}\n",
         encoding="utf-8",
     )
-    print(f"Prepared episode {episode['id']} (slot={slot}, theme={theme['id']}) -> {out_dir}")
+    print(f"Prepared episode {episode['id']} (slot={slot}, theme={theme['id']}, backdrop={episode['backdrop']}) -> {out_dir}")
     return 0
 
 
