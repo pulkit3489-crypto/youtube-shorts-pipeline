@@ -7,11 +7,15 @@ description: Write high-retention vertical animated YouTube Shorts scripts for W
 
 Original IP only. Transform any engineering, physics, historical invention, biology, or regulatory concept into a standalone vertical animated Short (9:16) that blends high-stakes micro-drama with crystal-clear real-world science. Apply structural retention patterns — **never copy any other creator's plots, characters, titles, or dialogue**.
 
-## 1. Daily Uniqueness & 100-Script Scale (Mandatory)
-- **Every single run (scheduled or manual Actions run) produces a distinct episode, visual theme, backdrop scenery pack, and NPC cast** (`GITHUB_RUN_NUMBER` rotation in `generate_episode.py`).
-- **Storytelling blueprint (human fable-meets-engineering):** Authority figure + named Rival (fresh name every episode) + Kiggy + reacting Crowd → fast textbook build vs "looks stupid" Kiggy build → public mockery quote → time jump / stress test where Rival's fails → 0.4s silence beat → dead-simple everyday analogy explaining real physics → Authority hands contract/win to Kiggy + Trophy Shelf closer.
-- **Original IP / Copyright safety:** 100% original characters (locked 2.5D Hybrid Kiggy + role-dressed NPCs), procedural Three.js scenery (`town`, `highway`, `harbor`, `airport`, `track`, `city`, `castle`), original scripts, and synthetic ambient drone. Never copy Roblox assets, third-party plots, or unlicensed music. Confirm commercial voice licensing before enabling monetization (`brand.json` → `commercial_use_confirmed`).
-- Record a `uniqueness_fingerprint` (`setting`, `authority`, `rival`, `wager_or_stakes`, `everyday_analogy`, `hook_formula`), `npc_cast`, `signs`, and `backdrop` in every generated `episode.json`.
+## 1. Daily Uniqueness, Dual Tracks & 100-Script Scale (Mandatory)
+- **Two Separate Tracks, One Shared Hero (`Kiggy`):**
+  - **Track 1 — `physics` (`topics.json`):** Real engineering/physics `"Looks Stupid. Works."` episodes (`music_mood`: `curious`).
+  - **Track 2 — `weird_rules` (`weird_rules_topics.json`):** Original fictional Shorts across **all emotional tones** (`comedy`, `emotional`, `bittersweet`, `horror`, `thriller`), matching `music_mood` to the story so `build_edge_tts.py` synthesizes the right procedural music bed.
+  - **Reference-Only Rule (Strict Anti-Repetition):** Any reference story is strictly for pacing, stakes, and emotional weight — **never** repeat, remake, or write related plots (no apology/sorry counters, no forbidden-word-summons-parent plots, no cloned props or casts).
+- **Every single run (scheduled or manual Actions run) produces a distinct episode, visual theme, backdrop scenery pack, music mood, and NPC cast** (`GITHUB_RUN_NUMBER` rotation in `generate_episode.py`, alternating `physics` and `weird_rules` when `--track auto`).
+- **Storytelling blueprint (human fable-meets-engineering / high-stakes weird rule):** Authority figure + named Rival (fresh name every episode) + Kiggy + reacting Crowd → fast textbook build vs "looks stupid" Kiggy build → public mockery quote → time jump / stress test / rule clash → 0.4s silence beat → dead-simple analogy (physics) or sharp twist (weird rules) → payoff + Trophy Shelf closer.
+- **Original IP / Copyright safety:** 100% original characters (locked 2.5D Hybrid Kiggy + role-dressed NPCs), procedural Three.js scenery (`town`, `highway`, `harbor`, `airport`, `track`, `city`, `castle`), original scripts, and copyright-free mood-matched procedural audio beds. Never copy Roblox assets, third-party plots, or unlicensed music. Confirm commercial voice licensing before enabling monetization (`brand.json` → `commercial_use_confirmed`).
+- Record a `track`, `music_mood`, `uniqueness_fingerprint` (`setting`, `authority`, `rival`, `wager_or_stakes`, `everyday_analogy`/`tone`, `hook_formula`), `npc_cast`, `signs`, and `backdrop` in every generated `episode.json`.
 
 ## 2. Title Formula (1–3 Words + 1 Emoji, Zero Spoiler)
 Keep every title **1–3 punchy words + 1 trailing emoji** creating an instant curiosity gap:

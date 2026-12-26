@@ -20,6 +20,11 @@ These rules apply whenever generating, rendering, scheduling, or uploading episo
    - Never hardcode API keys or OAuth tokens in Git, chat, or `brand.json`. Keep them in `.env`, GitHub Secrets, or GCP Secret Manager.
 
 5. **Character Consistency & NPC Separation (`assets/references/kiggy_reference.jpg`)**
-   - **Kiggy** keeps one locked signature look across every episode (adapted into our 2.5D Hybrid thick-outlined cartoon style): spiky golden-blonde hair (`#F5D245`), forest-green & light-lime varsity jacket (`#1E6B38` / `#92C96B`) with the left-chest kiwi slice patch, blue denim jeans (`#2D558A`), and black-and-white sneakers.
+   - **Kiggy** keeps one locked signature look across **both** tracks (`physics` and `weird_rules`), adapted into our 2.5D Hybrid thick-outlined cartoon style: spiky golden-blonde hair (`#F5D245`), forest-green & light-lime varsity jacket (`#1E6B38` / `#92C96B`) with the left-chest kiwi slice patch, blue denim jeans (`#2D558A`), and black-and-white sneakers.
    - **Background / NPC characters** must never share Kiggy's spiky golden-blonde hair, green/lime varsity jacket, or kiwi patch. Dress every NPC in script-appropriate clothing (aprons, coats, suits, overalls, uniforms, vests) using muted contrasting palettes (`slate`, `taupe`, `burgundy`, `navy`, `ochre`, `grey`, `brown`) so Kiggy pops immediately in every frame.
 
+6. **Dual-Track Content & Mood-Matched Music**
+   - **Track 1 (`physics`, `topics.json`):** Real engineering/physics Shorts (`"Looks Stupid. Works."`). Default music mood: `curious`.
+   - **Track 2 (`weird_rules`, `weird_rules_topics.json`):** Original fictional Shorts starring **Kiggy** across **all emotional tones** (`comedy`, `emotional`, `bittersweet`, `horror`, `thriller`). Use reference stories ONLY for pacing, stakes, and emotional weight — never repeat or write related plots.
+   - `scripts/generate_episode.py --track auto` alternates daily between `physics` and `weird_rules` (1 Short/day total at `03:00 UTC` ≈ 3–4 Physics Shorts/week + 3–4 Weird Rules Shorts/week; pass `--track physics` or `--track weird_rules` for targeted runs).
+   - `scripts/build_edge_tts.py --mood <mood>` synthesizes a matching copyright-free procedural music bed (`curious`, `comedy`, `emotional`, `horror`, `thriller`, `bittersweet`) normalized to `-14 LUFS`.

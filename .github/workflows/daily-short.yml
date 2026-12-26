@@ -2,13 +2,20 @@ name: Daily YouTube Short Pipeline
 
 on:
   schedule:
-    # 1x daily at 03:00 UTC (8:30 AM IST) -> renders in ~10-15 min and schedules publishAt inside 9:00-9:20 AM IST.
-    # Well inside GitHub Actions 2,000 free min/month (~450 min/mo).
+    # 2x daily within 2,000 free min/month after render optimization (scale=0.4 + 512px shadow maps + faster Gemini failover):
+    # 03:00 UTC (8:30 AM IST) -> Real Physics | 15:00 UTC (8:30 PM IST) -> Weird Rules
     - cron: "0 3 * * *"
+    - cron: "0 15 * * *"
   workflow_dispatch:
     inputs:
+      track:
+        description: "Episode track (auto alternates physics & weird_rules)"
+        required: false
+        default: "auto"
+        type: choice
+        options: [auto, physics, weird_rules]
       episode_id:
-        description: "Optional topic id from topics.json"
+        description: "Optional topic id from topics.json or weird_rules_topics.json"
         required: false
         default: ""
       privacy:
@@ -25,7 +32,7 @@ concurrency:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -66,9 +73,21 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          SCHEDULE_CRON: ${{ github.event.schedule || '' }}
+          INPUT_TRACK: ${{ github.event.inputs.track || '' }}
           EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
           YT_PRIVACY: ${{ github.event.inputs.privacy || 'private' }}
-        run: bash scripts/run_daily.sh
+        run: |
+          if [[ -n "$INPUT_TRACK" ]]; then
+            export TRACK="$INPUT_TRACK"
+          elif [[ "$SCHEDULE_CRON" == "0 15 * * *" ]]; then
+            export TRACK="weird_rules"
+          elif [[ "$SCHEDULE_CRON" == "0 3 * * *" ]]; then
+            export TRACK="physics"
+          else
+            export TRACK="auto"
+          fi
+          bash scripts/run_daily.sh
 
       - name: Upload build artifacts on failure or review
         if: always()

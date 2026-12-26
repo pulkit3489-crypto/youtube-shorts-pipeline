@@ -49,18 +49,32 @@ def align_words(script_tokens: list[str], events: list[dict], total_dur: float) 
 
 
 async def synthesize(text: str, voice: str, rate: str, pitch: str, mp3_path: Path) -> list[dict]:
-    comm = edge_tts.Communicate(text, voice=voice, rate=rate, pitch=pitch, boundary="WordBoundary")
-    events = []
-    with mp3_path.open("wb") as f:
-        async for chunk in comm.stream():
-            ctype = chunk.get("type")
-            if ctype == "audio":
-                f.write(chunk["data"])
-            elif ctype == "WordBoundary":
-                s = chunk["offset"] / 10_000_000.0
-                d = chunk["duration"] / 10_000_000.0
-                events.append({"w": chunk["text"], "s": s, "e": s + d})
-    return events
+    fallback_voices = [voice, voice, "en-US-GuyNeural" if voice != "en-US-GuyNeural" else "en-US-DavisNeural"]
+    last_err: Exception | None = None
+    for attempt, chosen_voice in enumerate(fallback_voices, start=1):
+        if attempt > 1:
+            await asyncio.sleep(2.5 * attempt)
+        try:
+            comm = edge_tts.Communicate(text, voice=chosen_voice, rate=rate, pitch=pitch, boundary="WordBoundary")
+            events = []
+            with mp3_path.open("wb") as f:
+                async for chunk in comm.stream():
+                    ctype = chunk.get("type")
+                    if ctype == "audio":
+                        f.write(chunk["data"])
+                    elif ctype == "WordBoundary":
+                        s = chunk["offset"] / 10_000_000.0
+                        d = chunk["duration"] / 10_000_000.0
+                        events.append({"w": chunk["text"], "s": s, "e": s + d})
+            if mp3_path.exists() and mp3_path.stat().st_size > 1000:
+                if chosen_voice != voice:
+                    print(f"WARN: Edge TTS fell back to voice '{chosen_voice}' after retry.", flush=True)
+                return events
+            raise RuntimeError("Edge TTS returned empty audio stream.")
+        except Exception as exc:
+            last_err = exc
+            print(f"WARN: Edge TTS attempt {attempt}/{len(fallback_voices)} ({chosen_voice}) failed: {type(exc).__name__}", flush=True)
+    raise RuntimeError(f"Edge TTS failed after {len(fallback_voices)} attempts: {last_err}")
 
 
 def ffprobe_duration(path: Path) -> float:
@@ -71,17 +85,104 @@ def ffprobe_duration(path: Path) -> float:
     return float(out)
 
 
-def build_mix_wav(mp3_path: Path, out_wav: Path, duration: float, pad_tail: float = 0.85) -> None:
+MOOD_CHOICES = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
+
+
+def _mood_bed_filter(mood: str, total: float) -> tuple[str, list[str]]:
+    """Return ffmpeg filter chain segments and labels for a subtle mood-matched procedural music bed."""
+    fade_out_st = max(0.1, total - 0.85)
+    m = (mood or "curious").lower().strip()
+    if m == "horror":
+        # Eerie detuned low tritone beating drone + slow creepy swell
+        segs = (
+            f"sine=frequency=55:duration={total}:sample_rate=48000,"
+            f"lowpass=f=150,tremolo=f=0.35:d=0.45,volume=0.05,"
+            f"afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out_st:.3f}:d=0.85[b1];"
+            f"sine=frequency=58.3:duration={total}:sample_rate=48000,"
+            f"lowpass=f=160,volume=0.032,"
+            f"afade=t=in:st=0:d=0.8,afade=t=out:st={fade_out_st:.3f}:d=0.85[b2];"
+            f"sine=frequency=116.5:duration={total}:sample_rate=48000,"
+            f"lowpass=f=240,tremolo=f=0.22:d=0.6,volume=0.016,"
+            f"afade=t=in:st=0:d=1.0,afade=t=out:st={fade_out_st:.3f}:d=0.85[b3];"
+        )
+        return segs, ["[b1]", "[b2]", "[b3]"]
+    if m == "thriller":
+        # Tense heartbeat-style suspense pulse under crisp voice
+        segs = (
+            f"sine=frequency=65.4:duration={total}:sample_rate=48000,"
+            f"lowpass=f=170,tremolo=f=1.65:d=0.72,volume=0.048,"
+            f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_st:.3f}:d=0.8[b1];"
+            f"sine=frequency=98.0:duration={total}:sample_rate=48000,"
+            f"lowpass=f=220,tremolo=f=0.82:d=0.5,volume=0.025,"
+            f"afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.3f}:d=0.8[b2];"
+            f"sine=frequency=130.8:duration={total}:sample_rate=48000,"
+            f"lowpass=f=300,volume=0.014,"
+            f"afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out_st:.3f}:d=0.8[b3];"
+        )
+        return segs, ["[b1]", "[b2]", "[b3]"]
+    if m == "emotional":
+        # Warm soft A-minor sustained pad with gentle breathing swell
+        segs = (
+            f"sine=frequency=220.0:duration={total}:sample_rate=48000,"
+            f"lowpass=f=420,tremolo=f=0.18:d=0.35,volume=0.026,"
+            f"afade=t=in:st=0:d=0.9,afade=t=out:st={fade_out_st:.3f}:d=0.85[b1];"
+            f"sine=frequency=261.6:duration={total}:sample_rate=48000,"
+            f"lowpass=f=460,tremolo=f=0.14:d=0.3,volume=0.022,"
+            f"afade=t=in:st=0:d=1.1,afade=t=out:st={fade_out_st:.3f}:d=0.85[b2];"
+            f"sine=frequency=329.6:duration={total}:sample_rate=48000,"
+            f"lowpass=f=500,volume=0.015,"
+            f"afade=t=in:st=0:d=1.3,afade=t=out:st={fade_out_st:.3f}:d=0.85[b3];"
+        )
+        return segs, ["[b1]", "[b2]", "[b3]"]
+    if m == "bittersweet":
+        # Wistful G-major7 / gentle warm swell pad
+        segs = (
+            f"sine=frequency=146.8:duration={total}:sample_rate=48000,"
+            f"lowpass=f=280,tremolo=f=0.16:d=0.35,volume=0.032,"
+            f"afade=t=in:st=0:d=0.9,afade=t=out:st={fade_out_st:.3f}:d=0.85[b1];"
+            f"sine=frequency=246.9:duration={total}:sample_rate=48000,"
+            f"lowpass=f=440,volume=0.018,"
+            f"afade=t=in:st=0:d=1.2,afade=t=out:st={fade_out_st:.3f}:d=0.85[b2];"
+            f"sine=frequency=293.7:duration={total}:sample_rate=48000,"
+            f"lowpass=f=480,tremolo=f=0.20:d=0.3,volume=0.016,"
+            f"afade=t=in:st=0:d=1.0,afade=t=out:st={fade_out_st:.3f}:d=0.85[b3];"
+        )
+        return segs, ["[b1]", "[b2]", "[b3]"]
+    if m == "comedy":
+        # Bright playful bouncy major triad pulse (light & quirky under voice)
+        segs = (
+            f"sine=frequency=261.6:duration={total}:sample_rate=48000,"
+            f"lowpass=f=600,tremolo=f=2.4:d=0.78,volume=0.022,"
+            f"afade=t=in:st=0:d=0.2,afade=t=out:st={fade_out_st:.3f}:d=0.7[b1];"
+            f"sine=frequency=329.6:duration={total}:sample_rate=48000,"
+            f"lowpass=f=680,tremolo=f=1.2:d=0.65,volume=0.018,"
+            f"afade=t=in:st=0:d=0.25,afade=t=out:st={fade_out_st:.3f}:d=0.7[b2];"
+            f"sine=frequency=392.0:duration={total}:sample_rate=48000,"
+            f"lowpass=f=760,tremolo=f=3.2:d=0.7,volume=0.012,"
+            f"afade=t=in:st=0:d=0.3,afade=t=out:st={fade_out_st:.3f}:d=0.7[b3];"
+        )
+        return segs, ["[b1]", "[b2]", "[b3]"]
+    # Default "curious" (Real Physics): warm-dark low fifth + soft shimmer
+    segs = (
+        f"sine=frequency=55:duration={total}:sample_rate=48000,"
+        f"lowpass=f=180,volume=0.045,afade=t=in:st=0:d=0.4,afade=t=out:st={fade_out_st:.3f}:d=0.7[b1];"
+        f"sine=frequency=82.4:duration={total}:sample_rate=48000,"
+        f"lowpass=f=220,volume=0.025,afade=t=in:st=0:d=0.5,afade=t=out:st={fade_out_st:.3f}:d=0.7[b2];"
+        f"sine=frequency=164.8:duration={total}:sample_rate=48000,"
+        f"lowpass=f=320,tremolo=f=0.4:d=0.25,volume=0.010,afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out_st:.3f}:d=0.7[b3];"
+    )
+    return segs, ["[b1]", "[b2]", "[b3]"]
+
+
+def build_mix_wav(mp3_path: Path, out_wav: Path, duration: float, mood: str = "curious", pad_tail: float = 0.85) -> None:
     total = round(duration + pad_tail, 3)
     out_wav.parent.mkdir(parents=True, exist_ok=True)
-    # Subtle warm-dark low drone bed (55 Hz + 82.4 Hz soft fifth) under crisp voiceover, normalized to -14 LUFS.
+    bed_segs, bed_labels = _mood_bed_filter(mood, total)
+    inputs_count = 1 + len(bed_labels)
     fc = (
         f"[0:a]aresample=48000,apad=pad_dur={pad_tail}[vox];"
-        f"sine=frequency=55:duration={total}:sample_rate=48000,"
-        f"lowpass=f=180,volume=0.045,afade=t=in:st=0:d=0.4,afade=t=out:st={max(0.1, total - 0.7):.3f}:d=0.7[b1];"
-        f"sine=frequency=82.4:duration={total}:sample_rate=48000,"
-        f"lowpass=f=220,volume=0.025,afade=t=in:st=0:d=0.5,afade=t=out:st={max(0.1, total - 0.7):.3f}:d=0.7[b2];"
-        f"[vox][b1][b2]amix=inputs=3:duration=first:normalize=0,"
+        f"{bed_segs}"
+        f"[vox]{''.join(bed_labels)}amix=inputs={inputs_count}:duration=first:normalize=0,"
         f"loudnorm=I=-14:TP=-1.5:LRA=7[out]"
     )
     subprocess.run([
@@ -93,25 +194,93 @@ def build_mix_wav(mp3_path: Path, out_wav: Path, duration: float, pad_tail: floa
     ], check=True)
 
 
+def split_text_chunks(text: str, max_words: int = 850) -> list[str]:
+    """Split long narration text on paragraph/sentence boundaries for reliable Edge TTS streaming."""
+    words = text.split()
+    if len(words) <= max_words:
+        return [text]
+    chunks: list[str] = []
+    cur: list[str] = []
+    cur_len = 0
+    for para in re.split(r"\n{2,}", text.strip()):
+        p = para.strip()
+        if not p:
+            continue
+        pw = p.split()
+        if len(pw) > max_words:
+            sentences = re.split(r"(?<=[.!?])\s+", p)
+            for s in sentences:
+                sw = len(s.split())
+                if cur and cur_len + sw > max_words:
+                    chunks.append(" ".join(cur))
+                    cur, cur_len = [], 0
+                cur.append(s)
+                cur_len += sw
+        else:
+            if cur and cur_len + len(pw) > max_words:
+                chunks.append(" ".join(cur))
+                cur, cur_len = [], 0
+            cur.append(p)
+            cur_len += len(pw)
+    if cur:
+        chunks.append(" ".join(cur))
+    return chunks or [text]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--text", required=True, help="Exact narration text")
+    ap.add_argument("--text", help="Exact narration text")
+    ap.add_argument("--text-file", help="Path to UTF-8 file containing narration text (preferred for 1-hour drafts)")
     ap.add_argument("--voice", default="en-US-AndrewNeural")
     ap.add_argument("--rate", default="+18%")
     ap.add_argument("--pitch", default="-2Hz")
+    ap.add_argument("--mood", default="curious", choices=list(MOOD_CHOICES), help="Procedural background music mood")
     ap.add_argument("--out-wav", required=True)
     ap.add_argument("--out-words", required=True)
     args = ap.parse_args()
 
-    script_tokens = args.text.split()
+    if args.text_file:
+        full_text = Path(args.text_file).read_text(encoding="utf-8").strip()
+    elif args.text:
+        full_text = args.text.strip()
+    else:
+        raise SystemExit("Provide --text or --text-file.")
+
+    chunks = split_text_chunks(full_text, max_words=850)
     with tempfile.TemporaryDirectory() as td:
-        mp3 = Path(td) / "voice.mp3"
-        events = asyncio.run(synthesize(args.text, args.voice, args.rate, args.pitch, mp3))
-        dur = ffprobe_duration(mp3)
-        aligned = align_words(script_tokens, events, dur)
+        td_path = Path(td)
+        if len(chunks) == 1:
+            mp3 = td_path / "voice.mp3"
+            events = asyncio.run(synthesize(chunks[0], args.voice, args.rate, args.pitch, mp3))
+            dur = ffprobe_duration(mp3)
+            aligned = align_words(chunks[0].split(), events, dur)
+        else:
+            part_mp3s: list[Path] = []
+            aligned: list[dict] = []
+            offset = 0.0
+            for idx, chunk_text in enumerate(chunks, start=1):
+                part = td_path / f"part_{idx:02d}.mp3"
+                events = asyncio.run(synthesize(chunk_text, args.voice, args.rate, args.pitch, part))
+                part_dur = ffprobe_duration(part)
+                part_words = align_words(chunk_text.split(), events, part_dur)
+                for w in part_words:
+                    aligned.append({"w": w["w"], "s": round(w["s"] + offset, 3), "e": round(w["e"] + offset, 3)})
+                part_mp3s.append(part)
+                offset += part_dur
+                print(f"    TTS chunk {idx}/{len(chunks)}: {len(part_words)} words, {part_dur:.1f}s")
+            list_file = td_path / "concat.txt"
+            list_file.write_text("\n".join(f"file '{p.as_posix()}'" for p in part_mp3s), encoding="utf-8")
+            mp3 = td_path / "voice.mp3"
+            subprocess.run([
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-f", "concat", "-safe", "0", "-i", str(list_file),
+                "-c", "copy", str(mp3),
+            ], check=True)
+            dur = ffprobe_duration(mp3)
+
         Path(args.out_words).write_text(json.dumps(aligned), encoding="utf-8")
-        build_mix_wav(mp3, Path(args.out_wav), dur)
-        print(f"Edge TTS OK: {len(aligned)} words, {dur:.2f}s voice -> {args.out_wav}")
+        build_mix_wav(mp3, Path(args.out_wav), dur, mood=args.mood)
+        print(f"Edge TTS OK: {len(aligned)} words, {dur:.2f}s voice ({len(chunks)} chunk(s)), mood={args.mood} -> {args.out_wav}")
     return 0
 
 

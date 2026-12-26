@@ -227,10 +227,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('auth'),
-        pos: [GOLF_POS[0] + 1.02, 0, GOLF_POS[2] - 1.42],
+        pos: [GOLF_POS[0] + 1.14, 0, GOLF_POS[2] - 1.44],
         facing: -1,
         ground: true,
-        s: 0.86,
+        s: 0.84,
         spec: mix(
           AUTH,
           beats(t, [
@@ -242,10 +242,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('rival'),
-        pos: [GOLF_POS[0] - 0.88, 0, GOLF_POS[2] - 1.52],
+        pos: [GOLF_POS[0] - 1.06, 0, GOLF_POS[2] - 1.48],
         facing: 1,
         ground: true,
-        s: 0.84,
+        s: 0.82,
         spec: mix(
           RIVAL,
           face('smug', { look: 0.45 }),
@@ -254,26 +254,26 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('folk'),
-        pos: [GOLF_POS[0] - 0.45, 0, GOLF_POS[2] - 2.25],
-        facing: 1,
+        pos: [GOLF_POS[0] + 0.58, 0, GOLF_POS[2] - 2.38],
+        facing: -1,
         ground: true,
-        s: 0.78,
+        s: 0.72,
         spec: mix(
           CROWD,
-          face('laugh', { look: 0.3 }),
+          face('laugh', { look: -0.2 }),
           { armR: 1.45, armL: 0.45, bendR: 18 },
         ),
       });
       break;
     }
     case 3: {
-      // S3 Stress Test: Rival's textbook approach fails — Rival panics beside bench!
+      // S3 Stress Test: Rival's textbook approach fails — Rival panics clear of pink wake!
       out.push({
         id: id('pip'),
-        pos: [TUNNEL_POS[0] - 0.92, 0.14, TUNNEL_POS[2] - 1.12],
+        pos: [TUNNEL_POS[0] - 0.96, 0.14, TUNNEL_POS[2] - 1.15],
         facing: 1,
         ground: true,
-        s: 0.96,
+        s: 0.94,
         spec: mix(
           PIP,
           beats(t, [
@@ -286,10 +286,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('rival'),
-        pos: [TUNNEL_POS[0] + 1.08, 0.18, TUNNEL_POS[2] - 1.78],
+        pos: [TUNNEL_POS[0] + 1.32, 0.24, TUNNEL_POS[2] - 1.98],
         facing: -1,
         ground: true,
-        s: 0.92,
+        s: 0.88,
         spec: mix(
           RIVAL,
           beats(t, [
@@ -302,14 +302,14 @@ export function castAt(t: number, _cam: V3): Actor[] {
       break;
     }
     case 4: {
-      // S4 Mechanism Reveal: Authority shocked as Kiggy's weird design passes smoothly!
+      // S4 Mechanism Reveal: Authority shocked clear of airflow ribbons!
       const leanIn = act(t, T.trap + 0.35, 0.28, 0.18);
       out.push({
         id: id('pip'),
-        pos: [TUNNEL_POS[0] - 0.9, 0.14, TUNNEL_POS[2] - 1.12],
+        pos: [TUNNEL_POS[0] - 0.94, 0.14, TUNNEL_POS[2] - 1.15],
         facing: 1,
         ground: true,
-        s: 0.96,
+        s: 0.94,
         spec: mix(
           PIP,
           beats(t, [
@@ -327,10 +327,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('auth'),
-        pos: [TUNNEL_POS[0] + 1.04, 0.18, TUNNEL_POS[2] - 1.72],
+        pos: [TUNNEL_POS[0] + 1.28, 0.24, TUNNEL_POS[2] - 1.98],
         facing: -1,
         ground: true,
-        s: 0.92,
+        s: 0.88,
         spec: mix(
           AUTH,
           beats(t, [
@@ -343,14 +343,14 @@ export function castAt(t: number, _cam: V3): Actor[] {
       break;
     }
     case 5: {
-      // S5 Closer + Payoff: Authority smiling on right, Rival defeated far-left, Kiggy grins beside shelf
+      // S5 Closer + Payoff: Authority smiling on right, Rival fully inside left edge, Kiggy grins beside shelf
       const point = act(t, T.longer, 0.28, 0.16);
       out.push({
         id: id('pip'),
-        pos: [SHOP_POS[0] - 0.46, 0.14, SHOP_POS[2] - 1.08],
+        pos: [SHOP_POS[0] - 0.38, 0.14, SHOP_POS[2] - 1.08],
         facing: 1,
         ground: true,
-        s: 0.96,
+        s: 0.94,
         spec: mix(
           PIP,
           beats(t, [
@@ -368,10 +368,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('auth'),
-        pos: [SHOP_POS[0] + 1.32, 0.14, SHOP_POS[2] - 1.15],
+        pos: [SHOP_POS[0] + 1.34, 0.16, SHOP_POS[2] - 1.22],
         facing: -1,
         ground: true,
-        s: 0.88,
+        s: 0.84,
         spec: mix(
           AUTH,
           face('grin', { look: -0.45 }),
@@ -380,10 +380,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('rival'),
-        pos: [SHOP_POS[0] - 1.12, 0.14, SHOP_POS[2] - 1.48],
+        pos: [SHOP_POS[0] - 0.96, 0.14, SHOP_POS[2] - 1.56],
         facing: 1,
         ground: true,
-        s: 0.82,
+        s: 0.78,
         spec: mix(
           RIVAL,
           face('deadpan', { look: 0.45, sweat: true }),

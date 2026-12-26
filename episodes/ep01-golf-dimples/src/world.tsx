@@ -480,30 +480,30 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
           roughness={isDimpled ? 0.34 : 0.16}
         />
       </mesh>
-      {/* Airflow streamlines */}
+      {/* Airflow streamlines (bounded left of NPC face) */}
       {isDimpled
         ? [-0.36, -0.18, 0, 0.18, 0.36].map((off, i) => (
             <group key={i} position={[0, 1.32 + off * 0.92, -0.25 + (i % 2 === 0 ? 0.12 : -0.12)]}>
-              <mesh position={[0.05 + ((flowPhase + i * 0.5) % 1.45), 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <capsuleGeometry args={[0.022, 0.48, 6, 12]} />
+              <mesh position={[0.04 + ((flowPhase + i * 0.4) % 0.85), 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <capsuleGeometry args={[0.022, 0.42, 6, 12]} />
                 <meshBasicMaterial color={i % 2 === 0 ? '#68F0FF' : '#FFD470'} transparent opacity={0.92} toneMapped={false} />
               </mesh>
-              <mesh position={[0.72, Math.sign(off || 1) * 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.014, 0.014, 1.55, 8]} />
+              <mesh position={[0.48, Math.sign(off || 1) * 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.014, 0.014, 0.98, 8]} />
                 <meshBasicMaterial color="#5EE8FF" transparent opacity={0.42} toneMapped={false} />
               </mesh>
             </group>
           ))
-        : [0, 1, 2, 3, 4, 5, 6].map((i) => {
-            const x = 0.42 + ((flowPhase * 0.35 + i * 0.34) % 1.45);
-            const r = 0.14 + (x - 0.35) * 0.28;
+        : [0, 1, 2, 3, 4, 5].map((i) => {
+            const x = 0.36 + ((flowPhase * 0.32 + i * 0.24) % 0.78);
+            const r = 0.11 + (x - 0.35) * 0.22;
             return (
               <mesh
                 key={i}
-                position={[x, 1.32 + Math.sin(flowPhase + i * 1.4) * (0.18 + (i % 3) * 0.12), -0.25 + Math.cos(flowPhase * 0.8 + i) * 0.14]}
+                position={[x, 1.32 + Math.sin(flowPhase + i * 1.4) * (0.16 + (i % 3) * 0.10), -0.25 + Math.cos(flowPhase * 0.8 + i) * 0.12]}
               >
-                <sphereGeometry args={[r, 16, 12]} />
-                <meshBasicMaterial color={i % 2 === 0 ? '#FF4F88' : '#D93BFF'} transparent opacity={clamp(0.68 - (x - 0.4) * 0.32, 0.15, 0.7)} toneMapped={false} />
+                <sphereGeometry args={[r, 14, 10]} />
+                <meshBasicMaterial color={i % 2 === 0 ? '#FF4F88' : '#D93BFF'} transparent opacity={clamp(0.64 - (x - 0.35) * 0.38, 0.14, 0.66)} toneMapped={false} />
               </mesh>
             );
           })}
@@ -561,14 +561,14 @@ const WorkshopSet: React.FC = () => {
       {/* Episode Trophy */}
       <group position={[0.18, 0.96, -0.42]}>
         <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.36, 0.12, 0.36]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
-        <mesh position={[0, 0.27, 0]} castShadow><sphereGeometry args={[0.16, 36, 28]} /><meshStandardMaterial color="#FAF8F3" map={dimples} bumpMap={dimples} bumpScale={0.03} roughness={0.32} /></mesh>
-        <mesh position={[0, 0.62, -0.35]}><boxGeometry args={[0.68, 0.36, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
+        <mesh position={[0, 0.27, 0]} castShadow><sphereGeometry args={[0.16, 28, 22]} /><meshStandardMaterial color="#FAF8F3" map={dimples} bumpMap={dimples} bumpScale={0.03} roughness={0.32} /></mesh>
+        <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
       </group>
       {/* Next Episode Teaser */}
       <group position={[0.92, 0.96, -0.42]}>
         <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.46, 0.12, 0.34]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
         <mesh position={[0, 0.145, 0]} rotation={[0, -0.22, 0]} castShadow><boxGeometry args={[0.56, 0.05, 0.22]} /><meshStandardMaterial color="#C88A4B" roughness={0.48} /></mesh>
-        <mesh position={[0, 0.62, -0.35]}><boxGeometry args={[0.74, 0.38, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>
+        <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>
       </group>
     </group>
   );

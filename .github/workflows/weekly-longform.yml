@@ -6,8 +6,14 @@ on:
     - cron: "0 4 * * 2,3"
   workflow_dispatch:
     inputs:
+      track:
+        description: "Episode track (auto alternates physics & weird_rules)"
+        required: false
+        default: "auto"
+        type: choice
+        options: [auto, physics, weird_rules]
       episode_id:
-        description: "Optional topic id from topics.json"
+        description: "Optional topic id from topics.json or weird_rules_topics.json"
         required: false
         default: ""
 
@@ -18,7 +24,7 @@ concurrency:
 jobs:
   build-longform-draft:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -38,27 +44,46 @@ jobs:
       - name: Install Python deps
         run: pip install -r requirements.txt
 
-      - name: Generate multi-stage walkthrough script (90-110s) & Edge TTS audio
+      - name: Generate 1-hour chaptered script (10 chapters, ~9.5k-10.5k words) & Edge TTS draft
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INPUT_TRACK: ${{ github.event.inputs.track || '' }}
           EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
         run: |
           mkdir -p build/weekly_longform
-          GEN_ARGS=(--mode longform --out-dir build/weekly_longform)
+          if [[ -n "$INPUT_TRACK" ]]; then
+            TRACK="$INPUT_TRACK"
+          elif [[ "$(date -u +%u)" == "3" ]]; then
+            TRACK="weird_rules"
+          else
+            TRACK="physics"
+          fi
+          GEN_ARGS=(--mode longform --target-minutes 60 --chapters 10 --track "$TRACK" --out-dir build/weekly_longform)
           if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
           if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
           python3 -u scripts/generate_episode.py "${GEN_ARGS[@]}"
-          SCRIPT_TEXT="$(python3 -c "
+          MUSIC_MOOD="$(python3 -c "
           import json
           d = json.load(open('build/weekly_longform/episode.json', encoding='utf-8'))
-          print((d.get('narration_plain') or '').strip())
+          m = str(d.get('music_mood') or '').lower().strip()
+          print(m if m in ('curious', 'comedy', 'emotional', 'horror', 'thriller', 'bittersweet') else 'curious')
           ")"
-          if [[ -n "$SCRIPT_TEXT" && "$SCRIPT_TEXT" != *"Dry-run placeholder"* ]]; then
+          SCRIPT_FILE="build/weekly_longform/narration_plain.txt"
+          python3 -c "
+          import json
+          from pathlib import Path
+          d = json.load(open('build/weekly_longform/episode.json', encoding='utf-8'))
+          txt = (d.get('narration_plain') or '').strip()
+          Path('$SCRIPT_FILE').write_text(txt, encoding='utf-8')
+          print('Longform words:', len(txt.split()), '| chapters:', len(d.get('chapters') or []), '| est_min:', d.get('estimated_minutes'))
+          "
+          if [[ -s "$SCRIPT_FILE" ]] && ! grep -q "Dry-run placeholder" "$SCRIPT_FILE"; then
             python3 -u scripts/build_edge_tts.py \
-              --text "$SCRIPT_TEXT" \
+              --text-file "$SCRIPT_FILE" \
               --voice "${EDGE_TTS_VOICE:-en-US-AndrewNeural}" \
-              --rate="+12%" \
+              --rate="+5%" \
               --pitch="-2Hz" \
+              --mood="$MUSIC_MOOD" \
               --out-wav build/weekly_longform/longform_mix.wav \
               --out-words build/weekly_longform/words.json
             python3 -u scripts/make_srt.py build/weekly_longform/words.json build/weekly_longform/captions.srt
