@@ -19,9 +19,9 @@ if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
-TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
-TTS_RATE="${EDGE_TTS_RATE:-+18%}"
-TTS_PITCH="${EDGE_TTS_PITCH:--2Hz}"
+TTS_VOICE="${EDGE_TTS_VOICE:-en-US-DavisNeural}"
+TTS_RATE="${EDGE_TTS_RATE:-+20%}"
+TTS_PITCH="${EDGE_TTS_PITCH:-+0Hz}"
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
 # Use full generated story & mood from episode.json when available (>= 25 words, non-placeholder)
 SCRIPT_TEXT="$(python3 -c "

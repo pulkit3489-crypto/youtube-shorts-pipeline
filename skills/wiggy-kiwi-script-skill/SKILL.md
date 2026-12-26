@@ -37,7 +37,7 @@ Keep every title **1–3 punchy words + 1 trailing emoji** creating an instant c
 - Emotional arc: **laugh at the absurdity first → root for Kiggy second → genuine "aha!" moment third**.
 
 ## 5. Script Structure & Retention Beats
-Duration modes (calibrated to Edge TTS `en-US-AndrewNeural --rate=+18%` ≈ **3.4–3.6 words/sec**):
+Duration modes (calibrated to Edge TTS `en-US-DavisNeural --rate=+20%` ≈ **3.4–3.6 words/sec**):
 - **Trial Cut (`12–16 s`, ~40–45 words):** 5 tight shots (`Hook → Ridicule → Proof → Mechanism → Closer + Teaser`).
 - **Daily Episode (`55–65 s`, `180–215 words`):** Standard daily Short (active-voice sentences, 6–12 words each, visual beat shift every **2–3.5 s**). *(If TTS rate is lowered to `+0%`, use `145–185 words` for `60–75 s`.)*
 - **Multi-Stage Walkthrough (`90–110 s`, ~310–370 words):** Optional flagship only (keep daily renders lean for GitHub Actions free-tier minutes).
@@ -58,7 +58,7 @@ Mandatory beat sequence:
 - Put timestamp markers, camera angles, lighting shifts (`day` / `tunnel` / `shop`), X-ray/cross-section visual cues, `kiggy_mood`, and `npc_outfit` inside `shots[]`.
 
 ## 7. Voice, Captions & Channel Rules
-- **Narrator:** Free Edge TTS `en-US-AndrewNeural` (`--rate=+18% --pitch=-2Hz`) or commercially licensed ElevenLabs voice.
+- **Narrator:** Free Edge TTS `en-US-DavisNeural` (`--rate=+20% --pitch=+0Hz`) or commercially licensed ElevenLabs voice.
 - **Audio mix:** Crisp voice + subtle dark low drone bed (`-26 dB`), normalized to **`-14 LUFS`** (`<= -1 dBTP`).
 - **Captions:** Centered **1-word bold white** text with thick black outline (`Video.tsx`, `top: 1150`) synced via `words.json`; export `.srt` (4-word chunks) for YouTube `captions.insert`.
 - Verify `facts_to_verify_before_publish` before public release and keep `containsSyntheticMedia: true` enabled on upload.

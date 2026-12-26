@@ -32,12 +32,12 @@
   },
   "voice": {
     "provider": "Edge TTS",
-    "voice_name": "en-US-AndrewNeural",
-    "voice_id": "en-US-AndrewNeural",
-    "rate": "+18%",
-    "pitch": "-2Hz",
+    "voice_name": "en-US-DavisNeural",
+    "voice_id": "en-US-DavisNeural",
+    "rate": "+20%",
+    "pitch": "+0Hz",
     "accent": "American",
-    "persona": "young adult male, fast and conversational, curious physics storyteller",
+    "persona": "crisp, punchy, fast-paced male storyteller for curious facts and physics shorts",
     "language": "English",
     "commercial_use_confirmed": false
   },

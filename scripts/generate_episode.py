@@ -532,7 +532,7 @@ def build_prompt(
     if mode == "longform":
         target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating tests before the final reveal)"
     else:
-        target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+18%)"
+        target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-DavisNeural --rate=+20%)"
     if track == "weird_rules":
         tone = str(topic.get("tone") or "comedy").lower()
         mood = pick_music_mood(topic, track)
