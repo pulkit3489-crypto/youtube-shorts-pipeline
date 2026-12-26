@@ -140,36 +140,126 @@ export const sunDir = (t: number): V3 => {
   return [Math.sin(p.az) * Math.cos(p.elev), Math.sin(p.elev), Math.cos(p.az) * Math.cos(p.elev)];
 };
 
-// ---------- camera (always moving, low wide lens, monotone Hermite) ----------
+// ---------- camera (cinematic per-episode & per-scene rigs, always moving, monotone Hermite) ----------
 type Key = { t: number; p: V3; l: V3; f: number; r?: number; cut?: boolean; fd?: number; ap?: number; near?: number };
+type CamRigProps = { episodeId?: string; rotationSlot?: number; backdrop?: string; theme?: { id?: string } };
+type ShotTpl = {
+  p0: V3; p1: V3; p2: V3;
+  l0: V3; l1: V3; l2: V3;
+  f0: number; f1: number; f2: number;
+  r0: number; r1: number; r2: number;
+  ap0: number; ap1: number; ap2: number;
+  fd0: number; fd1: number; fd2: number;
+};
+
+const camHash = (s: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h);
+};
+
+const getCamVariant = (): number => {
+  const props = typeof getInputProps === 'function' ? (getInputProps() as CamRigProps) : {};
+  if (typeof props.rotationSlot === 'number' && Number.isFinite(props.rotationSlot)) {
+    return Math.abs(Math.floor(props.rotationSlot));
+  }
+  const key = `${props.episodeId || ''}|${props.backdrop || ''}|${props.theme?.id || ''}`;
+  return key === '||' ? 0 : camHash(key);
+};
+
+const addBase = (base: V3, off: V3): V3 => [base[0] + off[0], base[1] + off[1], base[2] + off[2]];
+const makeShot = (base: V3, t0: number, t1: number, t2: number, tpl: ShotTpl): Key[] => [
+  { t: t0, p: addBase(base, tpl.p0), l: addBase(base, tpl.l0), f: tpl.f0, r: tpl.r0, cut: true, ap: tpl.ap0, fd: tpl.fd0 },
+  { t: t1, p: addBase(base, tpl.p1), l: addBase(base, tpl.l1), f: tpl.f1, r: tpl.r1, ap: tpl.ap1, fd: tpl.fd1 },
+  { t: t2, p: addBase(base, tpl.p2), l: addBase(base, tpl.l2), f: tpl.f2, r: tpl.r2, ap: tpl.ap2, fd: tpl.fd2 },
+];
+
+// 5 distinct cinematic rigs per shot — guaranteed shot/reverse-shot variety and movie-like motion
+const S1_RIGS: ShotTpl[] = [
+  // 0: Low crane sweep left -> center hero push
+  { p0: [-1.05, 0.85, 5.25], p1: [0.15, 1.05, 4.55], p2: [0.52, 1.18, 4.05], l0: [0.35, 1.05, -0.5], l1: [0.30, 0.92, -0.4], l2: [0.34, 0.88, -0.35], f0: 54, f1: 50, f2: 47, r0: -0.025, r1: -0.01, r2: 0, ap0: 8, ap1: 10, ap2: 11, fd0: 5.5, fd1: 4.8, fd2: 4.25 },
+  // 1: Wide right-to-left parallax slider (reveals full backdrop skyline)
+  { p0: [1.55, 1.48, 5.35], p1: [0.65, 1.24, 4.70], p2: [0.05, 1.06, 4.18], l0: [0.15, 1.12, -0.65], l1: [0.24, 0.98, -0.45], l2: [0.32, 0.90, -0.35], f0: 55, f1: 51, f2: 48, r0: 0.022, r1: 0.008, r2: 0, ap0: 9, ap1: 10, ap2: 12, fd0: 5.6, fd1: 4.9, fd2: 4.4 },
+  // 2: Dramatic Dutch-angle low hero punch-in
+  { p0: [0.85, 0.78, 5.05], p1: [0.45, 0.96, 4.32], p2: [0.22, 1.04, 3.88], l0: [0.26, 0.98, -0.45], l1: [0.32, 0.90, -0.35], l2: [0.36, 0.88, -0.35], f0: 52, f1: 48, f2: 45, r0: -0.042, r1: -0.018, r2: 0.0, ap0: 8, ap1: 9.5, ap2: 11, fd0: 5.2, fd1: 4.5, fd2: 4.1 },
+  // 3: High-to-low descending crane establishing shot
+  { p0: [-0.65, 2.35, 5.55], p1: [-0.15, 1.62, 4.78], p2: [0.32, 1.14, 4.15], l0: [0.22, 1.18, -0.8], l1: [0.28, 1.0, -0.5], l2: [0.32, 0.92, -0.35], f0: 56, f1: 51, f2: 47, r0: 0.015, r1: 0, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 5.9, fd1: 5.0, fd2: 4.35 },
+  // 4: Three-quarter side tracking glide
+  { p0: [-1.45, 1.32, 4.95], p1: [-0.55, 1.18, 4.42], p2: [0.25, 1.08, 4.02], l0: [0.28, 1.06, -0.55], l1: [0.30, 0.96, -0.4], l2: [0.35, 0.90, -0.35], f0: 53, f1: 49, f2: 46, r0: 0.03, r1: 0.012, r2: 0, ap0: 8.5, ap1: 10, ap2: 11, fd0: 5.2, fd1: 4.6, fd2: 4.2 },
+];
+
+const S2_RIGS: ShotTpl[] = [
+  // 0: Reverse-angle right medium push (chalkboard readable)
+  { p0: [1.18, 1.56, 4.88], p1: [0.68, 1.44, 4.35], p2: [0.32, 1.34, 3.98], l0: [0.18, 1.32, -0.5], l1: [0.18, 1.28, -0.45], l2: [0.16, 1.26, -0.45], f0: 51, f1: 48, f2: 46, r0: 0.02, r1: 0.008, r2: 0, ap0: 11, ap1: 12, ap2: 13, fd0: 5.1, fd1: 4.6, fd2: 4.2 },
+  // 1: Low-angle reaction arc left -> center
+  { p0: [-1.05, 1.12, 4.78], p1: [-0.45, 1.24, 4.32], p2: [-0.08, 1.30, 3.96], l0: [0.22, 1.34, -0.5], l1: [0.20, 1.28, -0.45], l2: [0.18, 1.26, -0.45], f0: 50, f1: 47, f2: 45, r0: -0.028, r1: -0.01, r2: 0, ap0: 10, ap1: 12, ap2: 13, fd0: 5.0, fd1: 4.5, fd2: 4.2 },
+  // 2: High authority-overlook glide down
+  { p0: [0.45, 2.08, 5.12], p1: [0.05, 1.66, 4.54], p2: [-0.22, 1.38, 4.08], l0: [0.16, 1.36, -0.55], l1: [0.18, 1.28, -0.45], l2: [0.18, 1.26, -0.45], f0: 53, f1: 49, f2: 46, r0: 0.018, r1: 0.005, r2: 0, ap0: 11, ap1: 12, ap2: 13, fd0: 5.4, fd1: 4.8, fd2: 4.3 },
+  // 3: Classic left-to-right dolly with subtle pull
+  { p0: [-0.88, 1.38, 4.18], p1: [-0.15, 1.40, 4.52], p2: [0.42, 1.44, 4.86], l0: [0.16, 1.28, -0.45], l1: [0.18, 1.30, -0.45], l2: [0.20, 1.32, -0.5], f0: 47, f1: 49, f2: 51, r0: -0.015, r1: 0, r2: 0.015, ap0: 12, ap1: 12, ap2: 11, fd0: 4.4, fd1: 4.7, fd2: 5.1 },
+  // 4: Tense Dutch tilt medium-close
+  { p0: [-0.52, 1.22, 4.55], p1: [-0.28, 1.30, 4.16], p2: [-0.12, 1.32, 3.88], l0: [0.20, 1.28, -0.45], l1: [0.18, 1.26, -0.45], l2: [0.18, 1.26, -0.45], f0: 49, f1: 46, f2: 44, r0: 0.032, r1: 0.014, r2: 0, ap0: 10, ap1: 11, ap2: 13, fd0: 4.8, fd1: 4.4, fd2: 4.1 },
+];
+
+const S3_RIGS: ShotTpl[] = [
+  // 0: Tense right-side low arc (shows rival build failing)
+  { p0: [0.95, 1.28, 5.75], p1: [0.35, 1.46, 5.25], p2: [-0.12, 1.54, 4.85], l0: [-0.04, 1.32, -0.3], l1: [-0.02, 1.34, -0.3], l2: [0.02, 1.32, -0.3], f0: 52, f1: 49, f2: 47, r0: -0.025, r1: -0.01, r2: 0, ap0: 8.5, ap1: 10, ap2: 11, fd0: 5.9, fd1: 5.4, fd2: 5.0 },
+  // 1: High lab diagnostic push-in
+  { p0: [-0.65, 2.22, 5.95], p1: [-0.22, 1.82, 5.38], p2: [0.08, 1.52, 4.92], l0: [-0.08, 1.36, -0.32], l1: [-0.02, 1.34, -0.3], l2: [0.06, 1.32, -0.3], f0: 53, f1: 50, f2: 47, r0: 0.02, r1: 0.008, r2: 0, ap0: 9, ap1: 10, ap2: 11, fd0: 6.2, fd1: 5.6, fd2: 5.1 },
+  // 2: Left-to-right dramatic track with Dutch tilt
+  { p0: [-1.12, 1.58, 5.68], p1: [-0.35, 1.52, 5.18], p2: [0.22, 1.46, 4.82], l0: [-0.06, 1.35, -0.3], l1: [0.02, 1.33, -0.3], l2: [0.08, 1.32, -0.3], f0: 51, f1: 49, f2: 46, r0: 0.036, r1: 0.015, r2: 0, ap0: 8.5, ap1: 9.5, ap2: 10.5, fd0: 5.9, fd1: 5.4, fd2: 5.0 },
+  // 3: Dramatic dolly-zoom feel (push in while widening slightly)
+  { p0: [0.18, 1.65, 5.92], p1: [0.08, 1.56, 5.22], p2: [-0.02, 1.48, 4.68], l0: [-0.04, 1.36, -0.3], l1: [0.0, 1.34, -0.3], l2: [0.04, 1.32, -0.3], f0: 47, f1: 50, f2: 54, r0: -0.018, r1: 0, r2: 0.012, ap0: 9, ap1: 10, ap2: 11, fd0: 6.1, fd1: 5.4, fd2: 4.9 },
+  // 4: Low hero-under-ring tension shot
+  { p0: [-0.88, 1.08, 5.55], p1: [-0.32, 1.32, 5.05], p2: [0.15, 1.48, 4.72], l0: [-0.06, 1.38, -0.3], l1: [0.0, 1.34, -0.3], l2: [0.06, 1.32, -0.3], f0: 52, f1: 49, f2: 47, r0: -0.03, r1: -0.012, r2: 0, ap0: 8.5, ap1: 9.5, ap2: 11, fd0: 5.8, fd1: 5.2, fd2: 4.9 },
+];
+
+const S4_RIGS: ShotTpl[] = [
+  // 0: Triumphant left-to-right arc reveal (opposite of S3)
+  { p0: [-1.18, 1.52, 5.52], p1: [-0.42, 1.48, 4.96], p2: [0.24, 1.46, 4.62], l0: [-0.18, 1.36, -0.3], l1: [-0.16, 1.34, -0.3], l2: [-0.12, 1.32, -0.3], f0: 51, f1: 48, f2: 46, r0: 0.022, r1: 0.008, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 5.7, fd1: 5.2, fd2: 4.8 },
+  // 1: Low heroic rise reveal from right
+  { p0: [0.85, 1.12, 5.42], p1: [0.22, 1.36, 4.88], p2: [-0.34, 1.50, 4.55], l0: [-0.14, 1.34, -0.3], l1: [-0.16, 1.34, -0.3], l2: [-0.18, 1.32, -0.3], f0: 50, f1: 48, f2: 45, r0: -0.025, r1: -0.008, r2: 0, ap0: 9, ap1: 10, ap2: 12, fd0: 5.6, fd1: 5.1, fd2: 4.75 },
+  // 2: Clean crisp center-pull revealing full streamlines / FX
+  { p0: [-0.38, 1.44, 4.52], p1: [-0.22, 1.52, 5.02], p2: [-0.05, 1.62, 5.48], l0: [-0.18, 1.34, -0.3], l1: [-0.16, 1.34, -0.3], l2: [-0.12, 1.32, -0.3], f0: 46, f1: 49, f2: 52, r0: 0, r1: 0, r2: 0, ap0: 10, ap1: 11, ap2: 12, fd0: 4.7, fd1: 5.2, fd2: 5.7 },
+  // 3: High-to-eye-level smooth glide
+  { p0: [0.52, 2.05, 5.58], p1: [-0.08, 1.68, 5.02], p2: [-0.46, 1.46, 4.64], l0: [-0.16, 1.38, -0.3], l1: [-0.18, 1.34, -0.3], l2: [-0.16, 1.32, -0.3], f0: 52, f1: 49, f2: 46, r0: -0.015, r1: 0, r2: 0, ap0: 9, ap1: 10, ap2: 12, fd0: 5.8, fd1: 5.2, fd2: 4.85 },
+  // 4: Dynamic side orbit close-push
+  { p0: [-0.95, 1.62, 5.38], p1: [-0.55, 1.48, 4.86], p2: [-0.22, 1.42, 4.52], l0: [-0.20, 1.36, -0.3], l1: [-0.16, 1.34, -0.3], l2: [-0.14, 1.32, -0.3], f0: 50, f1: 47, f2: 45, r0: 0.028, r1: 0.01, r2: 0, ap0: 9.5, ap1: 11, ap2: 12, fd0: 5.6, fd1: 5.05, fd2: 4.7 },
+];
+
+const S5_RIGS: ShotTpl[] = [
+  // 0: Warm finale push-in with subtle left-to-right arc
+  { p0: [-0.72, 1.62, 5.28], p1: [0.02, 1.48, 4.72], p2: [0.38, 1.42, 4.32], l0: [0.14, 1.26, -0.45], l1: [0.18, 1.24, -0.45], l2: [0.24, 1.20, -0.45], f0: 51, f1: 48, f2: 46, r0: -0.016, r1: 0, r2: 0.01, ap0: 9, ap1: 10.5, ap2: 12, fd0: 5.5, fd1: 4.9, fd2: 4.5 },
+  // 1: Right-to-left trophy hero orbit
+  { p0: [1.02, 1.56, 5.22], p1: [0.35, 1.46, 4.68], p2: [-0.18, 1.40, 4.35], l0: [0.16, 1.25, -0.45], l1: [0.20, 1.22, -0.45], l2: [0.22, 1.20, -0.45], f0: 50, f1: 48, f2: 46, r0: 0.018, r1: 0.005, r2: 0, ap0: 9.5, ap1: 11, ap2: 12, fd0: 5.5, fd1: 4.9, fd2: 4.55 },
+  // 2: Low heroic rise onto trophies + plaques
+  { p0: [-0.25, 1.08, 5.15], p1: [0.08, 1.32, 4.66], p2: [0.26, 1.48, 4.28], l0: [0.16, 1.24, -0.45], l1: [0.20, 1.22, -0.45], l2: [0.24, 1.20, -0.45], f0: 51, f1: 48, f2: 46, r0: 0, r1: 0, r2: 0, ap0: 9, ap1: 10.5, ap2: 12, fd0: 5.3, fd1: 4.85, fd2: 4.45 },
+  // 3: Dramatic slow pull-back reveal of whole workshop
+  { p0: [0.28, 1.38, 4.18], p1: [0.08, 1.50, 4.78], p2: [-0.12, 1.66, 5.38], l0: [0.22, 1.22, -0.45], l1: [0.18, 1.26, -0.45], l2: [0.14, 1.30, -0.45], f0: 46, f1: 49, f2: 52, r0: -0.01, r1: 0, r2: 0.012, ap0: 11, ap1: 10, ap2: 9, fd0: 4.4, fd1: 5.0, fd2: 5.6 },
+  // 4: Crane down right-side showcase
+  { p0: [0.78, 2.02, 5.35], p1: [0.32, 1.62, 4.76], p2: [0.08, 1.40, 4.34], l0: [0.18, 1.28, -0.45], l1: [0.20, 1.24, -0.45], l2: [0.24, 1.20, -0.45], f0: 52, f1: 48, f2: 46, r0: 0.02, r1: 0.008, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 5.6, fd1: 5.0, fd2: 4.55 },
+];
+
 const K = (): Key[] => {
   const c = (n: number) => cutOf(n);
   const end = (n: number) => cutOf(n + 1);
+  const v = getCamVariant();
+  // Prime offsets ensure every episode gets a unique combination of angles across S1–S5
+  const s1 = S1_RIGS[v % S1_RIGS.length];
+  const s2 = S2_RIGS[(v * 2 + 1) % S2_RIGS.length];
+  const s3 = S3_RIGS[(v * 3 + 2) % S3_RIGS.length];
+  const s4 = S4_RIGS[(v * 4 + 3) % S4_RIGS.length];
+  const s5 = S5_RIGS[(v * 2 + 4) % S5_RIGS.length];
+
   return [
-    // S1 HOOK: Low wide tee box — Pip (beanie + mallet) on left, golf ball huge on right
-    { t: c(1), p: [0.55, 1.15, 4.95], l: [0.28, 0.92, -0.35], f: 52, cut: true, ap: 9, fd: 5.2 },
-    { t: T.smashed, p: [0.48, 1.05, 4.45], l: [0.32, 0.88, -0.35], f: 50, ap: 10, fd: 4.7 },
-    { t: end(1), p: [0.42, 0.98, 4.18], l: [0.35, 0.86, -0.35], f: 49, ap: 11, fd: 4.45 },
-
-    // S2 RIDICULE: Medium on Pip with full "SMOOTH = FAST?" chalkboard readable above beanie
-    { t: c(2), p: [-0.38, 1.38, 4.65], l: [0.16, 1.28, -0.45], f: 48, cut: true, ap: 12, fd: 4.9 },
-    { t: T.ruin, p: [-0.25, 1.34, 4.25], l: [0.18, 1.26, -0.45], f: 47, ap: 13, fd: 4.5 },
-    { t: end(2), p: [-0.18, 1.32, 4.02], l: [0.18, 1.26, -0.45], f: 46, ap: 13, fd: 4.28 },
-
-    // S3 PROOF (Smooth ball): Pull back so Pip + cyan ring + smooth ball + giant magenta wake + sign fit together
-    { t: c(3), p: [79.85, 1.65, 5.85], l: [79.92, 1.36, -0.3], f: 50, cut: true, ap: 9, fd: 6.1 },
-    { t: T.giant, p: [79.95, 1.58, 5.35], l: [80.02, 1.34, -0.3], f: 49, ap: 10, fd: 5.6 },
-    { t: end(3), p: [80.02, 1.54, 5.05], l: [80.08, 1.32, -0.3], f: 48, ap: 10, fd: 5.3 },
-
-    // S4 MECHANISM (Dimpled ball): Pip shocked beside dimpled ball with horizontal cyan-gold streamlines
-    { t: c(4), p: [79.48, 1.58, 5.45], l: [79.78, 1.36, -0.3], f: 49, cut: true, ap: 10, fd: 5.7 },
-    { t: T.trap, p: [79.58, 1.52, 4.95], l: [79.82, 1.34, -0.3], f: 48, ap: 11, fd: 5.2 },
-    { t: end(4), p: [79.64, 1.48, 4.68], l: [79.84, 1.32, -0.3], f: 47, ap: 12, fd: 4.92 },
-
-    // S5 CLOSER + EP 02 TEASE: Pip grinning beside both trophy pedestals ("EP 01" + "NEXT: EP 02")
-    { t: c(5), p: [159.95, 1.56, 5.15], l: [160.12, 1.24, -0.45], f: 49, cut: true, ap: 10, fd: 5.4 },
-    { t: T.longer, p: [160.1, 1.48, 4.65], l: [160.2, 1.22, -0.45], f: 48, ap: 11, fd: 4.9 },
-    { t: DURATION, p: [160.16, 1.44, 4.38], l: [160.24, 1.2, -0.45], f: 47, ap: 12, fd: 4.62 },
+    ...makeShot(GOLF_POS, c(1), T.smashed, end(1), s1),
+    ...makeShot(GOLF_POS, c(2), T.ruin, end(2), s2),
+    ...makeShot(TUNNEL_POS, c(3), T.giant, end(3), s3),
+    ...makeShot(TUNNEL_POS, c(4), T.trap, end(4), s4),
+    ...makeShot(SHOP_POS, c(5), T.longer, DURATION, s5),
   ];
 };
 

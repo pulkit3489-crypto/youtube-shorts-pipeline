@@ -90,6 +90,10 @@ if p.exists():
         props['backdrop'] = d['backdrop']
     if d.get('scene_assets'):
         props['sceneAssets'] = d['scene_assets']
+    if d.get('id'):
+        props['episodeId'] = d['id']
+    if d.get('rotation_slot') is not None:
+        props['rotationSlot'] = d['rotation_slot']
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))
