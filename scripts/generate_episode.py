@@ -643,6 +643,8 @@ Return STRICT JSON with keys:
 - "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
   {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
+- "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
+  {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
 - "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str}}
 - "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
 - "ro_studio_lua_notes": concise scene & camera spec
@@ -650,7 +652,40 @@ Return STRICT JSON with keys:
 
 
 BACKDROP_PRESETS = ("town", "track", "harbor", "airport", "city", "highway", "castle")
+GROUND_STYLE_PRESETS = ("fairway", "asphalt", "dock", "runway", "plaza", "cobble", "street")
+STRESS_FX_PRESETS = ("airflow", "load", "wave", "electric", "vibration", "visibility")
+ALLOWED_KIGGY_TOOLS = ("gavel", "pointer", "telescope", "rope", "pencil", "chalk", "bucket", "stick", "planner", "flag", "book", "paper")
+HERO_PROP_PRESETS = (
+    "dented_golf_ball",
+    "wooden_f1_plank",
+    "heavy_anchor_chain",
+    "round_plane_window",
+    "tuned_mass_damper",
+    "brass_pocket_watch",
+    "rumble_strip_block",
+    "aircraft_wing_rib",
+    "striped_lighthouse_model",
+    "stone_stair_wedge",
+    "earth_pin_plug",
+    "ship_bulbous_bow",
+    "train_coned_wheel",
+    "bridge_expansion_comb",
+    "wavy_brick_wall",
+    "generic_beam",
+    "generic_wheel",
+    "generic_tower",
+)
+DEFAULT_GROUND_BY_BACKDROP = {
+    "town": "street",
+    "highway": "asphalt",
+    "track": "asphalt",
+    "harbor": "dock",
+    "airport": "runway",
+    "city": "plaza",
+    "castle": "cobble",
+}
 TOPIC_BACKDROPS = {
+    "ep01-golf-dimples": "town",
     "ep02-f1-skid-plank": "track",
     "ep03-anchor-chain": "harbor",
     "ep04-round-plane-windows": "airport",
@@ -671,6 +706,23 @@ TOPIC_BACKDROPS = {
     "wr04-echo-doorbell": "castle",
     "wr05-gravity-tax": "highway",
     "wr06-last-footstep": "harbor",
+}
+TOPIC_SCENE_ASSETS = {
+    "ep01-golf-dimples": {"heroProp": "dented_golf_ball", "groundStyle": "fairway", "stressFx": "airflow", "kiggyTool": "gavel"},
+    "ep02-f1-skid-plank": {"heroProp": "wooden_f1_plank", "groundStyle": "asphalt", "stressFx": "load", "kiggyTool": "pointer"},
+    "ep03-anchor-chain": {"heroProp": "heavy_anchor_chain", "groundStyle": "dock", "stressFx": "wave", "kiggyTool": "rope"},
+    "ep04-round-plane-windows": {"heroProp": "round_plane_window", "groundStyle": "runway", "stressFx": "load", "kiggyTool": "pencil"},
+    "ep05-skyscraper-pendulum": {"heroProp": "tuned_mass_damper", "groundStyle": "plaza", "stressFx": "vibration", "kiggyTool": "pointer"},
+    "ep06-tiny-jeans-pocket": {"heroProp": "brass_pocket_watch", "groundStyle": "street", "stressFx": "load", "kiggyTool": "pencil"},
+    "ep07-rumble-strips": {"heroProp": "rumble_strip_block", "groundStyle": "asphalt", "stressFx": "vibration", "kiggyTool": "gavel"},
+    "ep08-lightening-holes": {"heroProp": "aircraft_wing_rib", "groundStyle": "runway", "stressFx": "load", "kiggyTool": "pencil"},
+    "ep09-lighthouse-stripes": {"heroProp": "striped_lighthouse_model", "groundStyle": "dock", "stressFx": "visibility", "kiggyTool": "telescope"},
+    "ep10-spiral-stairs-clockwise": {"heroProp": "stone_stair_wedge", "groundStyle": "cobble", "stressFx": "load", "kiggyTool": "pointer"},
+    "ep11-ground-pin-longer": {"heroProp": "earth_pin_plug", "groundStyle": "street", "stressFx": "electric", "kiggyTool": "pointer"},
+    "ep12-bulbous-bow": {"heroProp": "ship_bulbous_bow", "groundStyle": "dock", "stressFx": "wave", "kiggyTool": "telescope"},
+    "ep13-coned-train-wheels": {"heroProp": "train_coned_wheel", "groundStyle": "asphalt", "stressFx": "vibration", "kiggyTool": "pointer"},
+    "ep14-bridge-gaps": {"heroProp": "bridge_expansion_comb", "groundStyle": "asphalt", "stressFx": "load", "kiggyTool": "gavel"},
+    "ep15-crinkle-crankle-wall": {"heroProp": "wavy_brick_wall", "groundStyle": "fairway", "stressFx": "load", "kiggyTool": "gavel"},
 }
 
 
@@ -911,6 +963,69 @@ Return STRICT JSON:
     }
 
 
+PROP_ALIASES = {
+    "lighthouse_spiral_paint": "striped_lighthouse_model",
+    "spiral_stair_step": "stone_stair_wedge",
+}
+
+
+def _resolve_prop_alias(name: object) -> str | None:
+    if not name:
+        return None
+    k = str(name).strip().lower()
+    return PROP_ALIASES.get(k, k)
+
+
+def build_default_scene_assets(topic: dict, backdrop: str) -> dict:
+    tid = topic.get("id", "")
+    preset = TOPIC_SCENE_ASSETS.get(tid, {})
+    hero = _resolve_prop_alias(preset.get("heroProp") or topic.get("new_trophy_prop")) or "generic_beam"
+    if hero not in HERO_PROP_PRESETS:
+        hero = "generic_beam"
+    prev_p = _resolve_prop_alias(topic.get("previous_trophy_prop"))
+    if prev_p and prev_p not in HERO_PROP_PRESETS:
+        prev_p = None
+    next_p = _resolve_prop_alias(topic.get("next_episode_teaser"))
+    if not next_p or next_p not in HERO_PROP_PRESETS:
+        next_p = "wooden_f1_plank" if hero == "dented_golf_ball" else "dented_golf_ball"
+    ground = preset.get("groundStyle") or DEFAULT_GROUND_BY_BACKDROP.get(backdrop, "street")
+    stress = preset.get("stressFx") or "load"
+    tool = preset.get("kiggyTool") or "pointer"
+    return {
+        "heroProp": hero,
+        "previousProp": prev_p,
+        "nextProp": next_p,
+        "groundStyle": ground,
+        "stressFx": stress,
+        "kiggyTool": tool,
+    }
+
+
+def sanitize_scene_assets(raw: object, fallback: dict, backdrop: str) -> dict:
+    if not isinstance(raw, dict):
+        return fallback
+    hero = _resolve_prop_alias(raw.get("heroProp") or fallback["heroProp"]) or fallback["heroProp"]
+    if hero not in HERO_PROP_PRESETS:
+        hero = fallback["heroProp"]
+    ground = str(raw.get("groundStyle") or "").strip().lower()
+    if ground not in GROUND_STYLE_PRESETS:
+        ground = DEFAULT_GROUND_BY_BACKDROP.get(backdrop, fallback["groundStyle"])
+    stress = str(raw.get("stressFx") or fallback["stressFx"]).strip().lower()
+    if stress not in STRESS_FX_PRESETS:
+        stress = fallback["stressFx"]
+    tool = str(raw.get("kiggyTool") or fallback["kiggyTool"]).strip().lower()
+    if tool not in ALLOWED_KIGGY_TOOLS:
+        tool = fallback["kiggyTool"]
+    return {
+        "heroProp": hero,
+        "previousProp": fallback["previousProp"],
+        "nextProp": fallback["nextProp"],
+        "groundStyle": ground,
+        "stressFx": stress,
+        "kiggyTool": tool,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--track", choices=list(TRACK_CHOICES), default="auto", help="physics, weird_rules, or auto (alternates daily)")
@@ -976,6 +1091,7 @@ def main() -> int:
         if track == "weird_rules"
         else topic.get("facts_to_verify_before_publish", [])
     )
+    default_scene_assets = build_default_scene_assets(topic, default_backdrop)
 
     fallback_fingerprint = {
         "track": track,
@@ -1016,6 +1132,7 @@ def main() -> int:
             "rotation_slot": slot,
             "visual_theme": theme,
             "backdrop": default_backdrop,
+            "scene_assets": default_scene_assets,
             "npc_cast": default_cast,
             "signs": default_signs,
             "title": topic.get("short_title") or topic["title"],
@@ -1060,6 +1177,11 @@ def main() -> int:
             episode["signs"] = sanitize_signs(episode.get("signs"), build_default_signs(topic, rival_name=rival_name, track=track))
             raw_bd = str(episode.get("backdrop") or "").lower().strip()
             episode["backdrop"] = raw_bd if raw_bd in BACKDROP_PRESETS else default_backdrop
+            episode["scene_assets"] = sanitize_scene_assets(
+                episode.get("scene_assets"),
+                default_scene_assets,
+                episode["backdrop"],
+            )
             episode["topic"] = topic
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
@@ -1074,6 +1196,7 @@ def main() -> int:
                 "rotation_slot": slot,
                 "visual_theme": theme,
                 "backdrop": default_backdrop,
+                "scene_assets": default_scene_assets,
                 "npc_cast": default_cast,
                 "signs": default_signs,
                 "title": topic.get("short_title") or topic["title"],
@@ -1088,6 +1211,8 @@ def main() -> int:
                 "topic": topic,
             }
 
+    episode.setdefault("scene_assets", default_scene_assets)
+    sa = episode["scene_assets"]
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
     cast_lines = ", ".join(f"{c['role']}={c['name']} ({c['outfit']})" for c in episode["npc_cast"])
     extra_md = ""
@@ -1108,6 +1233,7 @@ def main() -> int:
         f"# {episode['title']}\n\n"
         f"**Track:** `{episode['track']}` | **Mode:** `{episode['mode']}` | **Music Mood:** `{episode['music_mood']}` | "
         f"**Theme:** {theme['label']} (`{theme['id']}`) | **Backdrop:** `{episode['backdrop']}`\n"
+        f"**Assets:** heroProp=`{sa['heroProp']}` | groundStyle=`{sa['groundStyle']}` | stressFx=`{sa['stressFx']}` | kiggyTool=`{sa['kiggyTool']}` | nextProp=`{sa['nextProp']}`\n"
         f"**Cast:** Kiggy + {cast_lines}\n"
         f"{extra_md}\n"
         f"## Plain Script\n{episode['narration_plain']}\n\n"
@@ -1115,7 +1241,12 @@ def main() -> int:
         f"## First Comment\n{episode['first_comment']}\n",
         encoding="utf-8",
     )
-    print(f"Prepared episode {episode['id']} (track={track}, mode={episode['mode']}, mood={episode['music_mood']}, slot={slot}, theme={theme['id']}, backdrop={episode['backdrop']}) -> {out_dir}")
+    print(
+        f"Prepared episode {episode['id']} "
+        f"(track={track}, mode={episode['mode']}, mood={episode['music_mood']}, slot={slot}, "
+        f"theme={theme['id']}, backdrop={episode['backdrop']}, "
+        f"heroProp={sa['heroProp']}, ground={sa['groundStyle']}, fx={sa['stressFx']}, tool={sa['kiggyTool']}) -> {out_dir}"
+    )
     return 0
 
 

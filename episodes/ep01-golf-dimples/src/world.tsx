@@ -1,4 +1,5 @@
-// Episode 1 Trial Reel world: 3 physical sets far apart (Set A golf tee box x=0, Set B wind tunnel x=80, Set C workshop x=160).
+// Episode world engine: 3 physical sets far apart (Set A stage x=0, Set B stress-test lab x=80, Set C workshop x=160).
+// Dynamically swaps backdrop scenery, ground textures, framing props, hero 3D objects, stress-test FX, signs, and trophies per script.
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { getInputProps } from 'remotion';
@@ -6,6 +7,7 @@ import { V3, palette, sunDir, shotNo, todOf, groundY, GOLF_POS, TUNNEL_POS, SHOP
 import type { Actor } from './cast';
 import { skyMaterial } from './nature';
 import { ct, glowTex } from './tex2';
+import { EpisodeProp, StressTestFx, normalizePropId, type SceneAssets, type GroundStyle, type StressFx, type HeroPropId } from './episodeProps';
 
 export type FxLight = { pos: V3; col: string; i: number };
 
@@ -36,18 +38,55 @@ type WorldProps = {
   backdrop?: string;
   signs?: WorldSigns;
   theme?: { accent?: string; surfaces?: ThemeSurfaces };
+  sceneAssets?: SceneAssets;
 };
 
 const readWorldProps = (): WorldProps =>
   typeof getInputProps === 'function' ? (getInputProps() as WorldProps) : {};
 
+const DEFAULT_GROUND_BY_BACKDROP: Record<string, GroundStyle> = {
+  town: 'street',
+  highway: 'asphalt',
+  track: 'asphalt',
+  harbor: 'dock',
+  airport: 'runway',
+  city: 'plaza',
+  castle: 'cobble',
+};
+
+const resolveSceneAssets = (wp: WorldProps) => {
+  const sa = wp.sceneAssets ?? {};
+  const backdrop = wp.backdrop || 'town';
+  const heroProp: HeroPropId = normalizePropId(sa.heroProp, 'dented_golf_ball');
+  const nextProp: HeroPropId = normalizePropId(sa.nextProp, heroProp === 'dented_golf_ball' ? 'wooden_f1_plank' : 'dented_golf_ball');
+  const previousProp: HeroPropId | null = sa.previousProp ? normalizePropId(sa.previousProp, 'dented_golf_ball') : null;
+  const groundFallback: GroundStyle = heroProp === 'dented_golf_ball'
+    ? 'fairway'
+    : (DEFAULT_GROUND_BY_BACKDROP[backdrop] || 'fairway');
+  const validGrounds = new Set<GroundStyle>(['fairway', 'asphalt', 'dock', 'runway', 'plaza', 'cobble', 'street']);
+  const groundStyle: GroundStyle = sa.groundStyle && validGrounds.has(sa.groundStyle) ? sa.groundStyle : groundFallback;
+  const validFx = new Set<StressFx>(['airflow', 'load', 'wave', 'electric', 'vibration', 'visibility']);
+  const stressFx: StressFx = sa.stressFx && validFx.has(sa.stressFx) ? sa.stressFx : 'airflow';
+  return { backdrop, heroProp, nextProp, previousProp, groundStyle, stressFx };
+};
+
+const LAB_COLORS: Record<StressFx, { intake: string; rival: string; fix: string }> = {
+  airflow: { intake: '#5EE8FF', rival: '#FF6B9C', fix: '#FFD470' },
+  load: { intake: '#FFB347', rival: '#FF5A6E', fix: '#6BF2A6' },
+  wave: { intake: '#3BA8FF', rival: '#5588FF', fix: '#66E8FF' },
+  electric: { intake: '#FFE066', rival: '#FF4B5C', fix: '#6BF2A6' },
+  vibration: { intake: '#FF70A6', rival: '#FF5B8A', fix: '#68F0FF' },
+  visibility: { intake: '#FFF3A8', rival: '#9DA9BA', fix: '#FFE082' },
+};
+
 export function fxLights(t: number): FxLight[] {
   const n = shotNo(t);
   if (n === 3 || n === 4) {
-    // Cyan intake ring + subtle warm rim over wind-tunnel bench
+    const { stressFx } = resolveSceneAssets(readWorldProps());
+    const lc = LAB_COLORS[stressFx];
     return [
-      { pos: [TUNNEL_POS[0] - 1.55, 1.45, TUNNEL_POS[2] + 0.15], col: '#5EE8FF', i: 9.5 },
-      { pos: [TUNNEL_POS[0] + 1.2, 2.35, TUNNEL_POS[2] + 0.85], col: n === 3 ? '#FF6B9C' : '#FFD470', i: 4.5 },
+      { pos: [TUNNEL_POS[0] - 1.55, 1.45, TUNNEL_POS[2] + 0.15], col: lc.intake, i: 9.5 },
+      { pos: [TUNNEL_POS[0] + 1.2, 2.35, TUNNEL_POS[2] + 0.85], col: n === 3 ? lc.rival : lc.fix, i: 4.5 },
     ];
   }
   if (n === 5) {
@@ -73,23 +112,120 @@ const grassTex = () => ct('fairwayGrass', 512, 512, (g, r) => {
   }
 }, { repeat: [12, 12] });
 
-const dimpleTex = () => ct('golfDimples', 512, 256, (g) => {
-  g.fillStyle = '#F7F5F0';
-  g.fillRect(0, 0, 512, 256);
-  for (let y = 16; y < 256; y += 22) {
-    const off = ((y / 22) | 0) % 2 === 0 ? 0 : 11;
-    for (let x = off; x < 512; x += 22) {
-      const gr = g.createRadialGradient(x - 1, y - 1, 1, x, y, 8.5);
-      gr.addColorStop(0, '#B9C0CC');
-      gr.addColorStop(0.65, '#E2E4EA');
-      gr.addColorStop(1, '#FFFFFF');
-      g.fillStyle = gr;
+const asphaltTex = () => ct('roadAsphalt', 512, 512, (g, r) => {
+  g.fillStyle = '#363A42';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 7000; i++) {
+    const v = 42 + ((r() * 38) | 0);
+    g.fillStyle = `rgb(${v},${v + 2},${v + 6})`;
+    g.fillRect(r() * 512, r() * 512, 3, 3);
+  }
+  g.fillStyle = 'rgba(240,196,82,0.58)';
+  g.fillRect(0, 248, 512, 14);
+}, { repeat: [10, 10] });
+
+const dockTex = () => ct('harborDock', 512, 512, (g, r) => {
+  g.fillStyle = '#6E523B';
+  g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 64) {
+    const shade = 0.85 + r() * 0.25;
+    g.fillStyle = `rgb(${Math.round(126 * shade)},${Math.round(92 * shade)},${Math.round(64 * shade)})`;
+    g.fillRect(0, y + 2, 512, 60);
+    g.fillStyle = 'rgba(28,18,10,0.55)';
+    g.fillRect(0, y, 512, 3);
+    for (let x = 28; x < 512; x += 128) {
+      g.fillStyle = '#2B2420';
+      g.beginPath(); g.arc(x, y + 16, 4, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x, y + 48, 4, 0, Math.PI * 2); g.fill();
+    }
+  }
+}, { repeat: [14, 14] });
+
+const runwayTex = () => ct('airportRunway', 512, 512, (g, r) => {
+  g.fillStyle = '#6F757D';
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4000; i++) {
+    const v = 98 + ((r() * 34) | 0);
+    g.fillStyle = `rgb(${v},${v + 2},${v + 4})`;
+    g.fillRect(r() * 512, r() * 512, 4, 4);
+  }
+  g.strokeStyle = 'rgba(42,46,52,0.45)';
+  g.lineWidth = 4;
+  for (let k = 0; k <= 512; k += 128) {
+    g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.stroke();
+    g.beginPath(); g.moveTo(0, k); g.lineTo(512, k); g.stroke();
+  }
+  g.fillStyle = 'rgba(248,244,230,0.58)';
+  g.fillRect(244, 32, 24, 180);
+  g.fillRect(244, 290, 24, 180);
+}, { repeat: [10, 10] });
+
+const plazaTex = () => ct('cityPlaza', 512, 512, (g, r) => {
+  g.fillStyle = '#9BA2AB';
+  g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 64) {
+    for (let x = 0; x < 512; x += 64) {
+      const shade = 0.9 + r() * 0.16;
+      const v = Math.round(158 * shade);
+      g.fillStyle = `rgb(${v},${v + 3},${v + 9})`;
+      g.fillRect(x + 2, y + 2, 60, 60);
+    }
+  }
+}, { repeat: [14, 14] });
+
+const cobbleTex = () => ct('castleCobble', 512, 512, (g, r) => {
+  g.fillStyle = '#4B4843';
+  g.fillRect(0, 0, 512, 512);
+  for (let row = 0; row < 10; row++) {
+    const off = row % 2 === 0 ? 0 : 28;
+    for (let col = -1; col < 10; col++) {
+      const shade = 0.72 + r() * 0.42;
+      g.fillStyle = `rgb(${Math.round(122 * shade)},${Math.round(118 * shade)},${Math.round(110 * shade)})`;
       g.beginPath();
-      g.arc(x, y, 8.5, 0, Math.PI * 2);
+      g.roundRect(off + col * 58 + 3, row * 52 + 3, 50, 44, 8);
       g.fill();
     }
   }
-});
+}, { repeat: [14, 14] });
+
+const streetTex = () => ct('townStreet', 512, 512, (g, r) => {
+  g.fillStyle = '#8A8378';
+  g.fillRect(0, 0, 512, 512);
+  for (let row = 0; row < 8; row++) {
+    const off = row % 2 === 0 ? 0 : 32;
+    for (let col = -1; col < 9; col++) {
+      const shade = 0.85 + r() * 0.25;
+      g.fillStyle = `rgb(${Math.round(166 * shade)},${Math.round(154 * shade)},${Math.round(138 * shade)})`;
+      g.fillRect(off + col * 64 + 2, row * 64 + 2, 60, 60);
+    }
+  }
+}, { repeat: [12, 12] });
+
+const groundTexFor = (style: GroundStyle) => {
+  switch (style) {
+    case 'asphalt': return asphaltTex();
+    case 'dock': return dockTex();
+    case 'runway': return runwayTex();
+    case 'plaza': return plazaTex();
+    case 'cobble': return cobbleTex();
+    case 'street': return streetTex();
+    case 'fairway':
+    default: return grassTex();
+  }
+};
+
+const padColorFor = (style: GroundStyle, themePad?: string) => {
+  switch (style) {
+    case 'asphalt': return '#262A30';
+    case 'dock': return '#57412F';
+    case 'runway': return '#596069';
+    case 'plaza': return '#7C8591';
+    case 'cobble': return '#645F57';
+    case 'street': return '#9E9382';
+    case 'fairway':
+    default: return themePad || '#5DA34E';
+  }
+};
 
 const signTex = (bg: string, border: string, title: string, sub?: string, txtCol = '#FAF7F0') => {
   const key = `sign|${bg}|${border}|${title}|${sub || ''}|${txtCol}`;
@@ -323,58 +459,170 @@ const BackdropScenery: React.FC<{ mode: string; accent: string }> = ({ mode, acc
   }
 };
 
+// ---------------------------------------------------------------- Dynamic Stage Framing Props (replaces fixed golf trees)
+const StageFraming: React.FC<{ style: GroundStyle; accent: string }> = ({ style, accent }) => {
+  switch (style) {
+    case 'dock':
+      return (
+        <group>
+          {[-4.2, -2.6, 2.8, 4.4].map((x) => (
+            <group key={x} position={[x, 0, -4.4]}>
+              <mesh position={[0, 0.36, 0]} castShadow><cylinderGeometry args={[0.14, 0.17, 0.72, 12]} /><meshStandardMaterial color="#4B3829" roughness={0.88} /></mesh>
+              <mesh position={[0, 0.56, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.17, 0.032, 6, 16]} /><meshStandardMaterial color="#C8B088" roughness={0.92} /></mesh>
+            </group>
+          ))}
+        </group>
+      );
+    case 'runway':
+      return (
+        <group>
+          {/* Red-white windsock mast */}
+          <group position={[-4.2, 0, -6.8]}>
+            <mesh position={[0, 1.8, 0]} castShadow><cylinderGeometry args={[0.04, 0.055, 3.6, 8]} /><meshStandardMaterial color="#CFD5DF" metalness={0.5} roughness={0.45} /></mesh>
+            {[0, 1, 2].map((i) => (
+              <mesh key={i} position={[0.28 + i * 0.24, 3.45, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.14 - i * 0.025, 0.16 - i * 0.025, 0.22, 10]} />
+                <meshStandardMaterial color={i % 2 === 0 ? '#E0483A' : '#F6F4EF'} roughness={0.7} />
+              </mesh>
+            ))}
+          </group>
+          {/* Taxiway edge cones */}
+          {[-3.2, 3.4].map((x) => (
+            <mesh key={x} position={[x, 0.22, -4.6]} castShadow><coneGeometry args={[0.16, 0.44, 10]} /><meshStandardMaterial color="#E6B83A" roughness={0.6} /></mesh>
+          ))}
+        </group>
+      );
+    case 'asphalt':
+      return (
+        <group>
+          {[-4.6, -3.2, 3.2, 4.6].map((x) => (
+            <group key={x} position={[x, 0, -4.2]}>
+              <mesh position={[0, 0.38, 0]} castShadow><cylinderGeometry args={[0.06, 0.08, 0.76, 10]} /><meshStandardMaterial color="#586170" roughness={0.45} metalness={0.55} /></mesh>
+              <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.068, 0.068, 0.12, 10]} /><meshBasicMaterial color={accent} /></mesh>
+            </group>
+          ))}
+        </group>
+      );
+    case 'cobble':
+      return (
+        <group>
+          {[-3.6, 3.6].map((x) => (
+            <group key={x} position={[x, 0, -4.5]}>
+              <mesh position={[0, 0.55, 0]} castShadow><cylinderGeometry args={[0.12, 0.18, 1.1, 10]} /><meshStandardMaterial color="#5F5A52" roughness={0.9} /></mesh>
+              <mesh position={[0, 1.16, 0]}><cylinderGeometry args={[0.24, 0.14, 0.18, 10]} /><meshStandardMaterial color="#2C2826" roughness={0.6} metalness={0.5} /></mesh>
+              <mesh position={[0, 1.32, 0]}><sphereGeometry args={[0.12, 10, 8]} /><meshBasicMaterial color="#FFA845" toneMapped={false} /></mesh>
+            </group>
+          ))}
+          {[[-7.2, -11.5, 2.2], [7.8, -11.8, 2.5]].map(([x, z, r], i) => (
+            <group key={i} position={[x, 0, z]}>
+              <mesh position={[0, r * 0.5, 0]} castShadow><cylinderGeometry args={[r * 0.09, r * 0.14, r, 8]} /><meshStandardMaterial color="#4D3728" roughness={0.9} /></mesh>
+              <mesh position={[0, r * 1.4, 0]} castShadow><coneGeometry args={[r * 0.42, r * 1.8, 10]} /><meshStandardMaterial color="#2B4B33" roughness={0.86} /></mesh>
+            </group>
+          ))}
+        </group>
+      );
+    case 'plaza':
+      return (
+        <group>
+          {[-3.8, 3.8].map((x) => (
+            <group key={x} position={[x, 0, -4.6]}>
+              <mesh position={[0, 0.34, 0]} castShadow><boxGeometry args={[0.92, 0.68, 0.92]} /><meshStandardMaterial color="#6D7682" roughness={0.78} /></mesh>
+              <mesh position={[0, 1.1, 0]} castShadow><cylinderGeometry args={[0.07, 0.09, 0.85, 8]} /><meshStandardMaterial color="#5A4232" roughness={0.9} /></mesh>
+              <mesh position={[0, 1.72, 0]} castShadow><sphereGeometry args={[0.55, 14, 10]} /><meshStandardMaterial color="#3A7A49" roughness={0.82} /></mesh>
+            </group>
+          ))}
+        </group>
+      );
+    case 'street':
+      return (
+        <group>
+          {[-3.8, 3.8].map((x, i) => (
+            <group key={x} position={[x, 0, -4.8]}>
+              <mesh position={[0, 0.25, 0]} castShadow><boxGeometry args={[0.85, 0.5, 0.85]} /><meshStandardMaterial color="#7C5642" roughness={0.88} /></mesh>
+              <mesh position={[0, 0.72, 0]} castShadow><dodecahedronGeometry args={[0.52, 1]} /><meshStandardMaterial color={i === 0 ? '#3E7A3E' : '#4C8B42'} roughness={0.86} /></mesh>
+            </group>
+          ))}
+          {[[-7.2, -11.5, 1.9], [7.8, -11.8, 2.2]].map(([x, z, r], i) => (
+            <group key={i} position={[x, groundY(x, z), z]}>
+              <mesh position={[0, r * 0.55, 0]} castShadow><cylinderGeometry args={[r * 0.12, r * 0.18, r * 1.1, 10]} /><meshStandardMaterial color="#5B3D28" roughness={0.9} /></mesh>
+              <mesh position={[0, r * 1.35, 0]} castShadow><dodecahedronGeometry args={[r * 0.85, 1]} /><meshStandardMaterial color={i % 2 === 0 ? '#2F6C36' : '#3C7E3D'} roughness={0.86} /></mesh>
+            </group>
+          ))}
+        </group>
+      );
+    case 'fairway':
+    default:
+      return (
+        <group>
+          {[[-7.2, -11.5, 1.9], [7.8, -11.8, 2.2], [-10.5, -18, 2.8], [11.2, -19.5, 3.0]].map(([x, z, r], i) => (
+            <group key={i} position={[x, groundY(x, z), z]}>
+              <mesh position={[0, r * 0.55, 0]} castShadow><cylinderGeometry args={[r * 0.12, r * 0.18, r * 1.1, 10]} /><meshStandardMaterial color="#5B3D28" roughness={0.9} /></mesh>
+              <mesh position={[0, r * 1.35, 0]} castShadow><dodecahedronGeometry args={[r * 0.85, 1]} /><meshStandardMaterial color={i % 2 === 0 ? '#2F6C36' : '#3C7E3D'} roughness={0.86} /></mesh>
+            </group>
+          ))}
+        </group>
+      );
+  }
+};
+
 // ---------------------------------------------------------------- Set A: Hero Stage (S1, S2)
 const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const accent = wp.theme?.accent || '#8C5B32';
   const signs = wp.signs ?? {};
-  const backdrop = wp.backdrop || 'town';
+  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp);
+  const isFlat = groundStyle !== 'fairway' && groundStyle !== 'street';
 
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(110, 110, 48, 48);
     g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) p.setY(i, groundY(p.getX(i), p.getZ(i)));
+    for (let i = 0; i < p.count; i++) {
+      p.setY(i, isFlat ? 0 : groundY(p.getX(i), p.getZ(i)));
+    }
     g.computeVertexNormals();
     return g;
-  }, []);
-  const grass = useMemo(() => grassTex(), []);
-  const dimples = useMemo(() => dimpleTex(), []);
+  }, [isFlat]);
+  const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
   const bTitle = signs.board_title || 'SMOOTH = FAST?';
   const bSub = signs.board_sub || 'WAIT & SEE';
   const board = useMemo(() => signTex('#232F2D', accent, bTitle, bSub, '#F7F3EA'), [accent, bTitle, bSub]);
-  const dented = t >= T.smashed;
+  const isRevealed = t >= T.smashed;
   const hitGlow = clamp(1 - (t - T.smashed) / 0.25);
+  const groundTint = groundStyle === 'fairway' ? (surf.grassTint || '#FFFFFF') : '#FFFFFF';
+  const isGolfBall = heroProp === 'dented_golf_ball';
 
   return (
     <group position={GOLF_POS}>
       <mesh geometry={geo} receiveShadow>
-        <meshStandardMaterial map={grass} color={surf.grassTint || '#FFFFFF'} roughness={0.92} />
+        <meshStandardMaterial map={groundTex} color={groundTint} roughness={groundStyle === 'asphalt' ? 0.94 : 0.88} />
       </mesh>
-      {/* Flat stage pad */}
+      {/* Flat stage pad matched to ground style */}
       <mesh position={[0.25, 0.015, -0.35]} receiveShadow>
         <cylinderGeometry args={[2.1, 2.2, 0.03, 40]} />
-        <meshStandardMaterial color={surf.pad || '#5DA34E'} roughness={0.85} />
+        <meshStandardMaterial color={padColorFor(groundStyle, surf.pad)} roughness={0.85} />
       </mesh>
-      {/* Wooden tee & hero golf ball */}
-      <mesh position={[TEE_BALL_POS[0], 0.11, TEE_BALL_POS[2]]} castShadow>
-        <cylinderGeometry args={[0.025, 0.012, 0.22, 12]} />
-        <meshStandardMaterial color="#E6CFA0" roughness={0.65} />
-      </mesh>
-      <mesh position={TEE_BALL_POS} castShadow receiveShadow>
-        <sphereGeometry args={[0.145, 36, 28]} />
-        <meshStandardMaterial
-          color="#FAF8F3"
-          map={dented ? dimples : null}
-          bumpMap={dented ? dimples : null}
-          bumpScale={dented ? 0.028 : 0}
-          roughness={dented ? 0.36 : 0.18}
+      {/* Dynamic hero prop (golf ball on tee for ep01; compact pedestal + episode 3D prop for all other scripts) */}
+      {!isGolfBall && (
+        <mesh position={[TEE_BALL_POS[0], 0.07, TEE_BALL_POS[2]]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.38, 0.42, 0.14, 24]} />
+          <meshStandardMaterial color="#343C4A" roughness={0.45} metalness={0.35} />
+        </mesh>
+      )}
+      <group position={[TEE_BALL_POS[0], isGolfBall ? 0 : 0.14, TEE_BALL_POS[2]]}>
+        <EpisodeProp
+          id={heroProp}
+          variant={isRevealed ? 'fix' : 'rival'}
+          t={t}
+          scale={isGolfBall ? 1 : 1.05}
+          mode="stage"
+          accent={accent}
         />
-      </mesh>
-      {/* Impact flash lines right on "smashed" */}
+      </group>
+      {/* Impact / reveal flash lines right on T.smashed */}
       {t >= T.smashed && t < T.smashed + 0.25 && (
-        <group position={TEE_BALL_POS}>
+        <group position={[TEE_BALL_POS[0], isGolfBall ? TEE_BALL_POS[1] : 0.46, TEE_BALL_POS[2]]}>
           {[0, 1, 2, 3, 4, 5].map((i) => {
             const ang = (i / 6) * Math.PI * 2 + 0.3;
             const r = 0.2 + (1 - hitGlow) * 0.22;
@@ -395,32 +643,29 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
       </group>
       {/* Rich theme-matched background buildings/props */}
       <BackdropScenery mode={backdrop} accent={accent} />
-      {/* Distant framing trees */}
-      {[[-7.2, -11.5, 1.9], [7.8, -11.8, 2.2], [-10.5, -18, 2.8], [11.2, -19.5, 3.0]].map(([x, z, r], i) => (
-        <group key={i} position={[x, groundY(x, z), z]}>
-          <mesh position={[0, r * 0.55, 0]} castShadow><cylinderGeometry args={[r * 0.12, r * 0.18, r * 1.1, 10]} /><meshStandardMaterial color="#5B3D28" roughness={0.9} /></mesh>
-          <mesh position={[0, r * 1.35, 0]} castShadow><dodecahedronGeometry args={[r * 0.85, 1]} /><meshStandardMaterial color={i % 2 === 0 ? '#2F6C36' : '#3C7E3D'} roughness={0.86} /></mesh>
-        </group>
-      ))}
+      {/* Dynamic foreground/midground framing props matched to groundStyle */}
+      <StageFraming style={groundStyle} accent={accent} />
     </group>
   );
 };
 
-// ---------------------------------------------------------------- Set B: Stress-Test / Wind-Tunnel Lab (S3, S4)
+// ---------------------------------------------------------------- Set B: Dynamic Stress-Test Lab (S3, S4)
 const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
+  const accent = wp.theme?.accent || '#FFB347';
+  const { heroProp, stressFx } = resolveSceneAssets(wp);
+  const lc = LAB_COLORS[stressFx];
   const n = shotNo(t);
-  const isDimpled = n === 4;
-  const dimples = useMemo(() => dimpleTex(), []);
-  const sTitle = isDimpled ? (signs.s4_title || 'KIGGY FIX') : (signs.s3_title || 'FAILS TEST');
-  const sSub = isDimpled ? (signs.s4_sub || 'LOW STRESS') : (signs.s3_sub || 'HIGH DRAG');
+  const isFix = n === 4;
+  const sTitle = isFix ? (signs.s4_title || 'KIGGY FIX') : (signs.s3_title || 'FAILS TEST');
+  const sSub = isFix ? (signs.s4_sub || 'LOW STRESS') : (signs.s3_sub || 'HIGH DRAG');
   const sign = useMemo(
-    () => signTex('#151936', isDimpled ? '#5EE8FF' : '#FF5B8A', sTitle, sSub),
-    [isDimpled, sTitle, sSub],
+    () => signTex('#151936', isFix ? lc.fix : lc.rival, sTitle, sSub),
+    [isFix, lc.fix, lc.rival, sTitle, sSub],
   );
-  const flowPhase = t * 3.8;
+  const isGolfBall = heroProp === 'dented_golf_ball';
 
   return (
     <group position={TUNNEL_POS}>
@@ -436,12 +681,12 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
       <mesh position={[0, 3.55, -2.5]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.24, 0.24, 14, 12]} /><meshStandardMaterial color="#3A405A" roughness={0.45} metalness={0.55} /></mesh>
       <group position={[-2.2, 0, -2.8]}>
         <mesh position={[0, 1.3, 0]}><boxGeometry args={[1.1, 2.6, 0.5]} /><meshStandardMaterial color="#272D45" roughness={0.65} /></mesh>
-        <mesh position={[0, 2.2, 0.28]}><boxGeometry args={[0.7, 0.35, 0.08]} /><meshBasicMaterial color="#68E8FF" /></mesh>
+        <mesh position={[0, 2.2, 0.28]}><boxGeometry args={[0.7, 0.35, 0.08]} /><meshBasicMaterial color={lc.intake} /></mesh>
         <mesh position={[0, 1.5, 0.28]}><boxGeometry args={[0.55, 0.4, 0.08]} /><meshStandardMaterial color="#D98A36" roughness={0.6} /></mesh>
       </group>
       <group position={[2.25, 0, -2.8]}>
         <mesh position={[0, 1.3, 0]}><boxGeometry args={[1.1, 2.6, 0.5]} /><meshStandardMaterial color="#272D45" roughness={0.65} /></mesh>
-        <mesh position={[0, 2.2, 0.28]}><boxGeometry args={[0.7, 0.35, 0.08]} /><meshBasicMaterial color={isDimpled ? '#6BF2A6' : '#FF5B8A'} /></mesh>
+        <mesh position={[0, 2.2, 0.28]}><boxGeometry args={[0.7, 0.35, 0.08]} /><meshBasicMaterial color={isFix ? lc.fix : lc.rival} /></mesh>
         <mesh position={[0, 1.5, 0.28]}><boxGeometry args={[0.55, 0.4, 0.08]} /><meshStandardMaterial color="#586684" roughness={0.6} /></mesh>
       </group>
       {/* Glossy dark bench */}
@@ -454,7 +699,7 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
         <boxGeometry args={[1.65, 0.88, 0.06]} />
         <meshStandardMaterial map={sign} roughness={0.55} />
       </mesh>
-      {/* Glowing cyan wind intake ring */}
+      {/* Dynamic emitter ring tinted to match stress test physics */}
       <group position={[-1.45, 1.32, -0.25]} rotation={[0, Math.PI / 2, 0]}>
         <mesh castShadow>
           <torusGeometry args={[0.58, 0.075, 18, 42]} />
@@ -462,68 +707,51 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
         </mesh>
         <mesh>
           <torusGeometry args={[0.5, 0.032, 12, 36]} />
-          <meshBasicMaterial color="#6CEEFF" toneMapped={false} />
+          <meshBasicMaterial color={lc.intake} toneMapped={false} />
         </mesh>
       </group>
-      {/* Pedestal + showcase sphere */}
-      <mesh position={[0, 1.05, -0.25]} castShadow>
-        <cylinderGeometry args={[0.04, 0.07, 0.25, 14]} />
-        <meshStandardMaterial color="#8F9BB8" roughness={0.28} metalness={0.75} />
-      </mesh>
-      <mesh position={[TUNNEL_BALL_SMOOTH[0] - TUNNEL_POS[0], TUNNEL_BALL_SMOOTH[1], TUNNEL_BALL_SMOOTH[2]]} castShadow receiveShadow>
-        <sphereGeometry args={[0.31, 40, 32]} />
-        <meshStandardMaterial
-          color="#FAF8F3"
-          map={isDimpled ? dimples : null}
-          bumpMap={isDimpled ? dimples : null}
-          bumpScale={isDimpled ? 0.04 : 0}
-          roughness={isDimpled ? 0.34 : 0.16}
+      {/* Pedestal + dynamic hero test specimen (Rival flaw in S3, Kiggy fix in S4) */}
+      {isGolfBall ? (
+        <mesh position={[0, 1.05, -0.25]} castShadow>
+          <cylinderGeometry args={[0.04, 0.07, 0.25, 14]} />
+          <meshStandardMaterial color="#8F9BB8" roughness={0.28} metalness={0.75} />
+        </mesh>
+      ) : (
+        <mesh position={[0, 1.0, -0.25]} castShadow receiveShadow>
+          <cylinderGeometry args={[0.52, 0.56, 0.08, 28]} />
+          <meshStandardMaterial color="#3A435C" roughness={0.38} metalness={0.55} />
+        </mesh>
+      )}
+      <group position={[0, isGolfBall ? 1.02 : 1.04, -0.25]}>
+        <EpisodeProp
+          id={heroProp}
+          variant={isFix ? 'fix' : 'rival'}
+          t={t}
+          scale={isGolfBall ? 1.28 : 1.24}
+          mode="lab"
+          accent={accent}
         />
-      </mesh>
-      {/* Airflow streamlines (bounded left of NPC face) */}
-      {isDimpled
-        ? [-0.36, -0.18, 0, 0.18, 0.36].map((off, i) => (
-            <group key={i} position={[0, 1.32 + off * 0.92, -0.25 + (i % 2 === 0 ? 0.12 : -0.12)]}>
-              <mesh position={[0.04 + ((flowPhase + i * 0.4) % 0.85), 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <capsuleGeometry args={[0.022, 0.42, 6, 12]} />
-                <meshBasicMaterial color={i % 2 === 0 ? '#68F0FF' : '#FFD470'} transparent opacity={0.92} toneMapped={false} />
-              </mesh>
-              <mesh position={[0.48, Math.sign(off || 1) * 0.05, 0]} rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.014, 0.014, 0.98, 8]} />
-                <meshBasicMaterial color="#5EE8FF" transparent opacity={0.42} toneMapped={false} />
-              </mesh>
-            </group>
-          ))
-        : [0, 1, 2, 3, 4, 5].map((i) => {
-            const x = 0.36 + ((flowPhase * 0.32 + i * 0.24) % 0.78);
-            const r = 0.11 + (x - 0.35) * 0.22;
-            return (
-              <mesh
-                key={i}
-                position={[x, 1.32 + Math.sin(flowPhase + i * 1.4) * (0.16 + (i % 3) * 0.10), -0.25 + Math.cos(flowPhase * 0.8 + i) * 0.12]}
-              >
-                <sphereGeometry args={[r, 14, 10]} />
-                <meshBasicMaterial color={i % 2 === 0 ? '#FF4F88' : '#D93BFF'} transparent opacity={clamp(0.64 - (x - 0.35) * 0.38, 0.14, 0.66)} toneMapped={false} />
-              </mesh>
-            );
-          })}
+      </group>
+      {/* Dynamic physics test visualizer (airflow / load / wave / electric / vibration / visibility) */}
+      <StressTestFx fx={stressFx} isFix={isFix} t={t} />
     </group>
   );
 };
 
-// ---------------------------------------------------------------- Set C: Workshop Trophy Shelf (S5 + next tease)
+// ---------------------------------------------------------------- Set C: Workshop Trophy Shelf (S5 + prev + next tease)
 const WorkshopSet: React.FC = () => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
+  const accent = wp.theme?.accent || '#E06D22';
+  const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp);
   const wood = useMemo(() => woodTex(), []);
-  const dimples = useMemo(() => dimpleTex(), []);
   const epLabel = signs.ep_label || 'EP 01';
   const epSub = signs.ep_sub || 'NEW WIN';
   const nextLabel = signs.next_label || 'NEXT EP';
   const nextSub = signs.next_sub || 'COMING SOON';
   const ep1 = useMemo(() => signTex('#1D2430', '#F0A830', epLabel, epSub), [epLabel, epSub]);
-  const ep2 = useMemo(() => signTex('#1D2430', wp.theme?.accent || '#E06D22', nextLabel, nextSub), [wp.theme?.accent, nextLabel, nextSub]);
+  const ep2 = useMemo(() => signTex('#1D2430', accent, nextLabel, nextSub), [accent, nextLabel, nextSub]);
 
   return (
     <group position={SHOP_POS}>
@@ -538,7 +766,13 @@ const WorkshopSet: React.FC = () => {
       {/* Back wall tool pegboard & shelves */}
       <mesh position={[-1.4, 2.2, -2.02]}><boxGeometry args={[1.6, 1.1, 0.08]} /><meshStandardMaterial color="#5A4535" roughness={0.8} /></mesh>
       <mesh position={[1.9, 2.15, -2.0]}><boxGeometry args={[1.3, 0.1, 0.4]} /><meshStandardMaterial color="#6D4529" roughness={0.75} /></mesh>
-      <mesh position={[1.7, 2.38, -2.0]}><boxGeometry args={[0.25, 0.36, 0.25]} /><meshStandardMaterial color="#D98A36" roughness={0.55} /></mesh>
+      {previousProp ? (
+        <group position={[1.7, 2.2, -1.96]}>
+          <EpisodeProp id={previousProp} variant="fix" scale={0.44} mode="trophy" accent={accent} />
+        </group>
+      ) : (
+        <mesh position={[1.7, 2.38, -2.0]}><boxGeometry args={[0.25, 0.36, 0.25]} /><meshStandardMaterial color="#D98A36" roughness={0.55} /></mesh>
+      )}
       <mesh position={[2.1, 2.42, -2.0]}><cylinderGeometry args={[0.14, 0.14, 0.44, 12]} /><meshStandardMaterial color="#5E99B8" roughness={0.4} /></mesh>
       {/* Hanging tungsten lamp */}
       <mesh position={[0.45, 2.75, 0.12]}>
@@ -558,16 +792,20 @@ const WorkshopSet: React.FC = () => {
         <boxGeometry args={[2.6, 0.96, 0.95]} />
         <meshStandardMaterial map={wood} roughness={0.3} />
       </mesh>
-      {/* Episode Trophy */}
+      {/* Current Episode Trophy (dynamic heroProp!) */}
       <group position={[0.18, 0.96, -0.42]}>
-        <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.36, 0.12, 0.36]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
-        <mesh position={[0, 0.27, 0]} castShadow><sphereGeometry args={[0.16, 28, 22]} /><meshStandardMaterial color="#FAF8F3" map={dimples} bumpMap={dimples} bumpScale={0.03} roughness={0.32} /></mesh>
+        <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.38, 0.12, 0.36]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
+        <group position={[0, 0.12, 0]}>
+          <EpisodeProp id={heroProp} variant="fix" scale={heroProp === 'dented_golf_ball' ? 0.96 : 0.56} mode="trophy" accent={accent} />
+        </group>
         <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
       </group>
-      {/* Next Episode Teaser */}
+      {/* Next Episode Teaser Trophy (dynamic nextProp!) */}
       <group position={[0.92, 0.96, -0.42]}>
         <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.46, 0.12, 0.34]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
-        <mesh position={[0, 0.145, 0]} rotation={[0, -0.22, 0]} castShadow><boxGeometry args={[0.56, 0.05, 0.22]} /><meshStandardMaterial color="#C88A4B" roughness={0.48} /></mesh>
+        <group position={[0, 0.12, 0]}>
+          <EpisodeProp id={nextProp} variant="fix" scale={nextProp === 'dented_golf_ball' ? 0.92 : 0.54} mode="trophy" accent={accent} />
+        </group>
         <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>
       </group>
     </group>
