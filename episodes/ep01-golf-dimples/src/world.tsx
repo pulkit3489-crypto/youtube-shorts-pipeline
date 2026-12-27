@@ -742,7 +742,7 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#FFB347';
-  const { heroProp, stressFx } = resolveSceneAssets(wp);
+  const { heroProp, stressFx } = resolveSceneAssets(wp, t);
   const lc = LAB_COLORS[stressFx];
   const n = shotNo(t);
   const isFix = n === 4;
@@ -831,7 +831,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#E06D22';
-  const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp);
+  const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp, t);
   const wood = useMemo(() => woodTex(), []);
   const epLabel = signs.ep_label || 'EP 01';
   const epSub = signs.ep_sub || 'NEW WIN';
