@@ -1,6 +1,7 @@
 // Episode world engine: 3 physical sets far apart (Set A stage x=0, Set B stress-test lab x=80, Set C workshop x=160).
 // Dynamically swaps backdrop scenery, ground textures, framing props, hero 3D objects, stress-test FX, signs, and trophies per script.
 import React, { useMemo } from 'react';
+import { Atmosphere } from './atmosphere';
 import * as THREE from 'three';
 import { getInputProps } from 'remotion';
 import { V3, palette, sunDir, shotNo, todOf, groundY, GOLF_POS, TUNNEL_POS, SHOP_POS, TEE_BALL_POS, TUNNEL_BALL_SMOOTH, T, clamp } from './cues';
@@ -899,7 +900,8 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[] }> = ({ t, ca
   return (
     <>
       {tod === 'day' && <Sky t={t} cam={cam} />}
-      {tod === 'day' && <SunGlow t={t} cam={cam} />}
+      {tod === 'day' && <SunGlow t={t} cam={cam} />
+      <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />}
       <GolfSet t={t} />
       <WindTunnelSet t={t} />
       <WorkshopSet />
