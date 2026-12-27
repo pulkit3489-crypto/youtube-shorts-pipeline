@@ -48,7 +48,20 @@ export const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const [handle] = useState(() => delayRender('fonts'));
+  const [assetHandle] = useState(() => delayRender('backdrop assets'));
   const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const urls = [
+      staticFile('episode-assets/backdrop_hook.svg'),
+      staticFile('episode-assets/backdrop_reveal.svg'),
+    ];
+    Promise.all(urls.map((url) => new Promise<void>((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve();
+      image.onerror = () => resolve();
+      image.src = url;
+    }))).then(() => continueRender(assetHandle));
+  }, [assetHandle]);
   useEffect(() => {
     Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
