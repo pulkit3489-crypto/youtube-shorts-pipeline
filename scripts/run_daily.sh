@@ -18,12 +18,28 @@ if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 
-if [[ "${ENABLE_AI_ASSETS:-1}" == "1" ]]; then
+if [[ "${ENABLE_AI_ASSETS:-0}" == "1" ]]; then
   echo "==> [1.5/5] Generating episode-specific visual assets (Gemini Imagen)"
   ASSET_ARGS=(--episode-json "$BUILD_DIR/episode.json" --out-dir "$BUILD_DIR")
   if [[ -z "${GEMINI_API_KEY:-}" ]]; then ASSET_ARGS+=(--dry-run); fi
   python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" "${ASSET_ARGS[@]}" || echo "WARN: AI asset generation skipped."
 fi
+
+# Stage deterministic SVG fallbacks and any explicitly enabled AI-generated plates for Remotion.
+ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
+mkdir -p "$ASSET_PUBLIC_DIR"
+rm -f "$ASSET_PUBLIC_DIR/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
+HOOK_BACKDROP="episode-assets/backdrop_hook.svg"
+REVEAL_BACKDROP="episode-assets/backdrop_reveal.svg"
+if [[ -s "$BUILD_DIR/assets/backdrop_hook.png" ]]; then
+  cp "$BUILD_DIR/assets/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_hook.png"
+  HOOK_BACKDROP="episode-assets/backdrop_hook.png"
+fi
+if [[ -s "$BUILD_DIR/assets/backdrop_reveal.png" ]]; then
+  cp "$BUILD_DIR/assets/backdrop_reveal.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
+  REVEAL_BACKDROP="episode-assets/backdrop_reveal.png"
+fi
+export HOOK_BACKDROP REVEAL_BACKDROP
 
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-DavisNeural}"
@@ -101,6 +117,7 @@ if p.exists():
         props['episodeId'] = d['id']
     if d.get('rotation_slot') is not None:
         props['rotationSlot'] = d['rotation_slot']
+props['backdropAssets'] = {'hook': os.environ.get('HOOK_BACKDROP', 'episode-assets/backdrop_hook.svg'), 'reveal': os.environ.get('REVEAL_BACKDROP', 'episode-assets/backdrop_reveal.svg')}
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))
