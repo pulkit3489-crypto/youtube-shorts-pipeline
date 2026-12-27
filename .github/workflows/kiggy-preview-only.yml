@@ -54,7 +54,7 @@ jobs:
         working-directory: episodes/ep01-golf-dimples
         run: |
           mkdir -p preview-output
-          npx remotion still src/index.ts Film preview-output/kiggy-preview.png --frame=0 --gl=swiftshader --log=error
+          npx remotion still src/index.ts Film preview-output/kiggy-preview.png --frame=0 --gl=angle-egl --log=error
 
       - name: Upload preview image
         if: always()
