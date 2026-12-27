@@ -60,11 +60,39 @@ const Char: React.FC<{ a: Actor; cam: V3 }> = ({ a, cam }) => {
 };
 
 
+const BackdropGradient: React.FC<{ cam: V3; look: V3; fov: number; top: string; horizon: string; bottom: string }> = ({ cam, look, fov, top, horizon, bottom }) => {
+  const direction = new THREE.Vector3(...look).sub(new THREE.Vector3(...cam)).normalize();
+  const distance = 500;
+  const center = new THREE.Vector3(...cam).addScaledVector(direction, distance);
+  const height = 2 * distance * Math.tan((fov * Math.PI) / 360) * 1.08;
+  const width = height * 9 / 16;
+  const uniforms = useMemo(() => ({
+    topColor: { value: new THREE.Color(top) },
+    horizonColor: { value: new THREE.Color(horizon) },
+    bottomColor: { value: new THREE.Color(bottom) },
+  }), [top, horizon, bottom]);
+  return (
+    <mesh position={center.toArray()} renderOrder={-100} onUpdate={(mesh) => mesh.lookAt(...cam)}>
+      <planeGeometry args={[width, height]} />
+      <shaderMaterial
+        uniforms={uniforms}
+        vertexShader={`varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`}
+        fragmentShader={`varying vec2 vUv; uniform vec3 topColor; uniform vec3 horizonColor; uniform vec3 bottomColor; void main() { float upper = smoothstep(0.48, 1.0, vUv.y); float lower = smoothstep(0.0, 0.56, vUv.y); vec3 low = mix(bottomColor, horizonColor, lower); vec3 color = mix(low, topColor, upper); gl_FragColor = vec4(color, 1.0); }`}
+        side={THREE.DoubleSide}
+        depthTest={false}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  );
+};
+
 export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THREE.Texture | null; reveal: THREE.Texture | null } }> = ({ t, frame, backdrops }) => {
   setFrame(frame);
   setLook('locked', false);
   const pal = palette(t), c = camAt(t), n = shotNo(t), tod = todOf(n);
   const backdropTexture = n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null;
+  const useBackdrop = n === 1 || n === 3;
   const camV = new THREE.Vector3(...c.p), lookV = new THREE.Vector3(...c.l);
   const dist = camV.distanceTo(lookV);
   const look = lookV.clone().sub(camV).normalize().multiplyScalar(Math.min(dist, 40)).add(camV);
@@ -95,7 +123,9 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
         shadow-camera-near={sDist - 300} shadow-camera-far={sDist + 300} shadow-bias={-0.0004} shadow-radius={2.2} />
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}
         shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.0} shadow-camera-near={0.05} shadow-camera-far={40} />)}
-      <World t={t} cam={c.p} actors={actors} hideSky={Boolean(backdropTexture)} />
+      <World t={t} cam={c.p} actors={actors} hideSky={useBackdrop} />
+      {!backdropTexture && n === 1 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top="#3978B5" horizon="#B8D9DF" bottom="#D7B58A" /> : null}
+      {!backdropTexture && n === 3 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top="#172B5B" horizon="#3B83A1" bottom="#D18A54" /> : null}
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
       {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}
