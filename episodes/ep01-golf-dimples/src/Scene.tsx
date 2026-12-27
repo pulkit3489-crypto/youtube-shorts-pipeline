@@ -2,10 +2,9 @@
 // lantern in S3. Each light glows, lights and rims the cards and casts shadows; the grade, bloom and depth of field are LightPost.
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { useLoader, useThree } from '@react-three/fiber';
+import { useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { getInputProps, staticFile } from 'remotion';
-import { TextureLoader } from 'three';
+import { getInputProps } from 'remotion';
 import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
@@ -74,14 +73,9 @@ const BackdropPlate: React.FC<{ texture: THREE.Texture; cam: V3; look: V3; fov: 
   );
 };
 
-export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
+export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THREE.Texture | null; reveal: THREE.Texture | null } }> = ({ t, frame, backdrops }) => {
   setFrame(frame);
   setLook('locked', false);
-  const props = getInputProps() as { backdropAssets?: { hook?: string; reveal?: string } };
-  const hookUrl = staticFile(props.backdropAssets?.hook || 'episode-assets/backdrop_hook.svg');
-  const revealUrl = staticFile(props.backdropAssets?.reveal || 'episode-assets/backdrop_reveal.svg');
-  const [hookTexture, revealTexture] = useLoader(TextureLoader, [hookUrl, revealUrl]);
-  useMemo(() => { hookTexture.colorSpace = THREE.SRGBColorSpace; revealTexture.colorSpace = THREE.SRGBColorSpace; }, [hookTexture, revealTexture]);
   const pal = palette(t), c = camAt(t), n = shotNo(t), tod = todOf(n);
   const camV = new THREE.Vector3(...c.p), lookV = new THREE.Vector3(...c.l);
   const dist = camV.distanceTo(lookV);
@@ -115,7 +109,7 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}
         shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.0} shadow-camera-near={0.05} shadow-camera-far={40} />)}
       <World t={t} cam={c.p} actors={actors} />
-      {n === 1 ? <BackdropPlate texture={hookTexture} cam={c.p} look={c.l} fov={c.f} /> : n === 3 ? <BackdropPlate texture={revealTexture} cam={c.p} look={c.l} fov={c.f} /> : null}
+      {n === 1 && backdrops.hook ? <BackdropPlate texture={backdrops.hook} cam={c.p} look={c.l} fov={c.f} /> : n === 3 && backdrops.reveal ? <BackdropPlate texture={backdrops.reveal} cam={c.p} look={c.l} fov={c.f} /> : null}
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
       {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}
