@@ -15,9 +15,10 @@ import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
 
 const sunTarget = new THREE.Object3D();
-const Setup: React.FC<{ t: number }> = ({ t }) => {
+const Setup: React.FC<{ t: number; background?: THREE.Texture | null }> = ({ t, background }) => {
   const { gl, scene, camera } = useThree();
   const pal = palette(t);
+  scene.background = background ?? new THREE.Color(pal.fog);
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = pal.exp;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }, [gl, scene]);
@@ -59,24 +60,11 @@ const Char: React.FC<{ a: Actor; cam: V3 }> = ({ a, cam }) => {
 };
 
 
-const BackdropPlate: React.FC<{ texture: THREE.Texture; cam: V3; look: V3; fov: number }> = ({ texture, cam, look, fov }) => {
-  const direction = new THREE.Vector3(...look).sub(new THREE.Vector3(...cam)).normalize();
-  const distance = 38;
-  const center = new THREE.Vector3(...cam).addScaledVector(direction, distance);
-  const height = 2 * distance * Math.tan((fov * Math.PI) / 360) * 1.04;
-  const width = height * 9 / 16;
-  return (
-    <mesh position={center.toArray()} renderOrder={-9} onUpdate={(mesh) => mesh.lookAt(...cam)}>
-      <planeGeometry args={[width, height]} />
-      <meshBasicMaterial map={texture} toneMapped={false} depthWrite={false} />
-    </mesh>
-  );
-};
-
 export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THREE.Texture | null; reveal: THREE.Texture | null } }> = ({ t, frame, backdrops }) => {
   setFrame(frame);
   setLook('locked', false);
   const pal = palette(t), c = camAt(t), n = shotNo(t), tod = todOf(n);
+  const backdropTexture = n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null;
   const camV = new THREE.Vector3(...c.p), lookV = new THREE.Vector3(...c.l);
   const dist = camV.distanceTo(lookV);
   const look = lookV.clone().sub(camV).normalize().multiplyScalar(Math.min(dist, 40)).add(camV);
@@ -96,8 +84,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const audit = (getInputProps() as { audit?: boolean }).audit;
   return (
     <>
-      <Setup t={t} />
-      <color attach="background" args={[pal.fog]} />
+      <Setup t={t} background={backdropTexture} />
       <fog attach="fog" args={[pal.fog, pal.fogNear, pal.fogFar]} />
       <hemisphereLight args={[pal.hemiTop, pal.hemiBot, pal.hemi]} />
       <primitive object={sunTarget} position={[look.x, look.y, look.z]} />
@@ -108,8 +95,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
         shadow-camera-near={sDist - 300} shadow-camera-far={sDist + 300} shadow-bias={-0.0004} shadow-radius={2.2} />
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}
         shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.0} shadow-camera-near={0.05} shadow-camera-far={40} />)}
-      <World t={t} cam={c.p} actors={actors} />
-      {n === 1 && backdrops.hook ? <BackdropPlate texture={backdrops.hook} cam={c.p} look={c.l} fov={c.f} /> : n === 3 && backdrops.reveal ? <BackdropPlate texture={backdrops.reveal} cam={c.p} look={c.l} fov={c.f} /> : null}
+      <World t={t} cam={c.p} actors={actors} hideSky={Boolean(backdropTexture)} />
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
       {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}
