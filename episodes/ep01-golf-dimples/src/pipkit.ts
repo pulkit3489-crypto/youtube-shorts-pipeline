@@ -1,10 +1,7 @@
-// KIGGY KIT: recurring host costume kit for Wiggy Kiwi (@wiggykiwi), adapted to 2.5D Hybrid cartoon style
-// from assets/references/kiggy_reference.jpg on the locked body plan of draw.ts (setLook('locked')).
-// Hero marker (exclusive to Kiggy — NEVER used on NPCs):
-//   - Spiky golden-blonde hair (#F5D245)
-//   - Forest-green & light-lime varsity jacket (#1E6B38 body, #92C96B sleeves/trims)
-//   - Signature kiwi-slice chest patch on left chest
-//   - Blue denim jeans (#2D558A) + black-and-white sneakers
+// KIGGY KIT: recurring host costume for Wiggy Kiwi (@wiggykiwi).
+// Current clothing direction: dark green varsity jacket, cream sleeves,
+// white T-shirt with a kiwi logo, dark charcoal/brown trousers, green/white sneakers.
+// Hair/cap geometry remains tied to the latest master reference; never add a leaf.
 import type { CharSpec } from './draw';
 
 export const isPip = (s: CharSpec) => (s.outfit as string) === 'pip' || (s.outfit as string) === 'kiggy';
@@ -18,12 +15,12 @@ const shade = (hex: string, k: number) => {
 export function pipBody(g: CanvasRenderingContext2D, s: CharSpec, L: string) {
   const bodyGreen = s.coat || '#1E6B38'; // forest-green varsity body
   const dk = shade(bodyGreen, 0.72);
-  const lime = s.accent || '#92C96B'; // light-lime varsity sleeves & pocket trim
+  const lime = s.accent || '#F5F4EE'; // cream varsity sleeves
   const limeDk = shade(lime, 0.78);
   g.lineCap = 'round';
   g.lineJoin = 'round';
 
-  // Light-lime varsity shoulder/sleeve panels flanking the forest-green torso
+  // Cream varsity shoulder/sleeve panels flanking the forest-green torso
   for (const [sx, dir] of [[58, -1], [178, 1]] as [number, number][]) {
     g.fillStyle = lime;
     g.strokeStyle = L;
@@ -59,23 +56,19 @@ export function pipBody(g: CanvasRenderingContext2D, s: CharSpec, L: string) {
   g.lineTo(152, 177);
   g.stroke();
 
-  // Center snap placket
-  g.fillStyle = dk;
+  // Open jacket reveals the white T-shirt underneath.
+  g.fillStyle = '#FBFAF4';
   g.strokeStyle = L;
   g.lineWidth = 2.4;
   g.beginPath();
-  g.roundRect(121, 206, 14, 78, 3);
+  g.moveTo(108, 190);
+  g.lineTo(128, 210);
+  g.lineTo(148, 190);
+  g.lineTo(151, 278);
+  g.lineTo(105, 278);
+  g.closePath();
   g.fill();
   g.stroke();
-  for (const yy of [218, 236, 254, 272]) {
-    g.fillStyle = '#F5F4EE';
-    g.strokeStyle = L;
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.arc(128, yy, 3.2, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-  }
 
   // Angled varsity welt pockets with light-lime trim
   for (const [x1, y1, x2, y2] of [[80, 260, 102, 248], [176, 260, 154, 248]] as [number, number, number, number][]) {
@@ -93,37 +86,27 @@ export function pipBody(g: CanvasRenderingContext2D, s: CharSpec, L: string) {
     g.stroke();
   }
 
-  // Signature Kiwi-fruit slice patch on Kiggy's left chest (viewer's right)
-  const kx = 154;
-  const ky = 224;
-  g.fillStyle = '#6E4726';
+  // Small kiwi logo sits on the white T-shirt, not as a large jacket patch.
+  const kx = 143;
+  const ky = 232;
+  g.fillStyle = '#83BE3F';
   g.strokeStyle = L;
-  g.lineWidth = 2.8;
+  g.lineWidth = 2;
   g.beginPath();
-  g.arc(kx, ky, 15, 0, Math.PI * 2);
+  g.arc(kx, ky, 9, 0, Math.PI * 2);
   g.fill();
   g.stroke();
-  g.fillStyle = '#83BE3F';
+  g.fillStyle = '#F5F4EE';
   g.beginPath();
-  g.arc(kx, ky, 11.5, 0, Math.PI * 2);
+  g.arc(kx, ky, 3, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#EAF3CA';
-  g.beginPath();
-  g.arc(kx, ky, 4.4, 0, Math.PI * 2);
-  g.fill();
-  // Tiny dark kiwi seeds ringing the pale core
   g.fillStyle = '#1E1A14';
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
     g.beginPath();
-    g.arc(kx + Math.cos(a) * 7.2, ky + Math.sin(a) * 7.2, 1.15, 0, Math.PI * 2);
+    g.arc(kx + Math.cos(a) * 5.5, ky + Math.sin(a) * 5.5, 0.9, 0, Math.PI * 2);
     g.fill();
   }
-  // Tiny patch shine highlight
-  g.fillStyle = 'rgba(255,255,255,0.45)';
-  g.beginPath();
-  g.ellipse(kx - 4, ky - 5, 3, 1.6, -0.5, 0, Math.PI * 2);
-  g.fill();
 
   // Striped varsity rib waistband (cream + forest green stripes)
   g.fillStyle = '#F5F4EE';
@@ -146,7 +129,7 @@ export function pipHat(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy:
   g.lineCap = 'round';
   g.lineJoin = 'round';
 
-  // Full spiky hair crown sweeping slightly right (echoing kiggy_reference.jpg)
+  // Preserve the master-reference hair silhouette; never draw a leaf or head accessory.
   const hairPath = () => {
     g.beginPath();
     g.moveTo(hx - 78, hy - 26);
