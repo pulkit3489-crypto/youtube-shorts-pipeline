@@ -2,7 +2,7 @@
   {
     "id": "ep01-golf-dimples",
     "status": "wip_paused",
-    "short_title": "Dented Ball \u26f3",
+    "short_title": "Dented Ball ⛳",
     "title": "Why Golfers Smashed Brand-New Balls",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -19,7 +19,7 @@
   {
     "id": "ep02-f1-skid-plank",
     "status": "queued",
-    "short_title": "Wooden Speed \ud83e\udeb5",
+    "short_title": "Wooden Speed 🪵",
     "title": "The Wooden Plank Under Every F1 Car",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -28,7 +28,7 @@
     "previous_trophy_prop": "dented_golf_ball",
     "new_trophy_prop": "wooden_f1_plank",
     "next_episode_teaser": "heavy_anchor_chain",
-    "pinned_comment_draft": "Look closely at Kiggy's shelf\u2014spot the ball from Episode 1? Next episode goes underwater with a weirdly heavy chain.",
+    "pinned_comment_draft": "Look closely at Kiggy's shelf—spot the ball from Episode 1? Next episode goes underwater with a weirdly heavy chain.",
     "facts_to_verify_before_publish": [
       "Verify exact FIA Technical Regulation plank thickness (mm), max allowed wear (mm), material (Jabroc/permali/titanium skid blocks), and year introduced (1994)."
     ]
@@ -36,7 +36,7 @@
   {
     "id": "ep03-anchor-chain",
     "status": "queued",
-    "short_title": "Heavy Truth \u2693",
+    "short_title": "Heavy Truth ⚓",
     "title": "Why Ships Trust Heavy Chain Over Anchors",
     "story_type": "Type E: Build Chain",
     "hook_formula": "D: Too-simple start",
@@ -53,7 +53,7 @@
   {
     "id": "ep04-round-plane-windows",
     "status": "queued",
-    "short_title": "Square Trap \u2708\ufe0f",
+    "short_title": "Square Trap ✈️",
     "title": "Why Square Airplane Windows Were Deadly",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -62,7 +62,7 @@
     "previous_trophy_prop": "heavy_anchor_chain",
     "new_trophy_prop": "round_plane_window",
     "next_episode_teaser": "tuned_mass_damper",
-    "pinned_comment_draft": "Rounded corners aren't just aesthetics\u2014they literally stop aluminum tearing mid-air.",
+    "pinned_comment_draft": "Rounded corners aren't just aesthetics—they literally stop aluminum tearing mid-air.",
     "facts_to_verify_before_publish": [
       "Verify exact 1954 de Havilland Comet investigation findings (stress concentration at square window/ADF hatch cutouts)."
     ]
@@ -70,7 +70,7 @@
   {
     "id": "ep05-skyscraper-pendulum",
     "status": "queued",
-    "short_title": "Sky Pendulum \ud83c\udfd9\ufe0f",
+    "short_title": "Sky Pendulum 🏙️",
     "title": "The Giant Gold Ball Inside a Skyscraper",
     "story_type": "Type B: Inside the System",
     "hook_formula": "C: Status mismatch",
@@ -87,7 +87,7 @@
   {
     "id": "ep06-tiny-jeans-pocket",
     "status": "queued",
-    "short_title": "Tiny Pocket \ud83d\udc56",
+    "short_title": "Tiny Pocket 👖",
     "title": "Why Every Pair of Jeans Has a Tiny Useless Pocket",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -104,7 +104,7 @@
   {
     "id": "ep07-rumble-strips",
     "status": "queued",
-    "short_title": "Noisy Stripes \ud83d\udee3\ufe0f",
+    "short_title": "Noisy Stripes 🛣️",
     "title": "Why Engineers Deliberately Wrecked the Edge of Highways",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -113,7 +113,7 @@
     "previous_trophy_prop": "brass_pocket_watch",
     "new_trophy_prop": "rumble_strip_block",
     "next_episode_teaser": "aircraft_wing_rib",
-    "pinned_comment_draft": "Those bumps aren't bad paving\u2014they're a lifesaving horn built right into the road.",
+    "pinned_comment_draft": "Those bumps aren't bad paving—they're a lifesaving horn built right into the road.",
     "facts_to_verify_before_publish": [
       "Verify standard FHWA rumble strip spacing/depth and crash reduction stats before publishing."
     ]
@@ -121,7 +121,7 @@
   {
     "id": "ep08-lightening-holes",
     "status": "queued",
-    "short_title": "Hollow Wings \u2708\ufe0f",
+    "short_title": "Hollow Wings ✈️",
     "title": "Why Airplane Makers Drill Giant Holes Inside Solid Metal",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -138,7 +138,7 @@
   {
     "id": "ep09-lighthouse-stripes",
     "status": "queued",
-    "short_title": "Candy Tower \ud83d\uddfc",
+    "short_title": "Candy Tower 🗼",
     "title": "Why Lighthouses Were Painted Like Giant Candy Canes",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -147,7 +147,7 @@
     "previous_trophy_prop": "aircraft_wing_rib",
     "new_trophy_prop": "striped_lighthouse_model",
     "next_episode_teaser": "spiral_stair_step",
-    "pinned_comment_draft": "Daytime lighthouses don't sell light\u2014they sell patterns.",
+    "pinned_comment_draft": "Daytime lighthouses don't sell light—they sell patterns.",
     "facts_to_verify_before_publish": [
       "Verify Outer Banks Cape Hatteras/Bodie Island/Cape Lookout NPS daymark history (1870s)."
     ]
@@ -155,16 +155,16 @@
   {
     "id": "ep10-spiral-stairs-clockwise",
     "status": "queued",
-    "short_title": "Right Turn \ud83c\udff0",
+    "short_title": "Right Turn 🏰",
     "title": "Why Medieval Castle Stairs Almost Always Curve One Way",
     "story_type": "Type B: Inside the System",
     "hook_formula": "C: Status mismatch",
-    "hidden_mechanism": "Traditional explanation claims clockwise ascending spirals hinder right-handed attackers while helping defenders swing downhill\u2014though historians note uneven evidence and left-handed builds.",
+    "hidden_mechanism": "Traditional explanation claims clockwise ascending spirals hinder right-handed attackers while helping defenders swing downhill—though historians note uneven evidence and left-handed builds.",
     "looks_wrong": "Forcing builders to curve narrow stone staircases painfully tight in one direction.",
     "previous_trophy_prop": "striped_lighthouse_model",
     "new_trophy_prop": "stone_stair_wedge",
     "next_episode_teaser": "earth_pin_plug",
-    "pinned_comment_draft": "History alert: historians actually debate how universal the sword-arm rule really was\u2014what do you think?",
+    "pinned_comment_draft": "History alert: historians actually debate how universal the sword-arm rule really was—what do you think?",
     "facts_to_verify_before_publish": [
       "Verify modern architectural historians' debate on clockwise castle spiral stairs (myth vs partial truth) and frame honestly with 'legend says'."
     ]
@@ -172,7 +172,7 @@
   {
     "id": "ep11-ground-pin-longer",
     "status": "queued",
-    "short_title": "Longest Pin \ud83d\udd0c",
+    "short_title": "Longest Pin 🔌",
     "title": "Why One Metal Prong on Your Plug Is Always Longer",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -181,7 +181,7 @@
     "previous_trophy_prop": "stone_stair_wedge",
     "new_trophy_prop": "earth_pin_plug",
     "next_episode_teaser": "ship_bulbous_bow",
-    "pinned_comment_draft": "Check your charger plug right now\u2014you can't unsee the safety gap.",
+    "pinned_comment_draft": "Check your charger plug right now—you can't unsee the safety gap.",
     "facts_to_verify_before_publish": [
       "Verify BS 1363 / NEMA 5-15 earth pin first-make/last-break timing specification."
     ]
@@ -189,7 +189,7 @@
   {
     "id": "ep12-bulbous-bow",
     "status": "queued",
-    "short_title": "Ship Nose \ud83d\udea2",
+    "short_title": "Ship Nose 🚢",
     "title": "Why Giant Ships Have a Weird Bulb Underwater",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -198,7 +198,7 @@
     "previous_trophy_prop": "earth_pin_plug",
     "new_trophy_prop": "ship_bulbous_bow",
     "next_episode_teaser": "train_coned_wheel",
-    "pinned_comment_draft": "Two waves colliding at the exact wrong time can cancel each other out\u2014free fuel savings.",
+    "pinned_comment_draft": "Two waves colliding at the exact wrong time can cancel each other out—free fuel savings.",
     "facts_to_verify_before_publish": [
       "Verify David Taylor / USS Delaware (1910) bulbous bow wave-cancellation history and typical fuel reduction ranges."
     ]
@@ -206,7 +206,7 @@
   {
     "id": "ep13-coned-train-wheels",
     "status": "queued",
-    "short_title": "No Steering \ud83d\ude86",
+    "short_title": "No Steering 🚆",
     "title": "How Trains Turn Corners Without a Steering Wheel",
     "story_type": "Type B: Inside the System",
     "hook_formula": "B: Flat contradiction",
@@ -215,7 +215,7 @@
     "previous_trophy_prop": "ship_bulbous_bow",
     "new_trophy_prop": "train_coned_wheel",
     "next_episode_teaser": "bridge_expansion_comb",
-    "pinned_comment_draft": "No steering wheel, no differential\u2014just clever geometry.",
+    "pinned_comment_draft": "No steering wheel, no differential—just clever geometry.",
     "facts_to_verify_before_publish": [
       "Verify standard rail wheel taper ratio (e.g., 1:20 or 1:40) from railway engineering references."
     ]
@@ -223,7 +223,7 @@
   {
     "id": "ep14-bridge-gaps",
     "status": "queued",
-    "short_title": "Broken Bridge \ud83c\udf09",
+    "short_title": "Broken Bridge 🌉",
     "title": "Why Engineers Leave Giant Metal Gaps Across Bridges",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "A: Strange act + stakes",
@@ -240,7 +240,7 @@
   {
     "id": "ep15-crinkle-crankle-wall",
     "status": "queued",
-    "short_title": "Wavy Wall \ud83e\uddf1",
+    "short_title": "Wavy Wall 🧱",
     "title": "Why This Wavy Brick Wall Uses Less Brick Than a Straight One",
     "story_type": "Type A: Ridiculed Genius",
     "hook_formula": "C: Status mismatch",
@@ -252,6 +252,601 @@
     "pinned_comment_draft": "Season 1 finale on Kiggy's shelf! Spot all 15 hidden physics tricks?",
     "facts_to_verify_before_publish": [
       "Verify Suffolk crinkle-crankle wall brick savings (compared to double-wythe straight wall with piers) before publishing."
+    ]
+  },
+  {
+    "id": "ep16-airplane-winglet",
+    "status": "queued",
+    "short_title": "Curved Tips ✈️",
+    "title": "Why Airliners Bend Their Wingtips Straight Up",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Upturned winglets break up high-pressure air curling around the wingtip into trailing vortices, cutting induced drag and fuel burn.",
+    "looks_wrong": "Bending expensive flat wings sharply upward at the very ends.",
+    "previous_trophy_prop": "wavy_brick_wall",
+    "new_trophy_prop": "winglet_fin",
+    "next_episode_teaser": "rail_gap_plate",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: rail gap plate.",
+    "facts_to_verify_before_publish": [
+      "Verify typical fuel-savings range (commonly ~3-5%) for modern blended winglets."
+    ]
+  },
+  {
+    "id": "ep17-train-rail-gaps",
+    "status": "queued",
+    "short_title": "Click Clack 🚆",
+    "title": "Why Classic Train Tracks Leave Spaces Between Rails",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Steel expands linearly when heated; expansion gaps give rails room to lengthen in summer instead of buckling sideways into sun kinks.",
+    "looks_wrong": "Cutting deliberate gaps right through smooth steel tracks.",
+    "previous_trophy_prop": "winglet_fin",
+    "new_trophy_prop": "rail_gap_plate",
+    "next_episode_teaser": "round_manhole_lid",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: round manhole lid.",
+    "facts_to_verify_before_publish": [
+      "Note how modern continuously welded rail uses pre-tensioning at a neutral temperature instead of frequent bolted gaps."
+    ]
+  },
+  {
+    "id": "ep18-manhole-circle",
+    "status": "queued",
+    "short_title": "Round Lid 🕳️",
+    "title": "Why Manhole Covers Are Almost Never Square",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "A circle has constant width in every orientation, so unlike a square whose diagonal is √2 times wider than its side, a round cover cannot fall diagonally through its own opening.",
+    "looks_wrong": "Refusing to cast a simple square lid to match square street tiles.",
+    "previous_trophy_prop": "rail_gap_plate",
+    "new_trophy_prop": "round_manhole_lid",
+    "next_episode_teaser": "corrugated_panel",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: corrugated panel.",
+    "facts_to_verify_before_publish": [
+      "Verify constant-width geometry wording (Reuleaux triangle is also constant-width)."
+    ]
+  },
+  {
+    "id": "ep19-shipping-corrugated",
+    "status": "queued",
+    "short_title": "Wavy Steel 📦",
+    "title": "Why Cargo Containers Are Made of Bent Sheet Metal",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Corrugating thin steel increases its section modulus and bending stiffness drastically without adding heavy steel thickness.",
+    "looks_wrong": "Pressing ugly zig-zag folds into perfectly flat container walls.",
+    "previous_trophy_prop": "round_manhole_lid",
+    "new_trophy_prop": "corrugated_panel",
+    "next_episode_teaser": "keystone_wedge",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: keystone wedge.",
+    "facts_to_verify_before_publish": [
+      "Verify standard ISO container wall steel thickness (~1.6-2 mm Corten steel)."
+    ]
+  },
+  {
+    "id": "ep20-bridge-arch-stones",
+    "status": "queued",
+    "short_title": "No Glue 🌉",
+    "title": "How Stone Arches Stand for 2,000 Years Without Mortar",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Wedge-shaped voussoirs convert vertical gravity loads into outward compression; the harder you push down on the keystone, the tighter the stones lock.",
+    "looks_wrong": "Removing wooden scaffolding from a bridge built with zero glue.",
+    "previous_trophy_prop": "corrugated_panel",
+    "new_trophy_prop": "keystone_wedge",
+    "next_episode_teaser": "elevator_counterweight",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: elevator counterweight.",
+    "facts_to_verify_before_publish": [
+      "Verify Roman dry-stone arch examples such as Pont du Gard."
+    ]
+  },
+  {
+    "id": "ep21-elevator-counterweight",
+    "status": "queued",
+    "short_title": "Hidden Twin 🛗",
+    "title": "Why Every Elevator Carries a Secret Twin Behind the Wall",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "D: Hidden partner",
+    "hidden_mechanism": "A counterweight equal to the car plus ~40-50% of max load balances gravity, so the motor only lifts the difference and friction.",
+    "looks_wrong": "Adding tons of dead concrete blocks to a lift that already looks heavy.",
+    "previous_trophy_prop": "keystone_wedge",
+    "new_trophy_prop": "elevator_counterweight",
+    "next_episode_teaser": "chevron_nozzle",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: chevron nozzle.",
+    "facts_to_verify_before_publish": [
+      "Verify typical counterweight ratio (~40-50% of rated passenger load)."
+    ]
+  },
+  {
+    "id": "ep22-jet-chevron-nozzle",
+    "status": "queued",
+    "short_title": "Jagged Jet 🛩️",
+    "title": "Why Some Jet Engines Have Zig-Zag Teeth at the Back",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Serrated chevrons mix hot fast core exhaust with cooler outer bypass air smoothly, reducing shear turbulence and perceived takeoff noise.",
+    "looks_wrong": "Cutting tooth-like triangles into a precision jet nozzle.",
+    "previous_trophy_prop": "elevator_counterweight",
+    "new_trophy_prop": "chevron_nozzle",
+    "next_episode_teaser": "crumple_frame",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: crumple frame.",
+    "facts_to_verify_before_publish": [
+      "Verify chevron nozzle adoption on commercial engines like Boeing 787 / 747-8."
+    ]
+  },
+  {
+    "id": "ep23-car-crumple-zone",
+    "status": "queued",
+    "short_title": "Soft Front 🚗",
+    "title": "Why Modern Cars Are Built to Crush on Purpose",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Controlled crumpling lengthens stopping time and distance during impact, spreading force over milliseconds to sharply lower peak deceleration on passengers.",
+    "looks_wrong": "Making a car's front softer than classic rigid steel bumpers.",
+    "previous_trophy_prop": "chevron_nozzle",
+    "new_trophy_prop": "crumple_frame",
+    "next_episode_teaser": "steel_ball_bearing",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: steel ball bearing.",
+    "facts_to_verify_before_publish": [
+      "Verify physics wording: impulse F*Δt = Δp and rigid safety cell pairing."
+    ]
+  },
+  {
+    "id": "ep24-ball-bearings-gap",
+    "status": "queued",
+    "short_title": "Hollow Spin ⚙️",
+    "title": "Why Heavy Machines Ride on Tiny Loose Steel Balls",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "Rolling friction between hard steel spheres and races is orders of magnitude lower than sliding friction between flat metal surfaces.",
+    "looks_wrong": "Replacing a solid axle mount with a ring of tiny loose marbles.",
+    "previous_trophy_prop": "crumple_frame",
+    "new_trophy_prop": "steel_ball_bearing",
+    "next_episode_teaser": "cable_saddle",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: cable saddle.",
+    "facts_to_verify_before_publish": [
+      "Verify typical rolling vs sliding coefficient ranges."
+    ]
+  },
+  {
+    "id": "ep25-suspension-catenary",
+    "status": "queued",
+    "short_title": "Droopy Cable 🌉",
+    "title": "Why Suspension Bridge Cables Always Hang in a Curve",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "A tight horizontal cable needs nearly infinite tension to fight gravity; sagging into a curve lets the cable carry deck weight in manageable tension.",
+    "looks_wrong": "Leaving a bridge's main steel cable visibly sagged in the middle.",
+    "previous_trophy_prop": "steel_ball_bearing",
+    "new_trophy_prop": "cable_saddle",
+    "next_episode_teaser": "bike_fork_trail",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: bike fork trail.",
+    "facts_to_verify_before_publish": [
+      "Note uniform deck loading creates a parabolic curve (whereas unloaded cable alone is a catenary)."
+    ]
+  },
+  {
+    "id": "ep26-bike-gyro-trail",
+    "status": "queued",
+    "short_title": "Crooked Fork 🚲",
+    "title": "Why Bicycles Steer Themselves Without a Rider",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Fork trail (caster effect) and front-wheel geometry automatically turn the front wheel toward the direction of lean, nudging the bike back upright.",
+    "looks_wrong": "Bending the front steering fork slightly forward at an awkward angle.",
+    "previous_trophy_prop": "cable_saddle",
+    "new_trophy_prop": "bike_fork_trail",
+    "next_episode_teaser": "arch_dam_model",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: arch dam model.",
+    "facts_to_verify_before_publish": [
+      "Cite Kooijman et al. (2011) showing gyroscopic effect alone isn't the whole story—trail and mass distribution matter."
+    ]
+  },
+  {
+    "id": "ep27-dam-curved-wall",
+    "status": "queued",
+    "short_title": "Backwards Curve 💧",
+    "title": "Why Giant Concrete Dams Curve Toward the Water",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "An arch dam behaves like a horizontal stone arch turned sideways: water pressure compresses the concrete tightly into the solid canyon walls.",
+    "looks_wrong": "Building a concrete wall that bends straight into the pushing lake.",
+    "previous_trophy_prop": "bike_fork_trail",
+    "new_trophy_prop": "arch_dam_model",
+    "next_episode_teaser": "ceramic_insulator",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: ceramic insulator.",
+    "facts_to_verify_before_publish": [
+      "Verify arch dam examples such as Hoover Dam (arch-gravity design)."
+    ]
+  },
+  {
+    "id": "ep28-powerline-slack",
+    "status": "queued",
+    "short_title": "Saggy Wires ⚡",
+    "title": "Why Power Lines Never Hang Tight Between Poles",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Cold winter air shrinks metal cables and raises tension; deliberate slack keeps lines from snapping in cold snaps and lowers tower stress.",
+    "looks_wrong": "Leaving brand-new overhead cables drooping between tall pylons.",
+    "previous_trophy_prop": "arch_dam_model",
+    "new_trophy_prop": "ceramic_insulator",
+    "next_episode_teaser": "skate_blade",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: skate blade.",
+    "facts_to_verify_before_publish": [
+      "Verify thermal contraction + ice/wind sag margin basics."
+    ]
+  },
+  {
+    "id": "ep29-ice-skate-blade",
+    "status": "queued",
+    "short_title": "Knife Shoes ⛸️",
+    "title": "Why Skating on a Flat Shoe Fails While a Thin Blade Glides",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "A thin hollow-ground blade bites sideways for push-off while low friction over ice's thin quasi-liquid surface layer lets the skater glide forward.",
+    "looks_wrong": "Strapping razor-thin metal strips under heavy winter boots.",
+    "previous_trophy_prop": "ceramic_insulator",
+    "new_trophy_prop": "skate_blade",
+    "next_episode_teaser": "bell_nozzle",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: bell nozzle.",
+    "facts_to_verify_before_publish": [
+      "Avoid oversimplified 'pressure melting only' myth—mention frictional heating and ice's surface layer."
+    ]
+  },
+  {
+    "id": "ep30-rocket-bell-nozzle",
+    "status": "queued",
+    "short_title": "Trumpet Tail 🚀",
+    "title": "Why Rockets Flare Into a Giant Bell at the Bottom",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "A converging-diverging de Laval nozzle accelerates exhaust past Mach 1 and expands it to match surrounding pressure, extracting maximum thrust.",
+    "looks_wrong": "Adding a huge empty metal trumpet that weighs tons to a rocket.",
+    "previous_trophy_prop": "skate_blade",
+    "new_trophy_prop": "bell_nozzle",
+    "next_episode_teaser": "honeycomb_panel",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: honeycomb panel.",
+    "facts_to_verify_before_publish": [
+      "Verify de Laval converging-diverging nozzle supersonic expansion principle."
+    ]
+  },
+  {
+    "id": "ep31-honeycomb-core",
+    "status": "queued",
+    "short_title": "Paper Wing ✈️",
+    "title": "Why Super-Strong Airplane Floors Are Mostly Empty Air",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Hexagonal honeycomb core separates two thin stiff skins, giving huge bending strength at minimal weight while tiling space with minimal wall material.",
+    "looks_wrong": "Replacing solid aluminum floors with cardboard-like hexagonal holes.",
+    "previous_trophy_prop": "bell_nozzle",
+    "new_trophy_prop": "honeycomb_panel",
+    "next_episode_teaser": "stack_flue",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: stack flue.",
+    "facts_to_verify_before_publish": [
+      "Verify sandwich panel bending moment / stiffness principle."
+    ]
+  },
+  {
+    "id": "ep32-chimney-venturi",
+    "status": "queued",
+    "short_title": "Tall Smoke 🏭",
+    "title": "Why Old Forges Built Chimneys Ridiculously Tall",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Hot exhaust is less dense than cool outside air; a taller column amplifies the buoyancy pressure difference (stack effect), pulling fresh oxygen into the fire.",
+    "looks_wrong": "Stacking bricks three times higher than the furnace roof.",
+    "previous_trophy_prop": "honeycomb_panel",
+    "new_trophy_prop": "stack_flue",
+    "next_episode_teaser": "pressure_sphere",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: pressure sphere.",
+    "facts_to_verify_before_publish": [
+      "Verify stack effect ΔP = h * g * (ρ_outside - ρ_inside)."
+    ]
+  },
+  {
+    "id": "ep33-sub-round-hull",
+    "status": "queued",
+    "short_title": "Circle Sub 🚢",
+    "title": "Why Deep-Sea Submarines Are Never Shaped Like Boxes",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "Uniform hydrostatic pressure crushes flat faces inward at weak corners; a sphere or cylinder distributes external pressure evenly as pure compression.",
+    "looks_wrong": "Throwing away spacious rectangular cabin space for a cramped steel sphere.",
+    "previous_trophy_prop": "stack_flue",
+    "new_trophy_prop": "pressure_sphere",
+    "next_episode_teaser": "watch_hairspring",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: watch hairspring.",
+    "facts_to_verify_before_publish": [
+      "Verify hydrostatic pressure scaling (~1 atm per 10 m depth)."
+    ]
+  },
+  {
+    "id": "ep34-spiral-spring-watch",
+    "status": "queued",
+    "short_title": "Tiny Coil ⌚",
+    "title": "How a Tiny Hair-Thin Spiral Tracks Time Without Batteries",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "D: Hidden partner",
+    "hidden_mechanism": "A coiled hairspring acts as a harmonic oscillator with a nearly constant period regardless of small amplitude changes, letting gears count steady ticks.",
+    "looks_wrong": "Replacing a heavy swinging clock pendulum with a microscopic coiled hair.",
+    "previous_trophy_prop": "pressure_sphere",
+    "new_trophy_prop": "watch_hairspring",
+    "next_episode_teaser": "keel_bulb",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: keel bulb.",
+    "facts_to_verify_before_publish": [
+      "Verify Hookean restoring torque / isochronism basics."
+    ]
+  },
+  {
+    "id": "ep35-ship-keel-bulb",
+    "status": "queued",
+    "short_title": "Heavy Bottom ⛵",
+    "title": "Why Racing Sailboats Bolt Tons of Lead Under the Hull",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "A deep weighted keel lowers the center of gravity below buoyancy torque, creating a righting lever that snaps the boat upright against wind.",
+    "looks_wrong": "Adding massive dead lead weight to a boat built to be fast.",
+    "previous_trophy_prop": "watch_hairspring",
+    "new_trophy_prop": "keel_bulb",
+    "next_episode_teaser": "rail_sand_pipe",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: rail sand pipe.",
+    "facts_to_verify_before_publish": [
+      "Verify righting moment lever arm concept."
+    ]
+  },
+  {
+    "id": "ep36-rail-sand-nozzle",
+    "status": "queued",
+    "short_title": "Sand Brakes 🚆",
+    "title": "Why Modern Trains Literally Spray Sand Onto the Rails",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Wet leaves or rain drop steel-on-steel friction dramatically; dropping dry sand right under the wheel crushes into grit that restores traction and braking grip.",
+    "looks_wrong": "Dumping dirt on a precision-engineered multi-million-dollar locomotive.",
+    "previous_trophy_prop": "keel_bulb",
+    "new_trophy_prop": "rail_sand_pipe",
+    "next_episode_teaser": "rear_wing_element",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: rear wing element.",
+    "facts_to_verify_before_publish": [
+      "Verify locomotive sanding system usage on grades and wet rails."
+    ]
+  },
+  {
+    "id": "ep37-car-spoiler-upside",
+    "status": "queued",
+    "short_title": "Inverted Wing 🏎️",
+    "title": "Why Race Car Wings Are Mounted Upside Down",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Flipping an airfoil reverses lift into downforce, pressing tires harder into asphalt so lateral grip increases without adding heavy ballast.",
+    "looks_wrong": "Bolting an airplane wing upside down to push a car into the road.",
+    "previous_trophy_prop": "rail_sand_pipe",
+    "new_trophy_prop": "rear_wing_element",
+    "next_episode_teaser": "turbine_hub",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: turbine hub.",
+    "facts_to_verify_before_publish": [
+      "Verify F = μN grip relationship vs weight inertia tradeoff."
+    ]
+  },
+  {
+    "id": "ep38-wind-turbine-three",
+    "status": "queued",
+    "short_title": "Three Blades 🌬️",
+    "title": "Why Wind Turbines Almost Always Stop at Three Blades",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "Three blades balance aerodynamic efficiency with cost and smooth yaw inertia; fewer wobble unevenly while more add drag, noise, and expense with tiny gains.",
+    "looks_wrong": "Refusing to add extra blades to catch more wind.",
+    "previous_trophy_prop": "rear_wing_element",
+    "new_trophy_prop": "turbine_hub",
+    "next_episode_teaser": "vacuum_flask_cut",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: vacuum flask cut.",
+    "facts_to_verify_before_publish": [
+      "Verify Betz limit (59.3%) context and three-blade practical sweet spot."
+    ]
+  },
+  {
+    "id": "ep39-thermos-vacuum",
+    "status": "queued",
+    "short_title": "Empty Wall 🥤",
+    "title": "Why the Best Barrier Against Heat Is Literally Nothing",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "A vacuum stops conduction and convection because there are almost no molecules to transfer heat; silvered inner walls reflect thermal radiation back.",
+    "looks_wrong": "Leaving an empty gap between two bottle walls instead of packing thick foam.",
+    "previous_trophy_prop": "turbine_hub",
+    "new_trophy_prop": "vacuum_flask_cut",
+    "next_episode_teaser": "slotted_rotor",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: slotted rotor.",
+    "facts_to_verify_before_publish": [
+      "Verify Dewar flask invention (~1892) and three heat-transfer modes."
+    ]
+  },
+  {
+    "id": "ep40-brake-rotor-slots",
+    "status": "queued",
+    "short_title": "Cut Discs 🚙",
+    "title": "Why Performance Brakes Are Full of Holes and Slots",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Slots and vanes sweep away superheated gas, dust, and water while helping dissipate heat quickly so pads maintain consistent bite without fading.",
+    "looks_wrong": "Slicing grooves into brand-new solid steel brake discs.",
+    "previous_trophy_prop": "vacuum_flask_cut",
+    "new_trophy_prop": "slotted_rotor",
+    "next_episode_teaser": "tail_rotor_hub",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: tail rotor hub.",
+    "facts_to_verify_before_publish": [
+      "Note drilled vs slotted modern tradeoffs (thermal cracking under extreme track use)."
+    ]
+  },
+  {
+    "id": "ep41-helicopter-tail",
+    "status": "queued",
+    "short_title": "Side Fan 🚁",
+    "title": "Why Almost Every Helicopter Needs a Tiny Sideways Rotor",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "D: Hidden partner",
+    "hidden_mechanism": "By Newton's third law, spinning the main rotor creates an equal opposite torque on the fuselage; the tail rotor pushes sideways to hold the nose straight.",
+    "looks_wrong": "Putting a small sideways fan at the end of a long tail boom.",
+    "previous_trophy_prop": "slotted_rotor",
+    "new_trophy_prop": "tail_rotor_hub",
+    "next_episode_teaser": "acoustic_wedge",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: acoustic wedge.",
+    "facts_to_verify_before_publish": [
+      "Verify torque reaction and note NOTAR / coaxial alternatives."
+    ]
+  },
+  {
+    "id": "ep42-acoustic-foam-spikes",
+    "status": "queued",
+    "short_title": "Spiky Walls 🎙️",
+    "title": "Why Recording Studios Cover Flat Walls With Foam Pyramids",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Angled wedges trap incoming sound waves in multiple micro-reflections inside porous foam, turning acoustic energy into tiny amounts of heat instead of echo.",
+    "looks_wrong": "Gluing jagged bumpy foam triangles over a smooth clean studio wall.",
+    "previous_trophy_prop": "tail_rotor_hub",
+    "new_trophy_prop": "acoustic_wedge",
+    "next_episode_teaser": "long_radius_elbow",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: long radius elbow.",
+    "facts_to_verify_before_publish": [
+      "Verify mid/high frequency absorption vs bass trap distinction."
+    ]
+  },
+  {
+    "id": "ep43-pipe-elbow-turn",
+    "status": "queued",
+    "short_title": "Long Bend 🔧",
+    "title": "Why Plumbers Hate Sharp 90-Degree Corners in Fast Pipes",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Sharp corners trigger flow separation and eddies that eat pressure head; smooth long-radius bends guide fluid around turns with far less energy loss.",
+    "looks_wrong": "Wasting extra space on wide sweeping curves instead of neat tight corners.",
+    "previous_trophy_prop": "acoustic_wedge",
+    "new_trophy_prop": "long_radius_elbow",
+    "next_episode_teaser": "crane_slab",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: crane slab.",
+    "facts_to_verify_before_publish": [
+      "Verify minor head-loss coefficient K difference (sharp vs long-radius bend)."
+    ]
+  },
+  {
+    "id": "ep44-crane-counterjib",
+    "status": "queued",
+    "short_title": "Back Weights 🏗️",
+    "title": "Why Tower Cranes Hang Heavy Concrete Blocks Behind Them",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "D: Hidden partner",
+    "hidden_mechanism": "Counterweight blocks generate an opposite torque around the mast pivot, canceling tipping load from the long boom and keeping bending stress balanced.",
+    "looks_wrong": "Hanging tons of dead concrete slabs away from the object being lifted.",
+    "previous_trophy_prop": "long_radius_elbow",
+    "new_trophy_prop": "crane_slab",
+    "next_episode_teaser": "solar_mount_bracket",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: solar mount bracket.",
+    "facts_to_verify_before_publish": [
+      "Verify torque balance τ = r × F around mast."
+    ]
+  },
+  {
+    "id": "ep45-solar-tilt-angle",
+    "status": "queued",
+    "short_title": "Tilted Glass ☀️",
+    "title": "Why Engineers Tilt Flat Solar Panels at One Exact Angle",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "Power per unit area scales with the cosine of incidence angle; tilting panels toward the sun's average path maximizes direct perpendicular rays year-round.",
+    "looks_wrong": "Raising rows of sleek flat panels diagonally so they look lopsided.",
+    "previous_trophy_prop": "crane_slab",
+    "new_trophy_prop": "solar_mount_bracket",
+    "next_episode_teaser": "lightning_rod_tip",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: lightning rod tip.",
+    "facts_to_verify_before_publish": [
+      "Verify latitude-rule-of-thumb approximation for fixed-tilt panels."
+    ]
+  },
+  {
+    "id": "ep46-lightning-rod-point",
+    "status": "queued",
+    "short_title": "Sharp Spike ⚡",
+    "title": "Why Tall Buildings Put a Tiny Metal Needle on the Roof",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "A conductive low-impedance path offers lightning a safe route to ground outside structural walls and wiring, protecting the building from fire and side-flashes.",
+    "looks_wrong": "Inviting lightning toward the roof with the tallest sharp metal rod.",
+    "previous_trophy_prop": "solar_mount_bracket",
+    "new_trophy_prop": "lightning_rod_tip",
+    "next_episode_teaser": "plimsoll_stamp",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: plimsoll stamp.",
+    "facts_to_verify_before_publish": [
+      "Verify Benjamin Franklin rod principle and modern grounding wire sizing."
+    ]
+  },
+  {
+    "id": "ep47-ship-plimsoll-mark",
+    "status": "queued",
+    "short_title": "Magic Circle 🚢",
+    "title": "Why Cargo Ships Paint a Tiny Target Symbol on the Side",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "D: Hidden partner",
+    "hidden_mechanism": "Water density changes with salt and temperature; Plimsoll lines show the safe maximum draft in tropical fresh, seawater, and cold winter oceans.",
+    "looks_wrong": "Painting a tiny geometric circle on a 300-meter steel hull.",
+    "previous_trophy_prop": "lightning_rod_tip",
+    "new_trophy_prop": "plimsoll_stamp",
+    "next_episode_teaser": "involute_gear",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: involute gear.",
+    "facts_to_verify_before_publish": [
+      "Verify Samuel Plimsoll Act (1876) and freshwater vs seawater draft difference."
+    ]
+  },
+  {
+    "id": "ep48-gear-involute-tooth",
+    "status": "queued",
+    "short_title": "Curved Teeth ⚙️",
+    "title": "Why Gear Teeth Are Never Straight Flat Rectangles",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "B: Flat contradiction",
+    "hidden_mechanism": "Involute tooth curves maintain a constant pressure angle and rolling contact point, transferring steady rotational speed without jerky slip or squeal.",
+    "looks_wrong": "Machining complex curved edges instead of cutting simple straight blocks.",
+    "previous_trophy_prop": "plimsoll_stamp",
+    "new_trophy_prop": "involute_gear",
+    "next_episode_teaser": "wooden_golf_tee",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: wooden golf tee.",
+    "facts_to_verify_before_publish": [
+      "Verify involute gear constant velocity ratio property."
+    ]
+  },
+  {
+    "id": "ep49-golf-tee-height",
+    "status": "queued",
+    "short_title": "Tiny Peg ⛳",
+    "title": "Why Golfers Balance a Ball on a Fragile Wooden Peg",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "A: Strange act + stakes",
+    "hidden_mechanism": "Raising the ball slightly lets a driver sweep upward through impact with lower backspin and optimal launch angle, increasing carry distance.",
+    "looks_wrong": "Putting a ground ball on a toothpick before hitting it at 100 mph.",
+    "previous_trophy_prop": "involute_gear",
+    "new_trophy_prop": "wooden_golf_tee",
+    "next_episode_teaser": "coil_spring",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: coil spring.",
+    "facts_to_verify_before_publish": [
+      "Verify upward attack angle + launch/spin tradeoff basics."
+    ]
+  },
+  {
+    "id": "ep50-suspension-coil-gap",
+    "status": "queued",
+    "short_title": "Coiled Bar 🚗",
+    "title": "Why Car Springs Are Twisted Into Spirals Instead of Straight Bars",
+    "story_type": "Type A: Ridiculed Genius",
+    "hook_formula": "C: Binary riddle",
+    "hidden_mechanism": "Coiling a long steel rod puts it in torsion over a much longer length, storing huge elastic shock energy compactly inside the wheel well.",
+    "looks_wrong": "Bending a thick strong steel bar into a squishy helix.",
+    "previous_trophy_prop": "wooden_golf_tee",
+    "new_trophy_prop": "coil_spring",
+    "next_episode_teaser": "dented_golf_ball",
+    "pinned_comment_draft": "Would you have guessed why this works before the reveal? Drop your pick for Kiggy's next test! Next up: dented golf ball.",
+    "facts_to_verify_before_publish": [
+      "Verify helical compression spring torsion stress mechanism."
     ]
   }
 ]

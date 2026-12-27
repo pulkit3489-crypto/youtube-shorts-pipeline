@@ -1,0 +1,24 @@
+{
+  "id": "wr26-quiet-footprints",
+  "track": "weird_rules",
+  "title": "In Fresh Snow, Only Unseen Guests Leave Prints",
+  "short_title": "Extra Pair 👣",
+  "status": "pending_gemini_api_key",
+  "prompts": [
+    {
+      "file": "backdrop_hook.png",
+      "aspect": "9:16",
+      "prompt": "Kiggy walks backwards to his mailbox every winter morning so nothing sneaks up unseen.. 2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, clean composition leaving open space in the center for foreground character and captions."
+    },
+    {
+      "file": "backdrop_reveal.png",
+      "aspect": "9:16",
+      "prompt": "Escalation confrontation under dusk/storm lighting. Cool indigo workshop lighting with glowing cyan and gold accents. 2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, clean composition leaving open space in the center for foreground character and captions."
+    },
+    {
+      "file": "hero_prop.png",
+      "aspect": "1:1",
+      "prompt": "Clean centered illustration of wr26 quiet footprints prop, bold ink outline, dramatic rim light, solid dark indigo studio backdrop. 2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, clean composition leaving open space in the center for foreground character and captions."
+    }
+  ]
+}
