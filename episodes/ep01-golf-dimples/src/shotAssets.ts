@@ -39,12 +39,9 @@ export const getShotAssetSpecifications = (t: number): AssetSpecifications | und
   return shots[index]?.asset_specifications;
 };
 
-const assetText = (spec?: AssetSpecifications) => [
-  spec?.background?.description,
-  spec?.background?.style,
-  ...(spec?.background?.materials_and_textures ?? []),
-  ...(spec?.objects ?? []).flatMap((o) => [o.name, o.shape_and_details, ...(o.materials_and_textures ?? [])]),
-].filter(Boolean).join(' ').toLowerCase();
+const assetText = (spec?: AssetSpecifications) =>
+  (spec?.objects ?? []).flatMap((o) => [o.name, o.shape_and_details, ...(o.materials_and_textures ?? [])])
+    .filter(Boolean).join(' ').toLowerCase();
 
 export const inferHeroPropFromAssets = (spec?: AssetSpecifications): string | undefined => {
   const text = assetText(spec);
