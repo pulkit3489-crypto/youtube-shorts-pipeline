@@ -102,7 +102,7 @@ export const Video: React.FC = () => {
   const stroke = props.theme?.captionStroke || '#000';
   return (
     <AbsoluteFill style={{ backgroundColor: bgHex }}>
-      {ready && (
+      {ready && backdrops && (
         <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
           <Scene t={t} frame={frame} backdrops={backdrops} />
         </ThreeCanvas>
