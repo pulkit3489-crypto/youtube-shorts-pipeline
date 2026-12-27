@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, delayRender, continueRender, getInputProps } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
@@ -64,7 +64,7 @@ export const Video: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: bgHex }}>
       {ready && (
         <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
-          <Scene t={t} frame={frame} />
+          <Suspense fallback={null}><Scene t={t} frame={frame} /></Suspense>
         </ThreeCanvas>
       )}
       <div style={{
