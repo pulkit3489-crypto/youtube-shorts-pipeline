@@ -27,6 +27,21 @@ Primary references:
 - Qwen3-4B model card and Apache-2.0 licence: https://huggingface.co/Qwen/Qwen3-4B
 - Fountain screenplay format: https://fountain.io/
 
+## Installed Free MIT Agent Skills (`skills/`)
+
+| Skill folder | Source repo (MIT / Apache-2.0) | Role in this pipeline |
+|---|---|---|
+| `skills/rea-video/` | https://github.com/JuneYaooo/rea-video (Apache-2.0) | Shot-by-shot video reverse engineering (`report.html` + `VIDEO.md`, cuts, audio stems, remake plans) |
+| `skills/animated-shorts-3d/` | https://github.com/mromidev/claude-animated-shorts (MIT) | 2D illustrated characters in 3D cel-shaded worlds with Remotion + Three.js (`STYLE_BIBLE.md`) |
+| `skills/motion-design/` | https://github.com/LottieFiles/motion-design-skill (MIT) | Universal motion timing, easing curves, anticipation, overshoot, and choreography |
+| `skills/yt-script/` | https://github.com/Jakeschincariol/youtube-agent-skill (MIT) | Script structure and 21 scored hook formulas |
+| `skills/yt-shorts/` | https://github.com/Jakeschincariol/youtube-agent-skill (MIT) | Short-form vertical pacing, cuts, and hook-to-payoff structure |
+| `skills/yt-retention/` | https://github.com/Jakeschincariol/youtube-agent-skill (MIT) | Drop-off diagnosis and pacing fixes |
+| `skills/yt-viral/` | https://github.com/Jakeschincariol/youtube-agent-skill (MIT) | Pattern analysis for curiosity-gap hooks and payoffs |
+
+See `REFERENCE_VIDEO_PLAYBOOK.md` for the 9-video visual/camera/lighting/caption standard distilled from the reference contact sheet.
+
+
 ## Tools deliberately not added to the daily workflow
 
 ### ComfyUI / AnimateDiff

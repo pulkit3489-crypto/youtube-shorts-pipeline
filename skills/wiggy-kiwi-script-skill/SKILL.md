@@ -65,3 +65,14 @@ Mandatory beat sequence:
 - Publishing cadence: daily `03:30 UTC` (**9:00 AM IST**) + random **5–15 min** `publishAt` jitter (only when `privacy=public`).
 - Delayed comments: `first_comment` waits **3–10 min**; viewer comment replies wait **>= 60 min** (max 10/run).
 
+## 8. Reference-Video Camera, Lighting & Companion Skills
+Follow `REFERENCE_VIDEO_PLAYBOOK.md` when populating `shots[]`:
+- **Camera angle archetypes (1 clear job per shot):** `establishing_wide` (deep vanishing point), `low_angle_hero` (scale), `top_down_diagram` (cutaway/isolated physics), `split_comparison` (`A | B` instant contrast), `cockpit_ots_pov` (face 40–60% on tension/shock), `whip_pan_blur` (scene jump), `micro_detail` (cause-and-effect close-up).
+- **3-act lighting arc (never flat daylight start-to-end):** Act 1 crisp `day` → Act 2 warm `dusk` / `storm` / cold overcast → Act 3 dark `night` / `shop` with **1 strong practical or rim light** for the reveal.
+- **In-world clarity:** Prefer readable signage, compact top progression mini-HUDs when helpful (e.g. step/weather/lap icons), 3-layer depth, and one everyday analogy insert for abstract mechanisms.
+- **Caption safe zone:** `1–3` short bold white words with dark outline in the lower-middle safe zone (above Shorts bottom UI).
+- **Companion free MIT skills in `skills/`:**
+  - `skills/rea-video/` — Shot-by-shot video reverse engineering (`VIDEO.md` + `report.html`)
+  - `skills/animated-shorts-3d/` — 2D-in-3D Remotion + Three.js style bible
+  - `skills/motion-design/` — Easing, timing, anticipation, and overshoot principles
+  - `skills/yt-script/`, `skills/yt-shorts/`, `skills/yt-retention/`, `skills/yt-viral/` — 21 hook formulas, hook scoring, Shorts pacing, and retention diagnostics
