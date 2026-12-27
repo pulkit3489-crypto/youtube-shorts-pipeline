@@ -457,17 +457,21 @@ def _first_sentence(text: str) -> str:
     return match.group(1).strip() if match else cleaned
 
 
+def _spoken_words(text: str) -> list[str]:
+    return re.findall(r"[^\W_]+(?:['’][^\W_]+)*", text.casefold())
+
+
 def valid_opening_hook(hook: str, narration: str, max_words: int = 12) -> bool:
-    """Require a short, explicit hook to be the exact first spoken sentence."""
+    """Require a short hook to match the narration's exact first spoken words."""
     cleaned_hook = clean_narration_plain(hook)
     first = _first_sentence(cleaned_hook)
-    expected = first.casefold()
-    actual = _first_sentence(narration).casefold()
+    expected = _spoken_words(first)
+    actual = _spoken_words(_first_sentence(narration))
     return bool(
         expected
-        and cleaned_hook.casefold() == expected
-        and expected[-1] in ".?!"
-        and len(expected.split()) <= max_words
+        and _spoken_words(cleaned_hook) == expected
+        and first.endswith((".", "?", "!"))
+        and len(expected) <= max_words
         and actual == expected
     )
 

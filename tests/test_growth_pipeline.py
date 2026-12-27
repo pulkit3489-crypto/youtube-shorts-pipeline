@@ -9,6 +9,7 @@ from scripts.generate_episode import build_fallback_hook, build_story_fallback, 
 class OpeningHookTests(unittest.TestCase):
     def test_hook_must_be_the_exact_short_first_sentence(self):
         self.assertTrue(valid_opening_hook("The bridge just buckled.", "The bridge just buckled. The crowd froze."))
+        self.assertTrue(valid_opening_hook("The bridge just buckled!", "The bridge just buckled. The crowd froze."))
         self.assertFalse(valid_opening_hook("A bridge buckled.", "The test started. A bridge buckled."))
         self.assertFalse(valid_opening_hook("The bridge buckled", "The bridge buckled. The crowd froze."))
         self.assertFalse(valid_opening_hook("The bridge buckled. The crowd froze.", "The bridge buckled. The crowd froze."))
