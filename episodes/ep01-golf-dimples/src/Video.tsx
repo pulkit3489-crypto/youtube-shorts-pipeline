@@ -55,6 +55,14 @@ export const Video: React.FC = () => {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let cancelled = false;
+    const assetProps = getInputProps() as { backdropAssets?: { hook?: string; reveal?: string } };
+    const hookPath = assetProps.backdropAssets?.hook;
+    const revealPath = assetProps.backdropAssets?.reveal;
+    if (!hookPath || !revealPath) {
+      setBackdrops({ hook: null, reveal: null });
+      continueRender(assetHandle);
+      return () => { cancelled = true; };
+    }
     const loader = new TextureLoader();
     const load = (path: string) => new Promise<THREE.Texture | null>((resolve) => {
       loader.load(
@@ -68,8 +76,8 @@ export const Video: React.FC = () => {
       );
     });
     Promise.all([
-      load('episode-assets/backdrop_hook.svg'),
-      load('episode-assets/backdrop_reveal.svg'),
+      load(hookPath),
+      load(revealPath),
     ]).then(([hook, reveal]) => {
       if (cancelled) {
         hook?.dispose();
