@@ -3,6 +3,21 @@ name: master-animated-shorts
 description: Write and direct a vertical animated short (40-65 s, up to 3 min for long build chains) that turns one real hidden mechanism, or an imagined "what if" scenario, into a tiny drama, in a locked 3D look (flat-paint characters in lit, expensive-looking worlds). Use when the user asks for an animated short, explainer short, cartoon short script, hook, beat sheet, shot list, voiceover direction, or full production plan in the "Ridiculed Genius / Inside the System / Weird Recipe / Escalating Trickster / Build Chain" style, or mentions "master animated shorts".
 ---
 
+## Kiggy short quality guardrails (also used by the automated episode writer)
+
+- **Hook first:** In the first 1–2 seconds, show the strangest visual result or a concrete personal stake. The first spoken line must create a question; never open with a greeting, channel intro, or “Did you know?”.
+- **Three distinct turns:** Make the story change at least three times: (1) the odd choice is mocked, (2) the obvious solution meets a real obstacle, (3) the hidden mechanism or rule changes what the viewer thought they understood. Do not pad with repeated ridicule.
+- **Specific human dialogue:** Give the authority and rival short, contrasting lines that reveal personality. Avoid generic “That is impossible!” dialogue.
+- **One clean explanation:** Explain one central mechanism using one familiar physical analogy. For real-world topics, separate verified facts from invented staging and never fabricate dates, quotes, measurements, or outcomes.
+- **Visual cause-and-effect:** Every shot must show the thing the narration is talking about. Give each shot one readable action, one focal point, and a clear reaction. Avoid generic “character standing and talking” filler.
+- **Cinematic background direction:** Describe foreground, midground, and distant background separately; use 2–3 depth layers, topic-specific props, a clear horizon/vanishing point, and negative space for captions. Keep the background readable behind the hero.
+- **Lighting continuity:** Choose one motivated key light per location, then add restrained fill and rim light. Use warm/cool contrast only when it supports the story beat. Keep Kiggy's face and green varsity outfit readable; do not let bloom, fog, or busy textures hide the character.
+- **Camera with purpose:** Each shot gets one deliberate move (push, pull, pan, orbit, tilt, or locked-off reveal). Vary shot size and angle; do not repeat the same medium front shot throughout. Keep movement smooth and physically motivated.
+- **Shorts pacing:** Target 55–65 seconds and the existing word budget. Remove any sentence that repeats information already visible. Place a brief silence before the decisive reveal; end on a visual payoff, not a spoken CTA.
+- **Originality:** Reuse the series' storytelling grammar, not another creator's plot, character, dialogue, exact shot sequence, or signature visual gag.
+
+---
+
 # Master animated shorts
 
 The numbers come from measuring five animated shorts of 14-32M views each, plus what went wrong while producing a series of test shorts.

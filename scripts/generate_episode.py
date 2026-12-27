@@ -117,7 +117,7 @@ ALLOWED_NPC_OUTFITS = ("suit", "tweed", "uniform", "apron", "overalls", "tunic",
 ALLOWED_NPC_HATS = ("top", "bowler", "cap", "fedora", "workcap", "visor", "peaked", "chef", "porkpie", "none")
 ALLOWED_NPC_PROPS = ("paper", "planner", "pointer", "mug", "sign", "book", "stick", "none")
 FORBIDDEN_KIGGY_HEX = {"#f5d245", "#1e6b38", "#92c96b", "#83be3f"}
-RIVAL_NAMES = ["Bob", "Marcus", "Derek", "Victor", "Toby", "Greg", "Hector", "Neil", "Owen", "Pete", "Frank", "Arthur", "Leo", "Sam"]
+RIVAL_NAMES = ["Toby", "Tara", "Tarek", "Tessa", "Trevor", "Marcus", "Derek", "Victor", "Greg", "Hector", "Neil", "Owen", "Pete", "Frank", "Arthur", "Leo", "Sam"]
 AUTHORITY_ROLES = [
     ("Mayor", "suit", "top", "#3A3F52", "#262A36", "#9E3A42"),
     ("Chief Inspector", "tweed", "bowler", "#6D5A4B", "#3B312A", "#B8843B"),
@@ -536,20 +536,21 @@ def build_prompt(
     if track == "weird_rules":
         tone = str(topic.get("tone") or "comedy").lower()
         mood = pick_music_mood(topic, track)
+        wr_spec = "75-120s (1-2 min) full vertical story (~260-390 spoken words, calibrated to Edge TTS en-US-DavisNeural --rate=+20%)"
         return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-Track 2: **"Weird Rules"** (fictional high-concept Shorts spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
+Track 2: **"Weird Rules"** (fictional 1-2 minute high-concept stories spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
 
-EPISODE MODE: {target_spec}
+EPISODE MODE: {wr_spec}
 TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 
-# REFERENCE GUIDELINE (TONE & PACING ONLY — ZERO PLOT REPETITION!)
+# REFERENCE GUIDELINE (TONE, STRUCTURE & PACING ONLY — ZERO PLOT REPETITION!)
 {WEIRD_RULES_REFERENCE_GUIDELINE}
 
-# WEIRD RULES STORYTELLING BLUEPRINT (KEEP KIGGY LOCKED!)
-1. **Shared Recurring Hero (Kiggy):** Keep Kiggy's exact locked personality and look from `brand.json`. He is the calm, observant person living inside this bizarre town/world rule — never swap him out!
-2. **Fresh Supporting Cast:** Include a topic-matched **Authority figure**, a fresh **named Rival**, and a **reacting Crowd/Witness** with distinct muted clothes (NEVER Kiggy's colors/hair). Give them natural punchy dialogue.
-3. **Hook (0-4s, <18 words):** Drop straight into the strange rule + immediate personal stakes. Zero "Did you know?" or greetings.
-4. **Escalation & Workarounds (0:04-0:36):** Show how ordinary people bend/dodge the rule, while Kiggy handles it in a counterintuitive way everyone mocks. Match pacing to target tone `{tone}` (sharp timing for comedy, dread/shadows for horror, tension pulses for thriller, warmth/weight for emotional or bittersweet).
+# WEIRD RULES STORYTELLING BLUEPRINT (KEEP COMPLETELY SEPARATE FROM REAL PHYSICS!)
+1. **Mandatory Opening Line:** Open sentence 1 with **"In this world..."**, **"In this town..."**, or **"In this city..."** and state the weird rule immediately. Zero "Did you know?" or greetings.
+2. **Everyday World-Building & Why the Rule Applies:** Don't jump straight to a quick joke — spend real beats showing **how ordinary citizens, families, or elders adapt every day** (habits, furniture, laws, architecture, precautions) and **why this rule applies or who enforces it** in this world. *(Never copy mirror/shadow-swap or rocking-chair plots — those are pacing references only; invent completely original mechanics for SELECTED TOPIC.)*
+3. **Shared Recurring Hero (Kiggy), Mandatory Mayor & Fresh Cast (NEVER use the name `Bob`!):** Keep Kiggy's exact locked personality and look from `brand.json`. **The Mayor MUST appear or be referenced in every `weird_rules` episode** — include a fresh, memorable beat about what happened to *our Mayor* under this weird rule (or how the Mayor enforces/reacts to it; vary it every episode!). Also include a fresh **named Rival or team** (never `Bob` — frequently rotate T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Trevor` alongside other fresh names), and a **reacting Crowd/Witness** with distinct muted clothes (NEVER Kiggy's colors/hair). Give them natural punchy dialogue.
+4. **Backstory, Stakes & Escalation (0:15-1:15):** Tie the weird rule to a **concrete personal contract, family stake, survival rule, deadline, or public clash** with the Authority/Rival. Show how ordinary people bend/exploit the rule while Kiggy handles it in a counterintuitive way everyone doubts. Match pacing to target tone `{tone}` (sharp timing for comedy, dread/shadows for horror, tension pulses for thriller, warmth/weight for emotional or bittersweet).
 5. **0.4s Silence Beat → Twist / Payoff:** Drop music/drone right before the decisive reveal or twist. Hit the emotional, funny, eerie, or suspenseful punch cleanly, then stop hard (< 12 words, ZERO verbal CTA in `narration_plain`).
 6. **Music Mood Tag:** Choose the best matching `music_mood` from {list(ALLOWED_MUSIC_MOODS)} so `build_edge_tts.py` synthesizes the right procedural background bed (`horror` eerie drone, `thriller` suspense pulse, `emotional`/`bittersweet` warm pads, `comedy` light bouncy pulse).
 
@@ -571,6 +572,16 @@ TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 # CORE ANIMATION RULES (excerpt)
 {skill_excerpt[:1400]}
 
+# COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
+For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
+Inside EVERY object in the "shots" array, include:
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Loose Shadow 🕯️")
 - "description": 1 short human hook line + concise hashtags ending with #Shorts #WeirdRules #WiggyKiwi
@@ -586,7 +597,7 @@ Return STRICT JSON with keys:
 - "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
   {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
-- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str}}
+- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list clearly stating this is an imagined fictional Weird Rules scenario separate from Real Physics topics
 - "ro_studio_lua_notes": concise scene & camera spec
 """
@@ -598,12 +609,12 @@ EPISODE MODE: {target_spec}
 # GOLD-STANDARD STORYTELLING BLUEPRINT (MAKE IT FEEL 100% HUMAN, NOT AI!)
 Model the emotional rhythm, character conflict, and everyday analogy on a classic fable-meets-engineering story:
 > Example rhythm (DO NOT copy this bridge plot — write a fresh story for SELECTED TOPIC):
-> "A Mayor hired two builders: Bob and Kiggy. Whoever built the better bridge won every road contract in town. Bob finished first with a shiny solid wall of a bridge. Kiggy's bridge had weird gaps like a tennis racket that whistled in the wind. The Mayor laughed: 'I asked for a bridge, what instrument did you build?!' One year later, a storm and flood smashed the town. Bob's solid bridge trapped all that wind and snapped. Kiggy's stood rock solid. Ever wave a flat board versus a tennis racket? Solid surface traps the push. Holes let air escape. The Mayor handed every contract straight to Kiggy."
+> "A port city pit two rival companies against each other: Titan Works and Kiggy's small crew. Whoever solved the harbor crossing won the ten-year contract. Titan Works finished first with a shiny solid wall of a bridge. Kiggy's bridge had weird gaps like a tennis racket that whistled in the wind. The Harbor Master laughed: 'I asked for a bridge, what instrument did you build?!' One year later, a storm and flood smashed the bay. Titan Works' solid bridge trapped all that wind and snapped. Kiggy's stood rock solid. Ever wave a flat board versus a tennis racket? Solid surface traps the push. Holes let air escape. The city handed every contract straight to Kiggy."
 
 Why viewers love this — hit EVERY element naturally:
 1. **Consistent Narrator & Hero:** Same witty, warm, everyday friend telling a cool story over coffee (zero robotic AI hype words like "unleash", "fascinating", "revolutionize", "in a world where", "buckle up", "here's the kicker"). Same calm, resourceful **Kiggy**.
-2. **Real Character Building (NEVER just Kiggy alone!):** Every single episode introduces a fresh **Authority figure** (e.g., Mayor, Chief Inspector, Race Steward, Harbor Master, Principal), a fresh **named Rival** (e.g., Bob, Marcus, Derek, Pete — NEVER reuse the same name twice!), and a **reacting Crowd/Witness**. Give them short natural dialogue lines so it feels alive and human!
-3. **Two Contrasting Builds + Stakes:** Show the rival doing the obvious fast textbook build everyone praises, while Kiggy makes the weird counterintuitive choice for high stakes (a contract, race, bet, safety inspection, reputation).
+2. **Varied Competition Backstory & Fresh Characters (NEVER repeat "two builders" and NEVER use the name "Bob"!):** Most episodes (~75–85%) should open with a **competition-style backstory**, rotating the rivalry across **two companies bidding on a contract**, **two contractors**, **two cities/towns**, **two governments/agencies**, or **two engineering teams** (occasionally skip competition for solo/mystery variety). Introduce a fresh **Authority figure** (Mayor, Chief Inspector, Race Steward, Harbor Master, Director), a fresh **named Rival or team** (never `Bob` — often use T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Titan Works`, alongside `Marcus`, `Derek`, `Victor`, `Pete`, etc.), and a **reacting Crowd/Witness** with short natural dialogue!
+3. **Rich Backstory + Concrete Prize/Stakes (NEVER straight-to-the-point!):** Always open with a quick human backstory showing *why* it matters — who is competing, what the **tangible prize or consequence** is (e.g., a 1-year or 5-year city contract, exclusive tender, license, championship seat, saved budget, or reputation — vary the prize every episode, never copy one example verbatim!). Or, when skipping competition (~15–25%), use another strong dramatic frame like a ticking crisis deadline, a stubborn boss refusing a fix, or a mystery failure investigation. Show the obvious fast textbook build everyone praises versus Kiggy's weird counterintuitive choice.
 4. **Public Mockery & Authority Doubt:** One punchy, funny quote from the Authority or crowd mocking Kiggy.
 5. **Time Jump / Iterative Stress Test:** Later (next race, winter storm, heavy test, 1 year later), show the rival's slick build failing — problem by problem if natural — while Kiggy's survives.
 6. **0.4s Silence Beat → Dead-Simple Everyday Analogy:** Explain the REAL, verifiable physics using ONE instant everyday comparison a 10-year-old pictures immediately (tennis racket vs flat board, straw vs hose, bicycle brake, wet sponge, folded paper, etc.). Name the real concept once, plainly. NEVER invent fake science.
@@ -628,6 +639,16 @@ Why viewers love this — hit EVERY element naturally:
 # CORE ANIMATION RULES (excerpt)
 {skill_excerpt[:1800]}
 
+# COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
+For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
+Inside EVERY object in the "shots" array, include:
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
 - "description": 1 short human hook line + concise hashtags ending with #Shorts #WiggyKiwi
@@ -645,7 +666,7 @@ Return STRICT JSON with keys:
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
 - "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
   {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
-- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str}}
+- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {"background": object, "characters": array, "objects": array}}}
 - "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
 - "ro_studio_lua_notes": concise scene & camera spec
 """
@@ -843,11 +864,26 @@ Design a COMPLETE {target_minutes}-minute ({num_chapters}-chapter, ~{words_per_c
 TRACK: {track} | TONE: {tone} | DEFAULT MUSIC MOOD: {default_mood}
 {rule_note}
 
+NARRATIVE TYPE (use as a flexible structure, never copy one example verbatim):
+- Never jump straight to the technical point — open Chapter 1 with a rich human backstory and **concrete high stakes/prize** (e.g., multi-year city contract, exclusive tender, flagship license, budget survival, reputation, or ticking crisis deadline — vary every episode!).
+- Most stories (~75–85%) should use a **varied competition/rivalry arc** — rotate across rival companies, contractors, cities, governments/agencies, or engineering teams (keep ~15–25% non-competition such as mystery investigations, stubborn-boss warnings, or emotional journeys for variety).
+- **Never use the rival name `Bob`.** Rotate fresh rival/team names across episodes (frequently including T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Trevor`, `Titan Works`, etc.).
+
 TOPIC:
 {json.dumps(topic, indent=2)}
 
 DEFAULT SUPPORTING CAST SEED (customize names/clothes, never use Kiggy's colors/hair):
 {json.dumps(default_cast, indent=2)}
+
+# COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
+For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
+Inside EVERY object in the "shots" array, include:
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": compelling YouTube long-form title (max 85 chars)
@@ -897,6 +933,16 @@ RULES:
 - Clean spoken narration ONLY in "narration_plain" (ZERO timestamps, ZERO [emotion] tags, ZERO stage directions, ZERO verbal like/subscribe CTAs).
 - Keep dialogue natural and punchy so every supporting character sounds distinct from Kiggy.
 - End with the chapter's turn/cliffhanger (except final chapter {num_chapters}, which delivers the earned climax and crisp hard-stop closer).
+
+# COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
+For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
+Inside EVERY object in the "shots" array, include:
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON:
 - "title": str

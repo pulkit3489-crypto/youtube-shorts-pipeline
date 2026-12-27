@@ -1,6 +1,7 @@
 // Episode world engine: 3 physical sets far apart (Set A stage x=0, Set B stress-test lab x=80, Set C workshop x=160).
 // Dynamically swaps backdrop scenery, ground textures, framing props, hero 3D objects, stress-test FX, signs, and trophies per script.
 import React, { useMemo } from 'react';
+import { Atmosphere } from './atmosphere';
 import * as THREE from 'three';
 import { getInputProps } from 'remotion';
 import { V3, palette, sunDir, shotNo, todOf, groundY, GOLF_POS, TUNNEL_POS, SHOP_POS, TEE_BALL_POS, TUNNEL_BALL_SMOOTH, T, clamp } from './cues';
@@ -8,6 +9,7 @@ import type { Actor } from './cast';
 import { skyMaterial } from './nature';
 import { ct, glowTex } from './tex2';
 import { EpisodeProp, StressTestFx, normalizePropId, type SceneAssets, type GroundStyle, type StressFx, type HeroPropId } from './episodeProps';
+import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets } from './shotAssets';
 
 export type FxLight = { pos: V3; col: string; i: number };
 
@@ -54,17 +56,20 @@ const DEFAULT_GROUND_BY_BACKDROP: Record<string, GroundStyle> = {
   castle: 'cobble',
 };
 
-const resolveSceneAssets = (wp: WorldProps) => {
+const resolveSceneAssets = (wp: WorldProps, t = 0) => {
   const sa = wp.sceneAssets ?? {};
+  const assetSpec = getShotAssetSpecifications(t);
+  const inferredProp = inferHeroPropFromAssets(assetSpec);
+  const inferredGround = inferGroundStyleFromAssets(assetSpec);
   const backdrop = wp.backdrop || 'town';
-  const heroProp: HeroPropId = normalizePropId(sa.heroProp, 'dented_golf_ball');
+  const heroProp: HeroPropId = normalizePropId(inferredProp || sa.heroProp, 'dented_golf_ball');
   const nextProp: HeroPropId = normalizePropId(sa.nextProp, heroProp === 'dented_golf_ball' ? 'wooden_f1_plank' : 'dented_golf_ball');
   const previousProp: HeroPropId | null = sa.previousProp ? normalizePropId(sa.previousProp, 'dented_golf_ball') : null;
   const groundFallback: GroundStyle = heroProp === 'dented_golf_ball'
     ? 'fairway'
     : (DEFAULT_GROUND_BY_BACKDROP[backdrop] || 'fairway');
   const validGrounds = new Set<GroundStyle>(['fairway', 'asphalt', 'dock', 'runway', 'plaza', 'cobble', 'street']);
-  const groundStyle: GroundStyle = sa.groundStyle && validGrounds.has(sa.groundStyle) ? sa.groundStyle : groundFallback;
+  const groundStyle: GroundStyle = inferredGround && validGrounds.has(inferredGround as GroundStyle) ? inferredGround as GroundStyle : (sa.groundStyle && validGrounds.has(sa.groundStyle) ? sa.groundStyle : groundFallback);
   const validFx = new Set<StressFx>(['airflow', 'load', 'wave', 'electric', 'vibration', 'visibility']);
   const stressFx: StressFx = sa.stressFx && validFx.has(sa.stressFx) ? sa.stressFx : 'airflow';
   return { backdrop, heroProp, nextProp, previousProp, groundStyle, stressFx };
@@ -82,7 +87,7 @@ const LAB_COLORS: Record<StressFx, { intake: string; rival: string; fix: string 
 export function fxLights(t: number): FxLight[] {
   const n = shotNo(t);
   if (n === 3 || n === 4) {
-    const { stressFx } = resolveSceneAssets(readWorldProps());
+    const { stressFx } = resolveSceneAssets(readWorldProps(), t);
     const lc = LAB_COLORS[stressFx];
     return [
       { pos: [TUNNEL_POS[0] - 1.55, 1.45, TUNNEL_POS[2] + 0.15], col: lc.intake, i: 9.5 },
@@ -646,7 +651,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const surf = wp.theme?.surfaces ?? {};
   const accent = wp.theme?.accent || '#8C5B32';
   const signs = wp.signs ?? {};
-  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp);
+  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp, t);
   const isFlat = groundStyle !== 'fairway' && groundStyle !== 'street';
 
   const isHarbor = backdrop === 'harbor' || groundStyle === 'dock';
@@ -737,7 +742,7 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#FFB347';
-  const { heroProp, stressFx } = resolveSceneAssets(wp);
+  const { heroProp, stressFx } = resolveSceneAssets(wp, t);
   const lc = LAB_COLORS[stressFx];
   const n = shotNo(t);
   const isFix = n === 4;
@@ -821,12 +826,12 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- Set C: Workshop Trophy Shelf (S5 + prev + next tease)
-const WorkshopSet: React.FC = () => {
+const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#E06D22';
-  const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp);
+  const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp, t);
   const wood = useMemo(() => woodTex(), []);
   const epLabel = signs.ep_label || 'EP 01';
   const epSub = signs.ep_sub || 'NEW WIN';
@@ -894,15 +899,16 @@ const WorkshopSet: React.FC = () => {
   );
 };
 
-export const World: React.FC<{ t: number; cam: V3; actors: Actor[] }> = ({ t, cam }) => {
+export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
   const tod = todOf(shotNo(t));
   return (
     <>
-      {tod === 'day' && <Sky t={t} cam={cam} />}
-      {tod === 'day' && <SunGlow t={t} cam={cam} />}
+      {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
+      {tod === 'day' && !hideSky && <SunGlow t={t} cam={cam} />}
+      <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
       <GolfSet t={t} />
       <WindTunnelSet t={t} />
-      <WorkshopSet />
+      <WorkshopSet t={t} />
     </>
   );
 };

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, delayRender, continueRender, getInputProps } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
+import * as THREE from 'three';
+import { TextureLoader } from 'three';
 import { Scene } from './Scene';
 import { FPS, camAt, clamp, shotStart } from './cues';
 import words from './words.json';
@@ -48,7 +50,45 @@ export const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const [handle] = useState(() => delayRender('fonts'));
+  const [assetHandle] = useState(() => delayRender('backdrop assets'));
+  const [backdrops, setBackdrops] = useState<{ hook: THREE.Texture | null; reveal: THREE.Texture | null } | null>(null);
   const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const assetProps = getInputProps() as { backdropAssets?: { hook?: string; reveal?: string } };
+    const hookPath = assetProps.backdropAssets?.hook;
+    const revealPath = assetProps.backdropAssets?.reveal;
+    if (!hookPath || !revealPath) {
+      setBackdrops({ hook: null, reveal: null });
+      continueRender(assetHandle);
+      return () => { cancelled = true; };
+    }
+    const loader = new TextureLoader();
+    const load = (path: string) => new Promise<THREE.Texture | null>((resolve) => {
+      loader.load(
+        staticFile(path),
+        (texture) => {
+          texture.colorSpace = THREE.SRGBColorSpace;
+          resolve(texture);
+        },
+        undefined,
+        () => resolve(null),
+      );
+    });
+    Promise.all([
+      load(hookPath),
+      load(revealPath),
+    ]).then(([hook, reveal]) => {
+      if (cancelled) {
+        hook?.dispose();
+        reveal?.dispose();
+        return;
+      }
+      setBackdrops({ hook, reveal });
+      continueRender(assetHandle);
+    });
+    return () => { cancelled = true; };
+  }, [assetHandle]);
   useEffect(() => {
     Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
@@ -62,9 +102,9 @@ export const Video: React.FC = () => {
   const stroke = props.theme?.captionStroke || '#000';
   return (
     <AbsoluteFill style={{ backgroundColor: bgHex }}>
-      {ready && (
+      {ready && backdrops && (
         <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
-          <Scene t={t} frame={frame} />
+          <Scene t={t} frame={frame} backdrops={backdrops} />
         </ThreeCanvas>
       )}
       <div style={{

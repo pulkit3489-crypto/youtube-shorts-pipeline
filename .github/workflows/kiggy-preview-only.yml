@@ -1,0 +1,66 @@
+name: Kiggy Preview Only
+
+on:
+  push:
+    branches:
+      - feature/kiggy-master-reference-no-leaf
+    paths:
+      - "brand.json"
+      - "episodes/ep01-golf-dimples/**"
+      - ".github/workflows/kiggy-preview-only.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "brand.json"
+      - "episodes/ep01-golf-dimples/**"
+      - ".github/workflows/kiggy-preview-only.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiggy-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: episodes/ep01-golf-dimples/package-lock.json
+
+      - name: Install Remotion dependencies
+        working-directory: episodes/ep01-golf-dimples
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript validation
+        working-directory: episodes/ep01-golf-dimples
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Ensure Remotion browser
+        working-directory: episodes/ep01-golf-dimples
+        run: npx remotion browser ensure
+
+      - name: Render one preview frame (no publishing)
+        working-directory: episodes/ep01-golf-dimples
+        run: |
+          mkdir -p preview-output
+          npx remotion still src/index.ts Film preview-output/kiggy-preview.png --frame=0 --gl=swangle --log=error
+
+      - name: Upload preview image
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kiggy-preview-only
+          path: episodes/ep01-golf-dimples/preview-output/kiggy-preview.png
+          if-no-files-found: warn
+          retention-days: 7

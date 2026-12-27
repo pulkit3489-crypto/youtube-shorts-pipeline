@@ -9,11 +9,18 @@ Original IP only. Transform any engineering, physics, historical invention, biol
 
 ## 1. Daily Uniqueness, Dual Tracks & 100-Script Scale (Mandatory)
 - **Two Separate Tracks, One Shared Hero (`Kiggy`):**
-  - **Track 1 — `physics` (`topics.json`):** Real engineering/physics `"Looks Stupid. Works."` episodes (`music_mood`: `curious`).
-  - **Track 2 — `weird_rules` (`weird_rules_topics.json`):** Original fictional Shorts across **all emotional tones** (`comedy`, `emotional`, `bittersweet`, `horror`, `thriller`), matching `music_mood` to the story so `build_edge_tts.py` synthesizes the right procedural music bed.
-  - **Reference-Only Rule (Strict Anti-Repetition):** Any reference story is strictly for pacing, stakes, and emotional weight — **never** repeat, remake, or write related plots (no apology/sorry counters, no forbidden-word-summons-parent plots, no cloned props or casts).
+  - **Track 1 — `physics` (`topics.json`):** Real engineering/physics `"Looks Stupid. Works."` episodes (`music_mood`: `curious`). **Mandatory framing:** competition/rivalry backstory + a **concrete prize directly tied to the topic** (e.g., 1-year or 5-year city sewerage/road/port contract, tender, or license — vary every episode!).
+  - **Track 2 — `weird_rules` (`weird_rules_topics.json`):** **Completely separate** original fictional stories (`75–120 s` / `1–2 min`, `~260–390 words`) across **all emotional tones** (`comedy`, `emotional`, `bittersweet`, `horror`, `thriller`). **Mandatory opening:** `"In this world..."`, `"In this town..."`, or `"In this city..."` stating the weird rule immediately, followed by **everyday world-building** (how ordinary people/families adapt), **mandatory Mayor lore/incident** (every episode features what happened to *our Mayor* under the rule — varied every time!), **why the rule applies / who enforces it**, and concrete stakes with a fresh Rival (never `Bob`).
+  - **Reference-Only Rule (Strict Anti-Repetition):** Any reference story (mirror swaps, rocking chairs, apology counters, etc.) is strictly for pacing, world-building, stakes, and emotional weight — **never** repeat, remake, or copy those plots, props, or casts.
 - **Every single run (scheduled or manual Actions run) produces a distinct episode, visual theme, backdrop scenery pack, music mood, and NPC cast** (`GITHUB_RUN_NUMBER` rotation in `generate_episode.py`, alternating `physics` and `weird_rules` when `--track auto`).
-- **Storytelling blueprint (human fable-meets-engineering / high-stakes weird rule):** Authority figure + named Rival (fresh name every episode) + Kiggy + reacting Crowd → fast textbook build vs "looks stupid" Kiggy build → public mockery quote → time jump / stress test / rule clash → 0.4s silence beat → dead-simple analogy (physics) or sharp twist (weird rules) → payoff + Trophy Shelf closer.
+- **Storytelling blueprint (varied competition backstory + high-stakes clash):** By default (**most episodes, ~75–85%**), open with a **competition-style backstory** — **never** repeat "two builders" every time! Rotate the rivalry framing every episode across:
+  - two **companies** bidding on a contract
+  - two **builders / contractors** racing a deadline
+  - two **cities / towns** solving the same problem
+  - two **governments / agencies / ports / teams** competing for the same record or contract
+  - **Never jump straight to the technical point — always build a short human backstory + concrete stakes/prize first!** For competition episodes, give a tangible reward or consequence (e.g., a 1-year or 5-year city contract, exclusive maintenance tender, flagship license, budget approval, championship spot, or public reputation — *treat any example strictly as reference, vary the prize every episode!*).
+  - Keep **~15–25%** of episodes non-competition (a ticking deadline/crisis, a stubborn boss ignoring a warning, a mysterious failure investigation, a personal wager, or a quiet emotional story) so the channel never feels formulaic.
+  - Use a fresh Authority figure + named Rival (never `Bob`; often include a **T-initial name/team/company** like `Tara`, `Toby`, `Titan Works`, `Tarek`, or `Team T` alongside other rotating names so it stays fresh, never identical) + Kiggy + reacting Crowd → fast textbook build vs "looks stupid" Kiggy build → public mockery quote → time jump / stress test / rule clash → 0.4s silence beat → dead-simple analogy (physics) or sharp twist (weird rules) → payoff + Trophy Shelf closer.
 - **Original IP / Copyright safety:** 100% original characters (locked 2.5D Hybrid Kiggy + role-dressed NPCs), procedural Three.js scenery (`town`, `highway`, `harbor`, `airport`, `track`, `city`, `castle`), original scripts, and copyright-free mood-matched procedural audio beds. Never copy Roblox assets, third-party plots, or unlicensed music. Confirm commercial voice licensing before enabling monetization (`brand.json` → `commercial_use_confirmed`).
 - Record a `track`, `music_mood`, `uniqueness_fingerprint` (`setting`, `authority`, `rival`, `wager_or_stakes`, `everyday_analogy`/`tone`, `hook_formula`), `npc_cast`, `signs`, and `backdrop` in every generated `episode.json`.
 
@@ -57,7 +64,16 @@ Mandatory beat sequence:
 - Put inline `[emotion]` direction in `narration_directed` (for ElevenLabs v3).
 - Put timestamp markers, camera angles, lighting shifts (`day` / `tunnel` / `shop`), X-ray/cross-section visual cues, `kiggy_mood`, and `npc_outfit` inside `shots[]`.
 
-## 7. Voice, Captions & Channel Rules
+## 7. Scene-by-Scene Asset Specifications (Mandatory)
+- Every generated shot must include an `asset_specifications` object covering **every visible background/environment, character, and prop/object** in that shot.
+- For backgrounds: describe layout, depth layers, dominant colors, visual style, materials/textures, lighting and distinctive environmental details.
+- For characters: identify each character by name/role; specify appearance/proportions, clothing and exact color cues, stylized surface texture, pose/expression and screen position. Keep Kiggy's master-reference identity and outfit locked (no leaf, no cap); keep NPCs distinct.
+- For props/objects: specify shape, dimensions/relative scale, colors, material/texture, condition, placement and motion.
+- Use consistent descriptions for recurring assets across shots; record only genuine changes in pose, condition, lighting or placement. Avoid vague descriptions and don't omit small but story-relevant elements.
+- Keep the visual language cohesive: stylized Roblox-like 3D/2.5D animation, never photorealistic humans. These specifications are render guidance, not spoken narration.
+- JSON shape per shot: `asset_specifications: { background: {...}, characters: [...], objects: [...] }`.
+
+## 8. Voice, Captions & Channel Rules
 - **Narrator:** Free Edge TTS `en-US-DavisNeural` (`--rate=+20% --pitch=+0Hz`) or commercially licensed ElevenLabs voice.
 - **Audio mix:** Crisp voice + subtle dark low drone bed (`-26 dB`), normalized to **`-14 LUFS`** (`<= -1 dBTP`).
 - **Captions:** Centered **1-word bold white** text with thick black outline (`Video.tsx`, `top: 1150`) synced via `words.json`; export `.srt` (4-word chunks) for YouTube `captions.insert`.
@@ -65,3 +81,14 @@ Mandatory beat sequence:
 - Publishing cadence: daily `03:30 UTC` (**9:00 AM IST**) + random **5–15 min** `publishAt` jitter (only when `privacy=public`).
 - Delayed comments: `first_comment` waits **3–10 min**; viewer comment replies wait **>= 60 min** (max 10/run).
 
+## 9. Reference-Video Camera, Lighting & Companion Skills
+Follow `REFERENCE_VIDEO_PLAYBOOK.md` when populating `shots[]`:
+- **Camera angle archetypes (1 clear job per shot):** `establishing_wide` (deep vanishing point), `low_angle_hero` (scale), `top_down_diagram` (cutaway/isolated physics), `split_comparison` (`A | B` instant contrast), `cockpit_ots_pov` (face 40–60% on tension/shock), `whip_pan_blur` (scene jump), `micro_detail` (cause-and-effect close-up).
+- **3-act lighting arc (never flat daylight start-to-end):** Act 1 crisp `day` → Act 2 warm `dusk` / `storm` / cold overcast → Act 3 dark `night` / `shop` with **1 strong practical or rim light** for the reveal.
+- **In-world clarity:** Prefer readable signage, compact top progression mini-HUDs when helpful (e.g. step/weather/lap icons), 3-layer depth, and one everyday analogy insert for abstract mechanisms.
+- **Caption safe zone:** `1–3` short bold white words with dark outline in the lower-middle safe zone (above Shorts bottom UI).
+- **Companion free MIT skills in `skills/`:**
+  - `skills/rea-video/` — Shot-by-shot video reverse engineering (`VIDEO.md` + `report.html`)
+  - `skills/animated-shorts-3d/` — 2D-in-3D Remotion + Three.js style bible
+  - `skills/motion-design/` — Easing, timing, anticipation, and overshoot principles
+  - `skills/yt-script/`, `skills/yt-shorts/`, `skills/yt-retention/`, `skills/yt-viral/` — 21 hook formulas, hook scoring, Shorts pacing, and retention diagnostics

@@ -2,7 +2,8 @@
 // Follows LOOK_MOTION.md: dead still between accents, wind-up -> fast move -> hold (act()), face changes on 1 frame.
 import { getInputProps } from 'remotion';
 import { CharSpec, Hat, Prop, FEET, PX } from './draw';
-import { PIP } from './chars';
+import { KIGGY } from './chars';
+import { getShotAssetSpecifications } from './shotAssets';
 import { T, V3, shotNo, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
 
 export type Actor = {
@@ -56,10 +57,33 @@ const safeHex = (val: string | undefined, fallback: string) => {
   return v.toUpperCase();
 };
 
-const buildNpcSpec = (idx: number): CharSpec => {
+const buildNpcSpec = (idx: number, t: number): CharSpec => {
   const props = typeof getInputProps === 'function' ? (getInputProps() as { npcCast?: NpcInput[] }) : {};
   const fb = DEFAULT_NPCS[idx];
-  const raw = props?.npcCast?.[idx] ?? {};
+  const assetCharacters = getShotAssetSpecifications(t)?.characters ?? [];
+  const role = ['authority', 'rival', 'crowd'][idx];
+  const described = assetCharacters.find((character) => {
+    const label = (character.name_or_role || '').toLowerCase();
+    return !/kiggy|hero|main character/.test(label) && label.includes(role);
+  }) ?? assetCharacters.filter((character) => !/kiggy|hero|main character/i.test(character.name_or_role || ''))[idx];
+  const description = [described?.appearance_and_proportions, described?.clothing_and_colors, described?.surface_texture, described?.style].filter(Boolean).join(' ').toLowerCase();
+  const namedColors: Record<string, string> = { red: '#B94747', blue: '#4169A1', navy: '#28344F', green: '#477C52', yellow: '#D5AC42', orange: '#C97936', purple: '#76518E', brown: '#76513B', black: '#30313A', white: '#E8E5DC', grey: '#777D86', gray: '#777D86', teal: '#3C8885' };
+  const hexColors = description.match(/#[0-9a-f]{6}/gi) ?? [];
+  const colorWords = Object.keys(namedColors).filter((name) => description.includes(name)).map((name) => namedColors[name]);
+  const inferredColors = hexColors.length ? hexColors : colorWords;
+  const inferredOutfit = [...ALLOWED_OUTFITS].find((value) => description.includes(value));
+  const assetNpc: NpcInput = described ? {
+    coat: inferredColors[0],
+    accent: inferredColors[1],
+    trousers: inferredColors[2],
+    outfit: inferredOutfit,
+    glasses: /glasses|spectacles/.test(description) || undefined,
+    mustache: /mustache|moustache/.test(description) || undefined,
+  } : {};
+  const raw = {
+    ...(props?.npcCast?.[idx] ?? {}),
+    ...Object.fromEntries(Object.entries(assetNpc).filter(([, value]) => value !== undefined)),
+  };
   const outfitRaw = (raw.outfit || fb.outfit).toLowerCase();
   const outfit = (ALLOWED_OUTFITS.has(outfitRaw) ? outfitRaw : fb.outfit) as CharSpec['outfit'];
   const hatRaw = (raw.hat || fb.hat).toLowerCase();
@@ -151,9 +175,9 @@ export function castAt(t: number, _cam: V3): Actor[] {
   const n = shotNo(t);
   const out: Actor[] = [];
   const id = (name: string) => name + n;
-  const AUTH = buildNpcSpec(0);
-  const RIVAL = buildNpcSpec(1);
-  const CROWD = buildNpcSpec(2);
+  const AUTH = buildNpcSpec(0, t);
+  const RIVAL = buildNpcSpec(1, t);
+  const CROWD = buildNpcSpec(2, t);
   const kiggyTool = resolveKiggyTool();
 
   switch (n) {
@@ -167,7 +191,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         facing: 1,
         ground: true,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'intent', { look: 0.45 }],
             [T.smashed, 'smug', { look: 0.55, brow: 0.35 }],
@@ -223,7 +247,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         facing: 1,
         ground: true,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'smug', { look: 0.2 }],
             [T.ruin, 'puzzled', { look: 0.1 }],
@@ -287,7 +311,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ground: true,
         s: 0.94,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'intent', { look: 0.65 }],
             [T.giant, 'deadpan', { look: 0.72, brow: -0.25 }],
@@ -323,7 +347,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ground: true,
         s: 0.94,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'intent', { look: 0.65 }],
             [T.trap, 'shock', { look: 0.65 }],
@@ -364,7 +388,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ground: true,
         s: 0.94,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'smug', { look: 0.4 }],
             [T.longer, 'grin', { look: 0.5 }],
