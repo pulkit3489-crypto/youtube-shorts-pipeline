@@ -18,12 +18,28 @@ if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 
-if [[ "${ENABLE_AI_ASSETS:-1}" == "1" ]]; then
+if [[ "${ENABLE_AI_ASSETS:-0}" == "1" ]]; then
   echo "==> [1.5/5] Generating episode-specific visual assets (Gemini Imagen)"
   ASSET_ARGS=(--episode-json "$BUILD_DIR/episode.json" --out-dir "$BUILD_DIR")
   if [[ -z "${GEMINI_API_KEY:-}" ]]; then ASSET_ARGS+=(--dry-run); fi
   python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" "${ASSET_ARGS[@]}" || echo "WARN: AI asset generation skipped."
 fi
+
+# Stage deterministic SVG fallbacks and any explicitly enabled AI-generated plates for Remotion.
+ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
+mkdir -p "$ASSET_PUBLIC_DIR"
+rm -f "$ASSET_PUBLIC_DIR/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
+HOOK_BACKDROP=""
+REVEAL_BACKDROP=""
+if [[ "${ENABLE_AI_ASSETS:-0}" == "1" && -s "$BUILD_DIR/assets/backdrop_hook.png" ]]; then
+  cp "$BUILD_DIR/assets/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_hook.png"
+  HOOK_BACKDROP="episode-assets/backdrop_hook.png"
+fi
+if [[ "${ENABLE_AI_ASSETS:-0}" == "1" && -s "$BUILD_DIR/assets/backdrop_reveal.png" ]]; then
+  cp "$BUILD_DIR/assets/backdrop_reveal.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
+  REVEAL_BACKDROP="episode-assets/backdrop_reveal.png"
+fi
+export HOOK_BACKDROP REVEAL_BACKDROP
 
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-DavisNeural}"
@@ -32,7 +48,7 @@ TTS_PITCH="${EDGE_TTS_PITCH:-+0Hz}"
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
 # Use full generated story & mood from episode.json when available (>= 25 words, non-placeholder)
 SCRIPT_TEXT="$(python3 -c "
-import json, sys
+import json, os, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 if p.exists():
@@ -42,7 +58,7 @@ if p.exists():
         print(txt)
 " "$BUILD_DIR/episode.json")"
 MUSIC_MOOD="$(python3 -c "
-import json, sys
+import json, os, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 mood = 'curious'
@@ -81,7 +97,7 @@ echo "==> [4/5] Rendering Remotion vertical Short (12fps fast -> 1080x1920 @ 30f
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
 RAW_MP4="$RENDER_DIR/raw_12fps.mp4"
 PROPS_JSON="$(python3 -c "
-import json, sys
+import json, os, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 props = {}
@@ -101,6 +117,8 @@ if p.exists():
         props['episodeId'] = d['id']
     if d.get('rotation_slot') is not None:
         props['rotationSlot'] = d['rotation_slot']
+if os.environ.get('HOOK_BACKDROP') and os.environ.get('REVEAL_BACKDROP'):
+    props['backdropAssets'] = {'hook': os.environ['HOOK_BACKDROP'], 'reveal': os.environ['REVEAL_BACKDROP']}
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))
