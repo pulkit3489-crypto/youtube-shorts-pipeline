@@ -1,7 +1,9 @@
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame, delayRender, continueRender, getInputProps } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
+import * as THREE from 'three';
+import { TextureLoader } from 'three';
 import { Scene } from './Scene';
 import { FPS, camAt, clamp, shotStart } from './cues';
 import words from './words.json';
@@ -49,18 +51,35 @@ export const Video: React.FC = () => {
   const t = frame / FPS;
   const [handle] = useState(() => delayRender('fonts'));
   const [assetHandle] = useState(() => delayRender('backdrop assets'));
+  const [backdrops, setBackdrops] = useState<{ hook: THREE.Texture | null; reveal: THREE.Texture | null } | null>(null);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const urls = [
-      staticFile('episode-assets/backdrop_hook.svg'),
-      staticFile('episode-assets/backdrop_reveal.svg'),
-    ];
-    Promise.all(urls.map((url) => new Promise<void>((resolve) => {
-      const image = new Image();
-      image.onload = () => resolve();
-      image.onerror = () => resolve();
-      image.src = url;
-    }))).then(() => continueRender(assetHandle));
+    let cancelled = false;
+    const loader = new TextureLoader();
+    const load = (path: string) => new Promise<THREE.Texture | null>((resolve) => {
+      loader.load(
+        staticFile(path),
+        (texture) => {
+          texture.colorSpace = THREE.SRGBColorSpace;
+          resolve(texture);
+        },
+        undefined,
+        () => resolve(null),
+      );
+    });
+    Promise.all([
+      load('episode-assets/backdrop_hook.svg'),
+      load('episode-assets/backdrop_reveal.svg'),
+    ]).then(([hook, reveal]) => {
+      if (cancelled) {
+        hook?.dispose();
+        reveal?.dispose();
+        return;
+      }
+      setBackdrops({ hook, reveal });
+      continueRender(assetHandle);
+    });
+    return () => { cancelled = true; };
   }, [assetHandle]);
   useEffect(() => {
     Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); });
@@ -77,7 +96,7 @@ export const Video: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: bgHex }}>
       {ready && (
         <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
-          <Suspense fallback={null}><Scene t={t} frame={frame} /></Suspense>
+          <Scene t={t} frame={frame} backdrops={backdrops} />
         </ThreeCanvas>
       )}
       <div style={{
