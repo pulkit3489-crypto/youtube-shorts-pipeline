@@ -603,7 +603,7 @@ Model the emotional rhythm, character conflict, and everyday analogy on a classi
 Why viewers love this — hit EVERY element naturally:
 1. **Consistent Narrator & Hero:** Same witty, warm, everyday friend telling a cool story over coffee (zero robotic AI hype words like "unleash", "fascinating", "revolutionize", "in a world where", "buckle up", "here's the kicker"). Same calm, resourceful **Kiggy**.
 2. **Varied Competition Backstory & Fresh Characters (NEVER repeat "two builders" and NEVER use the name "Bob"!):** Most episodes (~75–85%) should open with a **competition-style backstory**, rotating the rivalry across **two companies bidding on a contract**, **two contractors**, **two cities/towns**, **two governments/agencies**, or **two engineering teams** (occasionally skip competition for solo/mystery variety). Introduce a fresh **Authority figure** (Mayor, Chief Inspector, Race Steward, Harbor Master, Director), a fresh **named Rival or team** (never `Bob` — often use T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Titan Works`, alongside `Marcus`, `Derek`, `Victor`, `Pete`, etc.), and a **reacting Crowd/Witness** with short natural dialogue!
-3. **Two Contrasting Builds + Stakes:** Show the rival doing the obvious fast textbook build everyone praises, while Kiggy makes the weird counterintuitive choice for high stakes (a contract, race, bet, safety inspection, reputation).
+3. **Rich Backstory + Concrete Prize/Stakes (NEVER straight-to-the-point!):** Always open with a quick human backstory showing *why* it matters — who is competing, what the **tangible prize or consequence** is (e.g., a 1-year or 5-year city contract, exclusive tender, license, championship seat, saved budget, or reputation — vary the prize every episode, never copy one example verbatim!). Or, when skipping competition (~15–25%), use another strong dramatic frame like a ticking crisis deadline, a stubborn boss refusing a fix, or a mystery failure investigation. Show the obvious fast textbook build everyone praises versus Kiggy's weird counterintuitive choice.
 4. **Public Mockery & Authority Doubt:** One punchy, funny quote from the Authority or crowd mocking Kiggy.
 5. **Time Jump / Iterative Stress Test:** Later (next race, winter storm, heavy test, 1 year later), show the rival's slick build failing — problem by problem if natural — while Kiggy's survives.
 6. **0.4s Silence Beat → Dead-Simple Everyday Analogy:** Explain the REAL, verifiable physics using ONE instant everyday comparison a 10-year-old pictures immediately (tennis racket vs flat board, straw vs hose, bicycle brake, wet sponge, folded paper, etc.). Name the real concept once, plainly. NEVER invent fake science.
@@ -842,6 +842,11 @@ Design a COMPLETE {target_minutes}-minute ({num_chapters}-chapter, ~{words_per_c
 
 TRACK: {track} | TONE: {tone} | DEFAULT MUSIC MOOD: {default_mood}
 {rule_note}
+
+NARRATIVE TYPE (use as a flexible structure, never copy one example verbatim):
+- Never jump straight to the technical point — open Chapter 1 with a rich human backstory and **concrete high stakes/prize** (e.g., multi-year city contract, exclusive tender, flagship license, budget survival, reputation, or ticking crisis deadline — vary every episode!).
+- Most stories (~75–85%) should use a **varied competition/rivalry arc** — rotate across rival companies, contractors, cities, governments/agencies, or engineering teams (keep ~15–25% non-competition such as mystery investigations, stubborn-boss warnings, or emotional journeys for variety).
+- **Never use the rival name `Bob`.** Rotate fresh rival/team names across episodes (frequently including T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Trevor`, `Titan Works`, etc.).
 
 TOPIC:
 {json.dumps(topic, indent=2)}
