@@ -900,8 +900,8 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[] }> = ({ t, ca
   return (
     <>
       {tod === 'day' && <Sky t={t} cam={cam} />}
-      {tod === 'day' && <SunGlow t={t} cam={cam} />
-      <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />}
+      {tod === 'day' && <SunGlow t={t} cam={cam} />}
+      <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
       <GolfSet t={t} />
       <WindTunnelSet t={t} />
       <WorkshopSet />
