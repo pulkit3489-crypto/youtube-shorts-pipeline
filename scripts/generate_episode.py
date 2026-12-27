@@ -965,7 +965,14 @@ Return STRICT JSON with keys:
 - "chapters_plan": array of EXACTLY {num_chapters} objects {{"chapter": int, "title": str, "setting": str, "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}, "beat_goal": str, "cliffhanger_or_turn": str}}
 - "honesty_note": list separating real facts vs dramatized framing
 """
-    outline = _parse_json_object(call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75))
+    outline = _parse_json_object(
+        call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75),
+        required_keys=("title", "chapters", "character_sheets"),
+    )
+    if not isinstance(outline["chapters"], list) or not outline["chapters"]:
+        raise ValueError("Longform outline must contain a non-empty 'chapters' array.")
+    if not isinstance(outline["character_sheets"], list):
+        raise ValueError("Longform outline 'character_sheets' must be an array.")
     char_sheets = outline.get("character_sheets") or []
     plan = (outline.get("chapters_plan") or [])[:num_chapters]
     while len(plan) < num_chapters:
@@ -1021,8 +1028,13 @@ Return STRICT JSON:
 - "narration_plain": full spoken text (~{words_per_chapter} words)
 """
         try:
-            ch_data = _parse_json_object(call_gemini(ch_prompt, model=model, max_output_tokens=8192, timeout=90))
-            plain = clean_narration_plain(str(ch_data.get("narration_plain") or ""))
+            ch_data = _parse_json_object(
+                call_gemini(ch_prompt, model=model, max_output_tokens=8192, timeout=90),
+                required_keys=("title", "narration_plain", "recap"),
+            )
+            if not isinstance(ch_data["narration_plain"], str) or not ch_data["narration_plain"].strip():
+                raise ValueError(f"Longform chapter {ch_num} has empty or invalid narration_plain.")
+            plain = clean_narration_plain(ch_data["narration_plain"])
             recap = str(ch_data.get("recap") or ch.get("beat_goal") or "")
             ch_mood = pick_music_mood(topic, track, ch_data.get("music_mood") or ch.get("music_mood"))
             ch_title = str(ch_data.get("title") or ch.get("title") or f"Chapter {ch_num}")
