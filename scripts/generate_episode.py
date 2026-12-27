@@ -117,7 +117,7 @@ ALLOWED_NPC_OUTFITS = ("suit", "tweed", "uniform", "apron", "overalls", "tunic",
 ALLOWED_NPC_HATS = ("top", "bowler", "cap", "fedora", "workcap", "visor", "peaked", "chef", "porkpie", "none")
 ALLOWED_NPC_PROPS = ("paper", "planner", "pointer", "mug", "sign", "book", "stick", "none")
 FORBIDDEN_KIGGY_HEX = {"#f5d245", "#1e6b38", "#92c96b", "#83be3f"}
-RIVAL_NAMES = ["Bob", "Marcus", "Derek", "Victor", "Toby", "Greg", "Hector", "Neil", "Owen", "Pete", "Frank", "Arthur", "Leo", "Sam"]
+RIVAL_NAMES = ["Toby", "Tara", "Tarek", "Tessa", "Trevor", "Marcus", "Derek", "Victor", "Greg", "Hector", "Neil", "Owen", "Pete", "Frank", "Arthur", "Leo", "Sam"]
 AUTHORITY_ROLES = [
     ("Mayor", "suit", "top", "#3A3F52", "#262A36", "#9E3A42"),
     ("Chief Inspector", "tweed", "bowler", "#6D5A4B", "#3B312A", "#B8843B"),
@@ -598,11 +598,11 @@ EPISODE MODE: {target_spec}
 # GOLD-STANDARD STORYTELLING BLUEPRINT (MAKE IT FEEL 100% HUMAN, NOT AI!)
 Model the emotional rhythm, character conflict, and everyday analogy on a classic fable-meets-engineering story:
 > Example rhythm (DO NOT copy this bridge plot — write a fresh story for SELECTED TOPIC):
-> "A Mayor hired two builders: Bob and Kiggy. Whoever built the better bridge won every road contract in town. Bob finished first with a shiny solid wall of a bridge. Kiggy's bridge had weird gaps like a tennis racket that whistled in the wind. The Mayor laughed: 'I asked for a bridge, what instrument did you build?!' One year later, a storm and flood smashed the town. Bob's solid bridge trapped all that wind and snapped. Kiggy's stood rock solid. Ever wave a flat board versus a tennis racket? Solid surface traps the push. Holes let air escape. The Mayor handed every contract straight to Kiggy."
+> "A port city pit two rival companies against each other: Titan Works and Kiggy's small crew. Whoever solved the harbor crossing won the ten-year contract. Titan Works finished first with a shiny solid wall of a bridge. Kiggy's bridge had weird gaps like a tennis racket that whistled in the wind. The Harbor Master laughed: 'I asked for a bridge, what instrument did you build?!' One year later, a storm and flood smashed the bay. Titan Works' solid bridge trapped all that wind and snapped. Kiggy's stood rock solid. Ever wave a flat board versus a tennis racket? Solid surface traps the push. Holes let air escape. The city handed every contract straight to Kiggy."
 
 Why viewers love this — hit EVERY element naturally:
 1. **Consistent Narrator & Hero:** Same witty, warm, everyday friend telling a cool story over coffee (zero robotic AI hype words like "unleash", "fascinating", "revolutionize", "in a world where", "buckle up", "here's the kicker"). Same calm, resourceful **Kiggy**.
-2. **Real Character Building (NEVER just Kiggy alone!):** Every single episode introduces a fresh **Authority figure** (e.g., Mayor, Chief Inspector, Race Steward, Harbor Master, Principal), a fresh **named Rival** (e.g., Bob, Marcus, Derek, Pete — NEVER reuse the same name twice!), and a **reacting Crowd/Witness**. Give them short natural dialogue lines so it feels alive and human!
+2. **Varied Competition Backstory & Fresh Characters (NEVER repeat "two builders" and NEVER use the name "Bob"!):** Most episodes (~75–85%) should open with a **competition-style backstory**, rotating the rivalry across **two companies bidding on a contract**, **two contractors**, **two cities/towns**, **two governments/agencies**, or **two engineering teams** (occasionally skip competition for solo/mystery variety). Introduce a fresh **Authority figure** (Mayor, Chief Inspector, Race Steward, Harbor Master, Director), a fresh **named Rival or team** (never `Bob` — often use T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Titan Works`, alongside `Marcus`, `Derek`, `Victor`, `Pete`, etc.), and a **reacting Crowd/Witness** with short natural dialogue!
 3. **Two Contrasting Builds + Stakes:** Show the rival doing the obvious fast textbook build everyone praises, while Kiggy makes the weird counterintuitive choice for high stakes (a contract, race, bet, safety inspection, reputation).
 4. **Public Mockery & Authority Doubt:** One punchy, funny quote from the Authority or crowd mocking Kiggy.
 5. **Time Jump / Iterative Stress Test:** Later (next race, winter storm, heavy test, 1 year later), show the rival's slick build failing — problem by problem if natural — while Kiggy's survives.
