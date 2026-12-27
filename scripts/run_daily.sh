@@ -18,6 +18,13 @@ if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 
+if [[ "${ENABLE_AI_ASSETS:-1}" == "1" ]]; then
+  echo "==> [1.5/5] Generating episode-specific visual assets (Gemini Imagen)"
+  ASSET_ARGS=(--episode-json "$BUILD_DIR/episode.json" --out-dir "$BUILD_DIR")
+  if [[ -z "${GEMINI_API_KEY:-}" ]]; then ASSET_ARGS+=(--dry-run); fi
+  python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" "${ASSET_ARGS[@]}" || echo "WARN: AI asset generation skipped."
+fi
+
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-DavisNeural}"
 TTS_RATE="${EDGE_TTS_RATE:-+20%}"
@@ -100,14 +107,16 @@ print(json.dumps(props))
 " "$BUILD_DIR/episode.json" "$([[ -s "$MIX_WAV" ]] && echo 0 || echo 1)")"
 echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
+  RENDER_SCALE="${RENDER_SCALE:-0.75}"
   (
     cd "$EP_DIR"
-    # scale=0.4 -> exact even 432x768 (36% fewer CPU WebGL pixels than 0.5), upscaled cleanly to 1080x1920
-    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale=0.4 --crf=19 --audio-bitrate=192k --props="$PROPS_JSON"
+    # Default scale=0.75 (810x1440, 3.5x more pixels than 0.4); set RENDER_SCALE=1.0 for native 1080x1920.
+    echo "    Rendering Remotion at scale=$RENDER_SCALE (crf=17, antialias=true)"
+    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale="$RENDER_SCALE" --crf=17 --audio-bitrate=192k --props="$PROPS_JSON"
   )
   ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
-    -vf "scale=1080:1920:flags=lanczos" -r 30 \
-    -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \
+    -vf "scale=1080:1920:flags=lanczos,unsharp=3:3:0.35:3:3:0.0" -r 30 \
+    -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p \
     -movflags +faststart \
     -c:a copy "$OUT_MP4"
   rm -f "$RAW_MP4"

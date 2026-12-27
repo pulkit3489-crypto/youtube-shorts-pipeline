@@ -63,7 +63,7 @@ export const Video: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: bgHex }}>
       {ready && (
-        <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: false, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
+        <ThreeCanvas width={1080} height={1920} dpr={1} gl={{ antialias: true, preserveDrawingBuffer: true }} camera={{ fov: 40, position: [0, 2, 6] }} shadows>
           <Scene t={t} frame={frame} />
         </ThreeCanvas>
       )}
