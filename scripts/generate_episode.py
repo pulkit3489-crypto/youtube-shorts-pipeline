@@ -536,20 +536,21 @@ def build_prompt(
     if track == "weird_rules":
         tone = str(topic.get("tone") or "comedy").lower()
         mood = pick_music_mood(topic, track)
+        wr_spec = "75-120s (1-2 min) full vertical story (~260-390 spoken words, calibrated to Edge TTS en-US-DavisNeural --rate=+20%)"
         return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-Track 2: **"Weird Rules"** (fictional high-concept Shorts spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
+Track 2: **"Weird Rules"** (fictional 1-2 minute high-concept stories spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
 
-EPISODE MODE: {target_spec}
+EPISODE MODE: {wr_spec}
 TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 
-# REFERENCE GUIDELINE (TONE & PACING ONLY — ZERO PLOT REPETITION!)
+# REFERENCE GUIDELINE (TONE, STRUCTURE & PACING ONLY — ZERO PLOT REPETITION!)
 {WEIRD_RULES_REFERENCE_GUIDELINE}
 
-# WEIRD RULES STORYTELLING BLUEPRINT (KEEP KIGGY LOCKED!)
-1. **Shared Recurring Hero (Kiggy):** Keep Kiggy's exact locked personality and look from `brand.json`. He is the calm, observant person living inside this bizarre town/world rule — never swap him out!
-2. **Fresh Supporting Cast (NEVER use the name `Bob`!):** Include a topic-matched **Authority figure**, a fresh **named Rival or team** (never `Bob` — frequently rotate T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Trevor` alongside other fresh names), and a **reacting Crowd/Witness** with distinct muted clothes (NEVER Kiggy's colors/hair). Give them natural punchy dialogue.
-3. **Rich Backstory + Concrete Stakes (0-6s, NEVER straight-to-the-point!):** Keep this track **completely separate** from Real Physics. Establish the strange world rule *through* a short human backstory and clear **tangible stakes or consequence** (e.g., losing a spot, a wager, a family promise, a survival rule, a city contract, or public ruin — treat any example strictly as *structural type/reference*, NEVER copy a reference plot verbatim!). Zero "Did you know?" or greetings.
-4. **Escalation, Workarounds & Rivalry (0:06-0:36):** Show how ordinary people or rivals bend/exploit the rule for an advantage while Kiggy handles it in a counterintuitive way everyone mocks. Rotate the framing across competitions, social pressure, mysterious warnings, and personal promises so no two episodes feel alike. Match pacing to target tone `{tone}` (sharp timing for comedy, dread/shadows for horror, tension pulses for thriller, warmth/weight for emotional or bittersweet).
+# WEIRD RULES STORYTELLING BLUEPRINT (KEEP COMPLETELY SEPARATE FROM REAL PHYSICS!)
+1. **Mandatory Opening Line:** Open sentence 1 with **"In this world..."**, **"In this town..."**, or **"In this city..."** and state the weird rule immediately. Zero "Did you know?" or greetings.
+2. **Everyday World-Building & Why the Rule Applies:** Don't jump straight to a quick joke — spend real beats showing **how ordinary citizens, families, or elders adapt every day** (habits, furniture, laws, architecture, precautions) and **why this rule applies or who enforces it** in this world. *(Never copy mirror/shadow-swap or rocking-chair plots — those are pacing references only; invent completely original mechanics for SELECTED TOPIC.)*
+3. **Shared Recurring Hero (Kiggy) & Fresh Supporting Cast (NEVER use the name `Bob`!):** Keep Kiggy's exact locked personality and look from `brand.json`. Pair him with a topic-matched **Authority figure** (e.g., Mayor, Inspector, Director, Warden), a fresh **named Rival or team** (never `Bob` — frequently rotate T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Trevor` alongside other fresh names), and a **reacting Crowd/Witness** with distinct muted clothes (NEVER Kiggy's colors/hair). Give them natural punchy dialogue.
+4. **Backstory, Stakes & Escalation (0:15-1:15):** Tie the weird rule to a **concrete personal contract, family stake, survival rule, deadline, or public clash** with the Authority/Rival. Show how ordinary people bend/exploit the rule while Kiggy handles it in a counterintuitive way everyone doubts. Match pacing to target tone `{tone}` (sharp timing for comedy, dread/shadows for horror, tension pulses for thriller, warmth/weight for emotional or bittersweet).
 5. **0.4s Silence Beat → Twist / Payoff:** Drop music/drone right before the decisive reveal or twist. Hit the emotional, funny, eerie, or suspenseful punch cleanly, then stop hard (< 12 words, ZERO verbal CTA in `narration_plain`).
 6. **Music Mood Tag:** Choose the best matching `music_mood` from {list(ALLOWED_MUSIC_MOODS)} so `build_edge_tts.py` synthesizes the right procedural background bed (`horror` eerie drone, `thriller` suspense pulse, `emotional`/`bittersweet` warm pads, `comedy` light bouncy pulse).
 
