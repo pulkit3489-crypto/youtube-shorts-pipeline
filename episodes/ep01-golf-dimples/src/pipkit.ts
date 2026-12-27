@@ -129,7 +129,7 @@ export function pipHat(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy:
   g.lineCap = 'round';
   g.lineJoin = 'round';
 
-  // Preserve the master-reference hair silhouette; never draw a leaf or head accessory.
+  // Legacy hair painter retained temporarily; replace its silhouette/colors only from the latest master image. Never add a leaf.
   const hairPath = () => {
     g.beginPath();
     g.moveTo(hx - 78, hy - 26);

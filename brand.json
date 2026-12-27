@@ -8,11 +8,11 @@
     "name": "Kiggy",
     "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
     "reference_image": "assets/references/kiggy_reference.jpg",
-    "adaptation_note": "Latest approved master reference governs the hair silhouette, face and body identity. The renderer remains a stylized 2.5D adaptation of the Roblox-like character; do not add a leaf to the head or hair.",
+    "adaptation_note": "Latest approved direction: stylized blocky/toy-like character continuity. This repository's current 2.5D canvas renderer is an adaptation, not a full Roblox 3D model. Do not use the legacy reference image as authority for hair or cap details.",
     "head_shape": "wide bean",
     "head_tilt_deg": 3,
-    "hero_marker": "Dark green varsity jacket with cream sleeves, white T-shirt with a small kiwi logo, dark charcoal/brown trousers, green-and-white sneakers; preserve the master-reference hair, face and proportions; no leaf.",
-    "costume": "Dark green varsity jacket with cream sleeves and cream trim, white T-shirt with a small kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Preserve the master-reference hairstyle, face and body proportions; no leaf on the head or hair.",
+    "hero_marker": "Dark green varsity jacket with cream sleeves, white T-shirt with a kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Hair and cap must follow the user's latest master image; no leaf on the head or cap.",
+    "costume": "Dark green varsity jacket with cream sleeves and trim, white T-shirt with a small kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Preserve the same hair and cap from the latest master character image; no leaf.",
     "colors": {
       "head": "match_latest_master_reference",
       "hair": "match_latest_master_reference",
@@ -25,7 +25,7 @@
     "npc_rules": {
       "must_differ_from_kiggy": true,
       "forbidden_for_npcs": [
-        "Kiggy's exact hairstyle",
+        "Kiggy's exact hair and cap silhouette",
         "dark green varsity jacket with cream sleeves",
         "white T-shirt with kiwi logo",
         "Kiggy's exact face and signature accessories"
