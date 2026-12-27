@@ -17,6 +17,12 @@ GEN_ARGS=(--out-dir "$BUILD_DIR" --track "${TRACK:-auto}")
 if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
+python3 -u "$ROOT_DIR/scripts/generate_community_posts.py" \
+  --episode-json "$BUILD_DIR/episode.json" \
+  --routine daily-short \
+  --publish-jitter-min "${PUBLISH_JITTER_MIN_MIN:-12}" \
+  --publish-jitter-max "${PUBLISH_JITTER_MAX_MIN:-28}" \
+  --out "$BUILD_DIR/community_posts.json"
 
 if [[ "${ENABLE_AI_ASSETS:-0}" == "1" ]]; then
   echo "==> [1.5/5] Generating episode-specific visual assets (Gemini Imagen)"
@@ -152,7 +158,7 @@ else
 fi
 
 echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
-# 03:00 UTC (8:30 AM IST) finishes ~8:45-8:50 AM IST -> jitter lands inside 9:00-9:20 AM IST
+# Daily schedule has three slots (00:00, 08:00, 16:00 UTC); upload publishAt adds randomized jitter.
 PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
 PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
 COMMENT_DELAY_MIN_SEC="${COMMENT_DELAY_MIN_SEC:-180}"
