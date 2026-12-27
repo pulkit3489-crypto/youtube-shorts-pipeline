@@ -108,8 +108,15 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
     -vf "scale=1080:1920:flags=lanczos" -r 30 \
     -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p \
+    -movflags +faststart \
     -c:a copy "$OUT_MP4"
   rm -f "$RAW_MP4"
+  MP4_BYTES="$(wc -c < "$OUT_MP4" | tr -d ' ')"
+  if [[ "$MP4_BYTES" -lt 102400 ]]; then
+    echo "ERROR: Rendered MP4 is suspiciously small (${MP4_BYTES} bytes); aborting upload to protect quota." >&2
+    exit 1
+  fi
+  echo "    Verified $OUT_MP4 (${MP4_BYTES} bytes, faststart enabled)."
   python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix missing or outside -14 LUFS target."
 else
   echo "    SKIP_RENDER=1 set; skipping render step."

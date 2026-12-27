@@ -35,14 +35,20 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "episodes/ep01-golf-dimples/package-lock.json"
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
 
       - name: Install system deps (ffmpeg)
         timeout-minutes: 5
@@ -63,7 +69,11 @@ jobs:
         working-directory: episodes/ep01-golf-dimples
         run: |
           npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-          npx remotion browser ensure
+          for attempt in 1 2 3; do
+            npx remotion browser ensure && break
+            if [[ "$attempt" -eq 3 ]]; then exit 1; fi
+            sleep $((attempt * 5))
+          done
 
       - name: Run daily pipeline
         env:
@@ -73,10 +83,13 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          EDGE_TTS_VOICE: ${{ vars.EDGE_TTS_VOICE || '' }}
+          EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '' }}
+          EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
           INPUT_TRACK: ${{ github.event.inputs.track || '' }}
           EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
-          YT_PRIVACY: ${{ github.event.inputs.privacy || 'private' }}
+          YT_PRIVACY: ${{ github.event.inputs.privacy || vars.YT_PRIVACY || 'private' }}
         run: |
           if [[ -n "$INPUT_TRACK" ]]; then
             export TRACK="$INPUT_TRACK"
