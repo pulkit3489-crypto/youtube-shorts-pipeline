@@ -69,9 +69,9 @@ const buildNpcSpec = (idx: number, t: number): CharSpec => {
   const description = [described?.appearance_and_proportions, described?.clothing_and_colors, described?.surface_texture, described?.style].filter(Boolean).join(' ').toLowerCase();
   const namedColors: Record<string, string> = { red: '#B94747', blue: '#4169A1', navy: '#28344F', green: '#477C52', yellow: '#D5AC42', orange: '#C97936', purple: '#76518E', brown: '#76513B', black: '#30313A', white: '#E8E5DC', grey: '#777D86', gray: '#777D86', teal: '#3C8885' };
   const hexColors = description.match(/#[0-9a-f]{6}/gi) ?? [];
-  const colorWords = Object.keys(namedColors).filter((name) => new RegExp('\\\\b' + name + '\\\\b').test(description)).map((name) => namedColors[name]);
+  const colorWords = Object.keys(namedColors).filter((name) => description.includes(name)).map((name) => namedColors[name]);
   const inferredColors = hexColors.length ? hexColors : colorWords;
-  const inferredOutfit = ALLOWED_OUTFITS.has((description.match(/\\b(suit|tweed|uniform|apron|overalls|tunic|waiter|sport|lady|gent|doctor|sweeper)\\b/) || [])[1] || '') ? (description.match(/\\b(suit|tweed|uniform|apron|overalls|tunic|waiter|sport|lady|gent|doctor|sweeper)\\b/) || [])[1] : undefined;
+  const inferredOutfit = [...ALLOWED_OUTFITS].find((value) => description.includes(value));
   const assetNpc: NpcInput = described ? {
     coat: inferredColors[0],
     accent: inferredColors[1],
