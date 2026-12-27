@@ -575,11 +575,11 @@ TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
 Inside EVERY object in the "shots" array, include:
-"asset_specifications": {
-  "background": {"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]},
-  "characters": [{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}],
-  "objects": [{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}]
-}
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
 List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
@@ -597,7 +597,7 @@ Return STRICT JSON with keys:
 - "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
   {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
-- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {"background": object, "characters": array, "objects": array}}}
+- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list clearly stating this is an imagined fictional Weird Rules scenario separate from Real Physics topics
 - "ro_studio_lua_notes": concise scene & camera spec
 """
@@ -642,11 +642,11 @@ Why viewers love this — hit EVERY element naturally:
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
 Inside EVERY object in the "shots" array, include:
-"asset_specifications": {
-  "background": {"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]},
-  "characters": [{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}],
-  "objects": [{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}]
-}
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
 List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
@@ -878,11 +878,11 @@ DEFAULT SUPPORTING CAST SEED (customize names/clothes, never use Kiggy's colors/
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
 Inside EVERY object in the "shots" array, include:
-"asset_specifications": {
-  "background": {"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]},
-  "characters": [{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}],
-  "objects": [{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}]
-}
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
 List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
@@ -937,11 +937,11 @@ RULES:
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design.
 Inside EVERY object in the "shots" array, include:
-"asset_specifications": {
-  "background": {"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]},
-  "characters": [{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}],
-  "objects": [{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}]
-}
+"asset_specifications": {{
+  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str]}},
+  "characters": [{{"name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str}}],
+  "objects": [{{"name": str, "shape_and_details": str, "colors": [str], "style": str, "materials_and_textures": [str], "scale_and_position": str, "condition_or_motion": str}}]
+}}
 List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON:
