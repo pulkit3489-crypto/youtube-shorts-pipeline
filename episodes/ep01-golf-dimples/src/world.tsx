@@ -56,9 +56,9 @@ const DEFAULT_GROUND_BY_BACKDROP: Record<string, GroundStyle> = {
   castle: 'cobble',
 };
 
-const resolveSceneAssets = (wp: WorldProps) => {
+const resolveSceneAssets = (wp: WorldProps, t = 0) => {
   const sa = wp.sceneAssets ?? {};
-  const assetSpec = getShotAssetSpecifications(0);
+  const assetSpec = getShotAssetSpecifications(t);
   const inferredProp = inferHeroPropFromAssets(assetSpec);
   const inferredGround = inferGroundStyleFromAssets(assetSpec);
   const backdrop = wp.backdrop || 'town';
@@ -87,7 +87,7 @@ const LAB_COLORS: Record<StressFx, { intake: string; rival: string; fix: string 
 export function fxLights(t: number): FxLight[] {
   const n = shotNo(t);
   if (n === 3 || n === 4) {
-    const { stressFx } = resolveSceneAssets(readWorldProps());
+    const { stressFx } = resolveSceneAssets(readWorldProps(), t);
     const lc = LAB_COLORS[stressFx];
     return [
       { pos: [TUNNEL_POS[0] - 1.55, 1.45, TUNNEL_POS[2] + 0.15], col: lc.intake, i: 9.5 },
@@ -651,7 +651,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const surf = wp.theme?.surfaces ?? {};
   const accent = wp.theme?.accent || '#8C5B32';
   const signs = wp.signs ?? {};
-  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp);
+  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp, t);
   const isFlat = groundStyle !== 'fairway' && groundStyle !== 'street';
 
   const isHarbor = backdrop === 'harbor' || groundStyle === 'dock';
@@ -826,7 +826,7 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ---------------------------------------------------------------- Set C: Workshop Trophy Shelf (S5 + prev + next tease)
-const WorkshopSet: React.FC = () => {
+const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const signs = wp.signs ?? {};
@@ -908,7 +908,7 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: bo
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
       <GolfSet t={t} />
       <WindTunnelSet t={t} />
-      <WorkshopSet />
+      <WorkshopSet t={t} />
     </>
   );
 };
