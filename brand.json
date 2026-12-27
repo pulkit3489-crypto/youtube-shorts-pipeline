@@ -8,23 +8,28 @@
     "name": "Kiggy",
     "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
     "reference_image": "assets/references/kiggy_reference.jpg",
-    "adaptation_note": "Adapted from blocky 3D reference into our 2.5D Hybrid thick-outlined cartoon style (NOT exact 3D Roblox).",
+    "adaptation_note": "Latest approved master reference governs the hair silhouette, face and body identity. The renderer remains a stylized 2.5D adaptation of the Roblox-like character; do not add a leaf to the head or hair.",
     "head_shape": "wide bean",
     "head_tilt_deg": 3,
-    "hero_marker": "Spiky golden-blonde hair (#F5D245), forest-green & light-lime varsity jacket (#1E6B38 / #92C96B) with kiwi-fruit slice chest patch",
-    "costume": "Green-and-lime varsity letterman jacket with cream striped collar/hem, kiwi slice left-chest patch, blue denim jeans (#2D558A), black-and-white sneakers",
+    "hero_marker": "Dark green varsity jacket with cream sleeves, white T-shirt with a small kiwi logo, dark charcoal/brown trousers, green-and-white sneakers; preserve the master-reference hair, face and proportions; no leaf.",
+    "costume": "Dark green varsity jacket with cream sleeves and cream trim, white T-shirt with a small kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Preserve the master-reference hairstyle, face and body proportions; no leaf on the head or hair.",
     "colors": {
-      "head": "#FCF9F4",
-      "hair": "#F5D245",
+      "head": "match_latest_master_reference",
+      "hair": "match_latest_master_reference",
       "body": "#1E6B38",
-      "sleeves": "#92C96B",
-      "trousers": "#2D558A",
+      "sleeves": "#F5F4EE",
+      "trousers": "#343238",
       "accent": "#83BE3F",
       "line": "#160C0E"
     },
     "npc_rules": {
       "must_differ_from_kiggy": true,
-      "forbidden_for_npcs": ["spiky golden-blonde hair", "green/lime varsity jacket", "kiwi slice chest patch"],
+      "forbidden_for_npcs": [
+        "Kiggy's exact hairstyle",
+        "dark green varsity jacket with cream sleeves",
+        "white T-shirt with kiwi logo",
+        "Kiggy's exact face and signature accessories"
+      ],
       "clothing_rule": "Every background/NPC character must wear role-appropriate clothes per script (apron, coat, suit, overalls, uniform, vest) in muted contrasting colors (slate, taupe, burgundy, navy, ochre, grey, brown)."
     },
     "default_expression": "smug (half eyes, smirk)",
