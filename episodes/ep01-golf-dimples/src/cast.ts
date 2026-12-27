@@ -80,7 +80,10 @@ const buildNpcSpec = (idx: number, t: number): CharSpec => {
     glasses: /glasses|spectacles/.test(description) || undefined,
     mustache: /mustache|moustache/.test(description) || undefined,
   } : {};
-  const raw = { ...assetNpc, ...(props?.npcCast?.[idx] ?? {}) };
+  const raw = {
+    ...(props?.npcCast?.[idx] ?? {}),
+    ...Object.fromEntries(Object.entries(assetNpc).filter(([, value]) => value !== undefined)),
+  };
   const outfitRaw = (raw.outfit || fb.outfit).toLowerCase();
   const outfit = (ALLOWED_OUTFITS.has(outfitRaw) ? outfitRaw : fb.outfit) as CharSpec['outfit'];
   const hatRaw = (raw.hat || fb.hat).toLowerCase();
