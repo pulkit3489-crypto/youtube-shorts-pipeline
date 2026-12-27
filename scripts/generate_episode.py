@@ -621,20 +621,37 @@ series "Looks Stupid. Works." starring the exact same recurring hero **Kiggy** a
 
 EPISODE MODE: {target_spec}
 
-# GOLD-STANDARD STORYTELLING BLUEPRINT (MAKE IT FEEL 100% HUMAN, NOT AI!)
-Model the emotional rhythm, character conflict, and everyday analogy on a classic fable-meets-engineering story:
-> Example rhythm (DO NOT copy this bridge plot — write a fresh story for SELECTED TOPIC):
-> "A port city pit two rival companies against each other: Titan Works and Kiggy's small crew. Whoever solved the harbor crossing won the ten-year contract. Titan Works finished first with a shiny solid wall of a bridge. Kiggy's bridge had weird gaps like a tennis racket that whistled in the wind. The Harbor Master laughed: 'I asked for a bridge, what instrument did you build?!' One year later, a storm and flood smashed the bay. Titan Works' solid bridge trapped all that wind and snapped. Kiggy's stood rock solid. Ever wave a flat board versus a tennis racket? Solid surface traps the push. Holes let air escape. The city handed every contract straight to Kiggy."
+# GOLD-STANDARD STORYTELLING BLUEPRINT — TWO STORY ENGINES
+Choose ONE primary structure below based on the selected real-physics topic. Do not mechanically combine them. Both must feel like a vivid, human story with a clear objective, escalating pressure, visible cause-and-effect, and a satisfying physics-led payoff. The physics must be real and accurately explained; fictional characters, dialogue, stakes, and staging may be dramatized.
 
-Why viewers love this — hit EVERY element naturally:
-1. **Consistent Narrator & Hero:** Same witty, warm, everyday friend telling a cool story over coffee (zero robotic AI hype words like "unleash", "fascinating", "revolutionize", "in a world where", "buckle up", "here's the kicker"). Same calm, resourceful **Kiggy**.
-2. **Varied Competition Backstory & Fresh Characters (NEVER repeat "two builders" and NEVER use the name "Bob"!):** Most episodes (~75–85%) should open with a **competition-style backstory**, rotating the rivalry across **two companies bidding on a contract**, **two contractors**, **two cities/towns**, **two governments/agencies**, or **two engineering teams** (occasionally skip competition for solo/mystery variety). Introduce a fresh **Authority figure** (Mayor, Chief Inspector, Race Steward, Harbor Master, Director), a fresh **named Rival or team** (never `Bob` — often use T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Titan Works`, alongside `Marcus`, `Derek`, `Victor`, `Pete`, etc.), and a **reacting Crowd/Witness** with short natural dialogue!
-3. **Rich Backstory + Concrete Prize/Stakes (NEVER straight-to-the-point!):** Always open with a quick human backstory showing *why* it matters — who is competing, what the **tangible prize or consequence** is (e.g., a 1-year or 5-year city contract, exclusive tender, license, championship seat, saved budget, or reputation — vary the prize every episode, never copy one example verbatim!). Or, when skipping competition (~15–25%), use another strong dramatic frame like a ticking crisis deadline, a stubborn boss refusing a fix, or a mystery failure investigation. Show the obvious fast textbook build everyone praises versus Kiggy's weird counterintuitive choice.
-4. **Public Mockery & Authority Doubt:** One punchy, funny quote from the Authority or crowd mocking Kiggy.
-5. **Time Jump / Iterative Stress Test:** Later (next race, winter storm, heavy test, 1 year later), show the rival's slick build failing — problem by problem if natural — while Kiggy's survives.
-6. **0.4s Silence Beat → Dead-Simple Everyday Analogy:** Explain the REAL, verifiable physics using ONE instant everyday comparison a 10-year-old pictures immediately (tennis racket vs flat board, straw vs hose, bicycle brake, wet sponge, folded paper, etc.). Name the real concept once, plainly. NEVER invent fake science.
-7. **Earned Human Payoff:** Sharp, funny reaction from the Authority + defeated Rival + Kiggy placing the trophy beside `previous_trophy_prop`. Hard-stop closer (< 12 words). ZERO verbal CTA ("like/subscribe/comment") in `narration_plain`.
-8. **Human Comment Hook (`first_comment`):** Like great episodic animation channels, invite viewers to comment the next crazy idea or real-world problem for Kiggy to test!
+## STRUCTURE A — COMPETITION & PHYSICS
+Use when the topic naturally supports two people, teams, designs, or methods trying to achieve the same measurable goal.
+1. **One shared goal, two different methods:** Establish a direct contest between Kiggy and a fresh rival. Both must solve the exact same problem or reach the same objective, but their approaches must be meaningfully different. Make the objective and stakes concrete (safety, a deadline, a contract, a record, a rescue, or public trust).
+2. **Show both approaches clearly:** Let the rival choose the conventional, polished, or intuitive method; Kiggy chooses a counterintuitive method grounded in the selected topic's actual physics. Neither method should be a straw man: explain why each initially seems plausible.
+3. **Escalating stress test:** Build anticipation toward a fair, visible test that applies the relevant physical force or condition (load, pressure, airflow, vibration, impact, heat, water, friction, or another topic-appropriate factor). Raise the intensity in stages and show the consequences building. The test—not an arbitrary judge's preference—must determine which method succeeds.
+4. **Physics decides the winner:** Reveal the result through observable cause and effect. Explain the real physical principle in plain language and connect it directly to what the viewer just saw. The rival may fail, adapt, or concede, but the outcome must follow the science rather than luck.
+5. **Human payoff:** Give the authority and crowd distinct reactions, let Kiggy's success feel earned, and end with a memorable hard-stop line under 12 words.
+
+## STRUCTURE B — CONSTRAINT LOOP & UNEXPECTED PHYSICS SOLUTION
+Use when the topic is better expressed as a trapped problem than as a fair contest.
+1. **An unbreakable constraint or strict deadline:** Put Kiggy inside a clearly defined physical limit or ticking deadline. Make the boundary concrete and unavoidable (for example, a maximum space, fixed material, limited force, one-way flow, immovable load, narrow opening, fixed temperature, or a deadline before a real consequence). State what happens if the constraint is not overcome.
+2. **Conventional fixes fail for specific reasons:** Show at least two sensible, distinct attempts that fail because of the established constraint. Each failure must teach the audience something about the problem; do not repeat the same failed attempt with cosmetic changes.
+3. **Close the trap progressively:** Add pressure as time, space, resources, or safe options run out. Make the viewer feel that the obvious solutions are exhausted. Keep the physical rules consistent; do not secretly relax the constraint.
+4. **Reverse-use a hidden physical principle:** Kiggy notices an overlooked property, force, geometry, material behavior, or side effect and uses it in an unexpected direction. The solution should feel out-of-the-box but inevitable in hindsight. It must work within the original constraint, not bypass it with magic, coincidence, a new tool, or an unintroduced fact.
+5. **Prove and explain the solution:** Demonstrate the key action visually, show why it works, and name the real physical principle once in simple language. Include one everyday analogy that makes the mechanism intuitive without replacing the actual explanation.
+6. **Human payoff:** Let the authority, rival, or witnesses react naturally to the reversal. End with a concise, satisfying hard-stop line under 12 words.
+
+## SHARED STORY AND PACING RULES
+1. **Immediate human stakes:** Start with the problem, contest, or deadline—not a generic introduction. Give viewers a reason to care within the opening moments. Avoid robotic hype language such as "unleash", "fascinating", "revolutionize", "in a world where", or "buckle up".
+2. **Fresh cast and motives:** Introduce a fresh named rival or opposing team when the chosen structure needs one, plus an authority figure and reacting witnesses when useful. Never use the name "Bob". Do not force a Mayor or competition into a premise where it does not belong.
+3. **Escalation, not repetition:** Each story beat must change the situation, increase the stakes, reveal a new consequence, or narrow the available choices. Avoid padding the middle with repeated demonstrations of the same fact.
+4. **Fair, topic-specific stress:** Make the decisive test understandable and visually legible. The relevant physical principle must genuinely explain the outcome; do not invent fake science or overstate certainty.
+5. **0.4s silence beat:** In "narration_directed", include exactly one [pause 0.4s] immediately before the decisive result, reveal, or counterintuitive move. The music and ambience must fully cut out for that beat; no dialogue or SFX may overlap. In "narration_plain", include no pause tag or stage direction. Do not use the silence as a substitute for building tension.
+6. **Everyday explanation:** After the reveal, explain the real concept plainly and use one simple analogy a 10-year-old can picture. Name the physical principle once. Keep the analogy accurate.
+7. **Earned ending:** End on a punchy line of fewer than 12 words. No verbal like/subscribe/comment CTA in "narration_plain".
+8. **Human comment hook:** Use "first_comment" to invite viewers to suggest a real-world problem, strange design, or physics challenge for Kiggy to test next.
+
+Before returning, verify that exactly one primary structure is clearly driving the episode; its beats are present; the physical constraint or shared objective is unambiguous; the stress test is fair; and the outcome is caused by the stated physics.
 
 # DAILY UNIQUENESS & VISUAL THEME
 - Assigned visual theme preset: {json.dumps(theme_summary)}
