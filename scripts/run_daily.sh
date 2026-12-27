@@ -31,11 +31,11 @@ mkdir -p "$ASSET_PUBLIC_DIR"
 rm -f "$ASSET_PUBLIC_DIR/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
 HOOK_BACKDROP="episode-assets/backdrop_hook.svg"
 REVEAL_BACKDROP="episode-assets/backdrop_reveal.svg"
-if [[ -s "$BUILD_DIR/assets/backdrop_hook.png" ]]; then
+if [[ "${ENABLE_AI_ASSETS:-0}" == "1" && -s "$BUILD_DIR/assets/backdrop_hook.png" ]]; then
   cp "$BUILD_DIR/assets/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_hook.png"
   HOOK_BACKDROP="episode-assets/backdrop_hook.png"
 fi
-if [[ -s "$BUILD_DIR/assets/backdrop_reveal.png" ]]; then
+if [[ "${ENABLE_AI_ASSETS:-0}" == "1" && -s "$BUILD_DIR/assets/backdrop_reveal.png" ]]; then
   cp "$BUILD_DIR/assets/backdrop_reveal.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
   REVEAL_BACKDROP="episode-assets/backdrop_reveal.png"
 fi
@@ -48,7 +48,7 @@ TTS_PITCH="${EDGE_TTS_PITCH:-+0Hz}"
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
 # Use full generated story & mood from episode.json when available (>= 25 words, non-placeholder)
 SCRIPT_TEXT="$(python3 -c "
-import json, sys
+import json, os, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 if p.exists():
@@ -58,7 +58,7 @@ if p.exists():
         print(txt)
 " "$BUILD_DIR/episode.json")"
 MUSIC_MOOD="$(python3 -c "
-import json, sys
+import json, os, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 mood = 'curious'
@@ -97,7 +97,7 @@ echo "==> [4/5] Rendering Remotion vertical Short (12fps fast -> 1080x1920 @ 30f
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
 RAW_MP4="$RENDER_DIR/raw_12fps.mp4"
 PROPS_JSON="$(python3 -c "
-import json, sys
+import json, os, sys
 from pathlib import Path
 p = Path(sys.argv[1])
 props = {}
