@@ -2,7 +2,7 @@
 // Follows LOOK_MOTION.md: dead still between accents, wind-up -> fast move -> hold (act()), face changes on 1 frame.
 import { getInputProps } from 'remotion';
 import { CharSpec, Hat, Prop, FEET, PX } from './draw';
-import { PIP } from './chars';
+import { KIGGY } from './chars';
 import { T, V3, shotNo, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
 
 export type Actor = {
@@ -167,7 +167,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         facing: 1,
         ground: true,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'intent', { look: 0.45 }],
             [T.smashed, 'smug', { look: 0.55, brow: 0.35 }],
@@ -223,7 +223,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         facing: 1,
         ground: true,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'smug', { look: 0.2 }],
             [T.ruin, 'puzzled', { look: 0.1 }],
@@ -287,7 +287,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ground: true,
         s: 0.94,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'intent', { look: 0.65 }],
             [T.giant, 'deadpan', { look: 0.72, brow: -0.25 }],
@@ -323,7 +323,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ground: true,
         s: 0.94,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'intent', { look: 0.65 }],
             [T.trap, 'shock', { look: 0.65 }],
@@ -364,7 +364,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ground: true,
         s: 0.94,
         spec: mix(
-          PIP,
+          KIGGY,
           beats(t, [
             [0, 'smug', { look: 0.4 }],
             [T.longer, 'grin', { look: 0.5 }],
