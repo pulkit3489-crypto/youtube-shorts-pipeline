@@ -3,6 +3,7 @@
 import { getInputProps } from 'remotion';
 import { CharSpec, Hat, Prop, FEET, PX } from './draw';
 import { KIGGY } from './chars';
+import { getShotAssetSpecifications } from './shotAssets';
 import { T, V3, shotNo, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
 
 export type Actor = {
@@ -56,10 +57,30 @@ const safeHex = (val: string | undefined, fallback: string) => {
   return v.toUpperCase();
 };
 
-const buildNpcSpec = (idx: number): CharSpec => {
+const buildNpcSpec = (idx: number, t: number): CharSpec => {
   const props = typeof getInputProps === 'function' ? (getInputProps() as { npcCast?: NpcInput[] }) : {};
   const fb = DEFAULT_NPCS[idx];
-  const raw = props?.npcCast?.[idx] ?? {};
+  const assetCharacters = getShotAssetSpecifications(t)?.characters ?? [];
+  const role = ['authority', 'rival', 'crowd'][idx];
+  const described = assetCharacters.find((character) => {
+    const label = (character.name_or_role || '').toLowerCase();
+    return !/kiggy|hero|main character/.test(label) && label.includes(role);
+  }) ?? assetCharacters.filter((character) => !/kiggy|hero|main character/i.test(character.name_or_role || ''))[idx];
+  const description = [described?.appearance_and_proportions, described?.clothing_and_colors, described?.surface_texture, described?.style].filter(Boolean).join(' ').toLowerCase();
+  const namedColors: Record<string, string> = { red: '#B94747', blue: '#4169A1', navy: '#28344F', green: '#477C52', yellow: '#D5AC42', orange: '#C97936', purple: '#76518E', brown: '#76513B', black: '#30313A', white: '#E8E5DC', grey: '#777D86', gray: '#777D86', teal: '#3C8885' };
+  const hexColors = description.match(/#[0-9a-f]{6}/gi) ?? [];
+  const colorWords = Object.keys(namedColors).filter((name) => new RegExp('\\\\b' + name + '\\\\b').test(description)).map((name) => namedColors[name]);
+  const inferredColors = hexColors.length ? hexColors : colorWords;
+  const inferredOutfit = ALLOWED_OUTFITS.has((description.match(/\\b(suit|tweed|uniform|apron|overalls|tunic|waiter|sport|lady|gent|doctor|sweeper)\\b/) || [])[1] || '') ? (description.match(/\\b(suit|tweed|uniform|apron|overalls|tunic|waiter|sport|lady|gent|doctor|sweeper)\\b/) || [])[1] : undefined;
+  const assetNpc: NpcInput = described ? {
+    coat: inferredColors[0],
+    accent: inferredColors[1],
+    trousers: inferredColors[2],
+    outfit: inferredOutfit,
+    glasses: /glasses|spectacles/.test(description) || undefined,
+    mustache: /mustache|moustache/.test(description) || undefined,
+  } : {};
+  const raw = { ...assetNpc, ...(props?.npcCast?.[idx] ?? {}) };
   const outfitRaw = (raw.outfit || fb.outfit).toLowerCase();
   const outfit = (ALLOWED_OUTFITS.has(outfitRaw) ? outfitRaw : fb.outfit) as CharSpec['outfit'];
   const hatRaw = (raw.hat || fb.hat).toLowerCase();
@@ -151,9 +172,9 @@ export function castAt(t: number, _cam: V3): Actor[] {
   const n = shotNo(t);
   const out: Actor[] = [];
   const id = (name: string) => name + n;
-  const AUTH = buildNpcSpec(0);
-  const RIVAL = buildNpcSpec(1);
-  const CROWD = buildNpcSpec(2);
+  const AUTH = buildNpcSpec(0, t);
+  const RIVAL = buildNpcSpec(1, t);
+  const CROWD = buildNpcSpec(2, t);
   const kiggyTool = resolveKiggyTool();
 
   switch (n) {
