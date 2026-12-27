@@ -64,7 +64,16 @@ Mandatory beat sequence:
 - Put inline `[emotion]` direction in `narration_directed` (for ElevenLabs v3).
 - Put timestamp markers, camera angles, lighting shifts (`day` / `tunnel` / `shop`), X-ray/cross-section visual cues, `kiggy_mood`, and `npc_outfit` inside `shots[]`.
 
-## 7. Voice, Captions & Channel Rules
+## 7. Scene-by-Scene Asset Specifications (Mandatory)
+- Every generated shot must include an `asset_specifications` object covering **every visible background/environment, character, and prop/object** in that shot.
+- For backgrounds: describe layout, depth layers, dominant colors, visual style, materials/textures, lighting and distinctive environmental details.
+- For characters: identify each character by name/role; specify appearance/proportions, clothing and exact color cues, stylized surface texture, pose/expression and screen position. Keep Kiggy's master-reference identity and outfit locked (no leaf, no cap); keep NPCs distinct.
+- For props/objects: specify shape, dimensions/relative scale, colors, material/texture, condition, placement and motion.
+- Use consistent descriptions for recurring assets across shots; record only genuine changes in pose, condition, lighting or placement. Avoid vague descriptions and don't omit small but story-relevant elements.
+- Keep the visual language cohesive: stylized Roblox-like 3D/2.5D animation, never photorealistic humans. These specifications are render guidance, not spoken narration.
+- JSON shape per shot: `asset_specifications: { background: {...}, characters: [...], objects: [...] }`.
+
+## 8. Voice, Captions & Channel Rules
 - **Narrator:** Free Edge TTS `en-US-DavisNeural` (`--rate=+20% --pitch=+0Hz`) or commercially licensed ElevenLabs voice.
 - **Audio mix:** Crisp voice + subtle dark low drone bed (`-26 dB`), normalized to **`-14 LUFS`** (`<= -1 dBTP`).
 - **Captions:** Centered **1-word bold white** text with thick black outline (`Video.tsx`, `top: 1150`) synced via `words.json`; export `.srt` (4-word chunks) for YouTube `captions.insert`.
@@ -72,7 +81,7 @@ Mandatory beat sequence:
 - Publishing cadence: daily `03:30 UTC` (**9:00 AM IST**) + random **5–15 min** `publishAt` jitter (only when `privacy=public`).
 - Delayed comments: `first_comment` waits **3–10 min**; viewer comment replies wait **>= 60 min** (max 10/run).
 
-## 8. Reference-Video Camera, Lighting & Companion Skills
+## 9. Reference-Video Camera, Lighting & Companion Skills
 Follow `REFERENCE_VIDEO_PLAYBOOK.md` when populating `shots[]`:
 - **Camera angle archetypes (1 clear job per shot):** `establishing_wide` (deep vanishing point), `low_angle_hero` (scale), `top_down_diagram` (cutaway/isolated physics), `split_comparison` (`A | B` instant contrast), `cockpit_ots_pov` (face 40–60% on tension/shock), `whip_pan_blur` (scene jump), `micro_detail` (cause-and-effect close-up).
 - **3-act lighting arc (never flat daylight start-to-end):** Act 1 crisp `day` → Act 2 warm `dusk` / `storm` / cold overcast → Act 3 dark `night` / `shop` with **1 strong practical or rim light** for the reveal.
