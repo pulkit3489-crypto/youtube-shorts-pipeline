@@ -13,7 +13,9 @@ import os
 import re
 import sys
 import urllib.request
+from urllib.error import HTTPError, URLError
 from pathlib import Path
+import time
 
 ROOT = Path(__file__).resolve().parent.parent
 TOPICS_PATH = ROOT / "topics.json"
@@ -338,13 +340,42 @@ def clean_narration_plain(text: str) -> str:
     return cleaned
 
 
+def _request_json_with_retry(request, timeout: int, retries: int = 4) -> dict:
+    """Make a JSON HTTP request with bounded exponential backoff for transient failures."""
+    last_error = None
+    retryable_statuses = {408, 409, 425, 429, 500, 502, 503, 504}
+    for attempt in range(retries):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                payload = response.read().decode("utf-8")
+            data = json.loads(payload)
+            if not isinstance(data, dict):
+                raise ValueError("API returned JSON that was not an object.")
+            return data
+        except HTTPError as exc:
+            last_error = exc
+            if exc.code not in retryable_statuses or attempt == retries - 1:
+                raise
+        except (URLError, TimeoutError, OSError, json.JSONDecodeError, UnicodeDecodeError, ValueError) as exc:
+            last_error = exc
+            if attempt == retries - 1:
+                raise
+        delay = min(8, 2 ** attempt)
+        print(
+            f"WARN: transient Gemini request failure ({type(last_error).__name__}); "
+            f"retrying in {delay}s ({attempt + 1}/{retries - 1}).",
+            file=sys.stderr,
+        )
+        time.sleep(delay)
+    raise RuntimeError(f"Gemini request failed after retries: {last_error}")
+
+
 def discover_flash_model(api_key: str) -> list[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
     try:
-        with urllib.request.urlopen(url, timeout=30) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        data = _request_json_with_retry(url, timeout=30)
     except Exception as exc:
-        print(f"WARN: Gemini ListModels failed: {type(exc).__name__}", file=sys.stderr)
+        print(f"WARN: Gemini ListModels failed after retries: {type(exc).__name__}", file=sys.stderr)
         return []
     candidates = []
     for m in data.get("models", []):
@@ -369,20 +400,35 @@ def discover_flash_model(api_key: str) -> list[str]:
     return (stable + lites)[:4]
 
 
-def _parse_json_object(raw: str) -> dict:
-    """Parse a JSON object even if a model wraps it in markdown fences or extra prose."""
+def _parse_json_object(raw: str, required_keys: tuple[str, ...] = ()) -> dict:
+    """Parse model JSON safely and reject non-object, empty, or incomplete responses."""
     text = (raw or "").strip()
+    if not text:
+        raise ValueError("Model returned an empty response.")
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text, flags=re.IGNORECASE)
         text = re.sub(r"\s*```$", "", text).strip()
-    try:
-        return json.loads(text)
-    except json.JSONDecodeError:
-        start = text.find("{")
-        end = text.rfind("}")
-        if start != -1 and end > start:
-            return json.loads(text[start : end + 1])
-        raise
+
+    decoder = json.JSONDecoder()
+    parsed = None
+    errors = []
+    # Accept a JSON object surrounded by harmless prose, but never use a greedy brace slice.
+    for match in re.finditer(r"\{", text):
+        try:
+            candidate, _ = decoder.raw_decode(text[match.start():])
+        except json.JSONDecodeError as exc:
+            errors.append(exc)
+            continue
+        if isinstance(candidate, dict):
+            parsed = candidate
+            break
+    if not isinstance(parsed, dict) or not parsed:
+        detail = f" ({errors[-1]})" if errors else ""
+        raise ValueError(f"Model response did not contain a valid non-empty JSON object{detail}.")
+    missing = [key for key in required_keys if key not in parsed]
+    if missing:
+        raise ValueError(f"Model JSON is missing required field(s): {', '.join(missing)}.")
+    return parsed
 
 
 def _post_gemini(
@@ -414,9 +460,15 @@ def _post_gemini(
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return data["candidates"][0]["content"]["parts"][0]["text"]
+        data = _request_json_with_retry(req, timeout=timeout)
+        try:
+            parts = data["candidates"][0]["content"]["parts"]
+            response_text = next(part["text"] for part in parts if isinstance(part, dict) and isinstance(part.get("text"), str))
+        except (KeyError, IndexError, TypeError, StopIteration) as exc:
+            raise ValueError("Gemini response is missing candidates[0].content.parts[].text.") from exc
+        if not response_text.strip():
+            raise ValueError("Gemini returned an empty text candidate.")
+        return response_text
 
     try:
         return _send(include_thinking=True)
@@ -433,9 +485,6 @@ def call_gemini(
     max_output_tokens: int = 8192,
     timeout: int = 55,
 ) -> str:
-    import time
-    from urllib.error import HTTPError
-
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
@@ -447,29 +496,18 @@ def call_gemini(
         if candidate in tried:
             continue
         tried.append(candidate)
-        # Fast failover (2 attempts, max 3s sleep) saves ~4-5 min of GitHub Actions quota on 429/503.
-        for attempt, delay in enumerate((0, 3)):
-            if delay:
-                time.sleep(delay)
-            try:
-                print(f"Trying Gemini model: {candidate} (attempt {attempt + 1})", file=sys.stderr)
-                return _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
-            except HTTPError as err:
-                last_err = err
-                if err.code in (404, 429):
-                    print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code}; switching model.", file=sys.stderr)
-                    break
-                if err.code in (500, 502, 503, 504):
-                    print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code}; retrying/switching.", file=sys.stderr)
-                    if attempt == 1:
-                        break
-                    continue
-                raise
-            except (TimeoutError, OSError) as err:
-                last_err = err
-                print(f"WARN: Gemini model '{candidate}' timed out ({err}); switching.", file=sys.stderr)
-                if attempt == 1:
-                    break
+        try:
+            print(f"Trying Gemini model: {candidate} (with bounded exponential-backoff retries)", file=sys.stderr)
+            return _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
+        except HTTPError as err:
+            last_err = err
+            if err.code in (404, 429, 500, 502, 503, 504):
+                print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code} after retries; switching model.", file=sys.stderr)
+                continue
+            raise
+        except (TimeoutError, OSError, URLError, ValueError) as err:
+            last_err = err
+            print(f"WARN: Gemini model '{candidate}' failed ({type(err).__name__}); switching model.", file=sys.stderr)
     raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {last_err}).")
 
 
@@ -698,7 +736,7 @@ Return STRICT JSON with keys:
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
 - "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
   {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
-- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {"background": object, "characters": array, "objects": array}}}
+- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
 - "ro_studio_lua_notes": concise scene & camera spec
 """
@@ -927,7 +965,24 @@ Return STRICT JSON with keys:
 - "chapters_plan": array of EXACTLY {num_chapters} objects {{"chapter": int, "title": str, "setting": str, "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}, "beat_goal": str, "cliffhanger_or_turn": str}}
 - "honesty_note": list separating real facts vs dramatized framing
 """
-    outline = _parse_json_object(call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75))
+    try:
+        outline = _parse_json_object(
+            call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75),
+            required_keys=("title", "chapters_plan", "character_sheets"),
+        )
+        if not isinstance(outline["chapters_plan"], list):
+            raise ValueError("Longform outline 'chapters_plan' must be an array.")
+        if not isinstance(outline["character_sheets"], list):
+            raise ValueError("Longform outline 'character_sheets' must be an array.")
+        if not isinstance(outline["title"], str) or not outline["title"].strip():
+            raise ValueError("Longform outline 'title' must be a non-empty string.")
+    except Exception as exc:
+        print(f"WARN: Longform outline failed validation ({type(exc).__name__}: {exc}); using a safe chapter plan.", file=sys.stderr)
+        outline = {
+            "title": str(topic.get("title") or "Kiggy's Physics Challenge"),
+            "character_sheets": [],
+            "chapters_plan": [],
+        }
     char_sheets = outline.get("character_sheets") or []
     plan = (outline.get("chapters_plan") or [])[:num_chapters]
     while len(plan) < num_chapters:
@@ -983,8 +1038,13 @@ Return STRICT JSON:
 - "narration_plain": full spoken text (~{words_per_chapter} words)
 """
         try:
-            ch_data = _parse_json_object(call_gemini(ch_prompt, model=model, max_output_tokens=8192, timeout=90))
-            plain = clean_narration_plain(str(ch_data.get("narration_plain") or ""))
+            ch_data = _parse_json_object(
+                call_gemini(ch_prompt, model=model, max_output_tokens=8192, timeout=90),
+                required_keys=("title", "narration_plain", "recap"),
+            )
+            if not isinstance(ch_data["narration_plain"], str) or not ch_data["narration_plain"].strip():
+                raise ValueError(f"Longform chapter {ch_num} has empty or invalid narration_plain.")
+            plain = clean_narration_plain(ch_data["narration_plain"])
             recap = str(ch_data.get("recap") or ch.get("beat_goal") or "")
             ch_mood = pick_music_mood(topic, track, ch_data.get("music_mood") or ch.get("music_mood"))
             ch_title = str(ch_data.get("title") or ch.get("title") or f"Chapter {ch_num}")
@@ -1243,7 +1303,18 @@ def main() -> int:
                 max_output_tokens=8192,
                 timeout=55,
             )
-            episode = _parse_json_object(raw)
+            episode = _parse_json_object(
+                raw,
+                required_keys=("title", "narration_plain", "narration_directed"),
+            )
+            if not isinstance(episode.get("title"), str) or not episode["title"].strip():
+                raise ValueError("Model JSON field 'title' must be a non-empty string.")
+            if not isinstance(episode.get("narration_plain"), str) or not episode["narration_plain"].strip():
+                raise ValueError("Model JSON field 'narration_plain' must be a non-empty string.")
+            if not isinstance(episode.get("narration_directed"), str) or not episode["narration_directed"].strip():
+                raise ValueError("Model JSON field 'narration_directed' must be a non-empty string.")
+            if "shots" in episode and not isinstance(episode["shots"], list):
+                raise ValueError("Model JSON field 'shots' must be an array.")
             episode["id"] = topic["id"]
             episode["track"] = track
             episode["music_mood"] = pick_music_mood(topic, track, episode.get("music_mood"))
