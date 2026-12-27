@@ -329,6 +329,117 @@ def select_daily_theme(slot: int | None = None, now_utc: dt.datetime | None = No
     return THEME_PRESETS[slot % len(THEME_PRESETS)]
 
 
+STORYTELLING_STYLES: list[dict] = [
+    {
+        "id": "investigative_mystery",
+        "label": "Forensic Mystery",
+        "tracks": ("physics", "weird_rules"),
+        "narrative_lens": "Unfold the episode like a crisp clue-by-clue investigation where one physical anomaly or rule crack exposes the truth.",
+        "opening_hook_style": "Open directly on a puzzling clue, broken readout, or impossible aftermath that begs 'how did that happen?'",
+        "pacing_rhythm": "Steady curiosity → false lead eliminated → sharp clue discovery → decisive reveal.",
+        "dialogue_flavor": "Short observational questions, skeptical double-takes, and understated realizations.",
+        "visual_motif": "Close-ups on evidence marks, gauges, chalk diagrams, or overlooked small details.",
+    },
+    {
+        "id": "ticking_clock_race",
+        "label": "Ticking Clock",
+        "tracks": ("physics", "weird_rules"),
+        "narrative_lens": "Frame every beat as a shrinking countdown where delay, hesitation, or wasted effort causes immediate visible cost.",
+        "opening_hook_style": "Open mid-countdown with a hard deadline, warning signal, or collapsing window of time.",
+        "pacing_rhythm": "Urgent brisk beats that shorten as the deadline closes in, then a crisp dead-stop pause before the turn.",
+        "dialogue_flavor": "Clipped, practical exchanges under pressure; zero rambling explanations.",
+        "visual_motif": "Timers, rising tide/load lines, narrowing gaps, and rapid reaction cuts.",
+    },
+    {
+        "id": "underdog_workshop",
+        "label": "Underdog Workshop",
+        "tracks": ("physics", "weird_rules"),
+        "narrative_lens": "Contrast a flashy, expensive, over-engineered approach with Kiggy's scrappy, unexpectedly smart minimal fix.",
+        "opening_hook_style": "Open on the crowd admiring the gleaming conventional solution while laughing off Kiggy's odd setup.",
+        "pacing_rhythm": "Confidence gap → staged stress test → shiny method cracks → quiet underdog reversal.",
+        "dialogue_flavor": "Polished boasting from the rival contrasted with dry, calm two-word answers from Kiggy.",
+        "visual_motif": "Side-by-side split staging comparing complex glossy gear against one clever simple shape.",
+    },
+    {
+        "id": "public_trial",
+        "label": "Public Trial",
+        "tracks": ("physics", "weird_rules"),
+        "narrative_lens": "Stage the conflict like a live civic hearing or community challenge where witnesses weigh competing claims until the live test renders the verdict.",
+        "opening_hook_style": "Open on an accusation, contested bet, or public rule ruling with witnesses already taking sides.",
+        "pacing_rhythm": "Claim → counter-claim → witness murmur → live demonstration verdict.",
+        "dialogue_flavor": "Formal authority verdicts undercut by sharp witness remarks and honest crowd reactions.",
+        "visual_motif": "Wide crowd framing, authority podium/board, and a clear center stage where the truth plays out.",
+    },
+    {
+        "id": "field_expedition",
+        "label": "Storm & Field Test",
+        "tracks": ("physics", "weird_rules"),
+        "narrative_lens": "Treat the environment itself (wind, heat, water, terrain, or civic rule enforcement) as an unforgiving opponent that forces honesty.",
+        "opening_hook_style": "Open inside active environmental stress—gusts, rising water, heat shimmer, or a harsh rule kicking in.",
+        "pacing_rhythm": "Calm prep shattered by harsher waves/rounds until only the resilient idea stays standing.",
+        "dialogue_flavor": "Grounded, vivid sensory lines about force, sound, weight, and sudden silence.",
+        "visual_motif": "Dynamic weather/motion streaks, shifting shadows, and stressed props bending or vibrating.",
+    },
+    {
+        "id": "reverse_aftermath",
+        "label": "Aftermath First",
+        "tracks": ("physics", "weird_rules"),
+        "narrative_lens": "Flash the surprising end-state in the opening line, then snap right back to explain the chain of choices that made it inevitable.",
+        "opening_hook_style": "Open with the impossible-looking outcome already on screen, then jump straight into 'Here is the mistake that caused it.'",
+        "pacing_rhythm": "Bold visual shock → rewind into tight escalation → loop cleanly back to the payoff beat.",
+        "dialogue_flavor": "Tight narrator momentum paired with memorable one-line character reactions.",
+        "visual_motif": "Match-cut transition from final prop state back to the untouched starting setup.",
+    },
+    {
+        "id": "quiet_human_dilemma",
+        "label": "Quiet Human Dilemma",
+        "tracks": ("weird_rules",),
+        "narrative_lens": "Keep the scale intimate and emotionally resonant—one ordinary relationship or promise collides with the town's strange rule.",
+        "opening_hook_style": "Open on a small personal sacrifice or awkward choice that immediately reveals the rule's human price.",
+        "pacing_rhythm": "Gentle tension tightening into an unforgettable emotional or bittersweet turn.",
+        "dialogue_flavor": "Warm, honest, sparse dialogue where what characters hold back matters as much as what they say.",
+        "visual_motif": "Warm practical lighting, close-up eye-lines, and a recurring personal keepsake prop.",
+    },
+    {
+        "id": "myth_vs_measurement",
+        "label": "Myth vs Measurement",
+        "tracks": ("physics",),
+        "narrative_lens": "Pit confident textbook intuition or loud workshop superstition directly against a clean, undeniable live measurement.",
+        "opening_hook_style": "Open with someone declaring an 'obvious' rule that sounds 100% right—immediately followed by the measurement proving them wrong.",
+        "pacing_rhythm": "Intuition feels right → first test surprises everyone → second test confirms → simple analogy clicks.",
+        "dialogue_flavor": "Confident predictions turning into stunned silence and honest curiosity.",
+        "visual_motif": "High-contrast callout numbers, side-by-side arrow overlays, and unmistakable cause-and-effect motion.",
+    },
+]
+
+
+def select_storytelling_style(topic: dict, track: str = "physics", slot: int = 0) -> dict:
+    """Pick a rotating storytelling style lens compatible with the track so consecutive episodes vary."""
+    explicit = str(topic.get("storytelling_style") or "").strip().lower()
+    if explicit:
+        for style in STORYTELLING_STYLES:
+            if style["id"] == explicit:
+                return style
+    compatible = [s for s in STORYTELLING_STYLES if track in s["tracks"]] or STORYTELLING_STYLES
+    # Offset by track length parity so physics and weird_rules don't mirror each other on the same day.
+    offset = 0 if track == "physics" else 3
+    return compatible[(slot + offset) % len(compatible)]
+
+
+def _format_style_block(style: dict | None) -> str:
+    if not style:
+        return ""
+    return (
+        f"- **Selected Storytelling Style:** `{style['id']}` — **{style['label']}**\n"
+        f"- **Narrative Lens:** {style['narrative_lens']}\n"
+        f"- **Opening Hook Flavor:** {style['opening_hook_style']}\n"
+        f"- **Pacing Rhythm:** {style['pacing_rhythm']}\n"
+        f"- **Dialogue Flavor:** {style['dialogue_flavor']}\n"
+        f"- **Visual Motif:** {style['visual_motif']}\n"
+        "- Follow this storytelling lens naturally so this episode feels distinct from adjacent episodes."
+    )
+
+
 def clean_narration_plain(text: str) -> str:
     """Remove accidental inline timestamps, [emotion] tags, or (visual cues) so Edge TTS speaks only dialogue."""
     if not text:
@@ -571,6 +682,7 @@ def build_prompt(
     mode: str = "short",
     default_cast: list[dict] | None = None,
     track: str = "physics",
+    storytelling_style: dict | None = None,
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
@@ -578,6 +690,7 @@ def build_prompt(
         if t.get("id") != topic.get("id")
     ]
     theme_summary = {k: v for k, v in (theme or {}).items() if k in ("id", "label", "accent")}
+    style_block = _format_style_block(storytelling_style)
     cast_seed = default_cast or build_default_cast(topic)
     if mode == "longform":
         target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating tests before the final reveal)"
@@ -592,6 +705,9 @@ Track 2: **"Weird Rules"** (fictional 1-2 minute high-concept stories spanning c
 
 EPISODE MODE: {wr_spec}
 TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
+
+# DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
+{style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
 
 # REFERENCE GUIDELINE (TONE, STRUCTURE & PACING ONLY — ZERO PLOT REPETITION!)
 {WEIRD_RULES_REFERENCE_GUIDELINE}
@@ -670,6 +786,9 @@ Return STRICT JSON with keys:
 series "Looks Stupid. Works." starring the exact same recurring hero **Kiggy** and the exact same fast, curious, friendly human narrator voice.
 
 EPISODE MODE: {target_spec}
+
+# DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
+{style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
 
 # GOLD-STANDARD STORYTELLING BLUEPRINT — TWO STORY ENGINES
 Choose ONE primary structure below based on the selected real-physics topic. Do not mechanically combine them. Both must feel like a vivid, human story with a clear objective, escalating pressure, visible cause-and-effect, and a satisfying physics-led payoff. The physics must be real and accurately explained; fictional characters, dialogue, stakes, and staging may be dramatized.
@@ -881,12 +1000,15 @@ def generate_longform_episode(
     num_chapters: int,
     model: str,
     dry_run: bool = False,
+    storytelling_style: dict | None = None,
 ) -> dict:
     """Build a 1-hour (~9,500-10,500 word) chaptered script with deep character building starring Kiggy."""
     words_per_min = 160  # Natural long-form Edge TTS rate (+5%)
     total_target_words = target_minutes * words_per_min
     words_per_chapter = max(700, total_target_words // max(1, num_chapters))
     tone = str(topic.get("tone") or ("curious" if track == "physics" else "comedy")).lower()
+    style = storytelling_style or select_storytelling_style(topic, track=track, slot=slot)
+    style_block = _format_style_block(style)
 
     if dry_run:
         chapters = [
@@ -909,6 +1031,7 @@ def generate_longform_episode(
             "word_count": 0,
             "rotation_slot": slot,
             "visual_theme": theme,
+            "storytelling_style": style,
             "backdrop": default_backdrop,
             "npc_cast": default_cast,
             "signs": default_signs,
@@ -926,6 +1049,7 @@ def generate_longform_episode(
             "uniqueness_fingerprint": {
                 "track": track,
                 "tone": tone,
+                "storytelling_style": style["id"],
                 "chapters": num_chapters,
                 "target_minutes": target_minutes,
             },
@@ -945,6 +1069,9 @@ Design a COMPLETE {target_minutes}-minute ({num_chapters}-chapter, ~{words_per_c
 
 TRACK: {track} | TONE: {tone} | DEFAULT MUSIC MOOD: {default_mood}
 {rule_note}
+
+# DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
+{style_block}
 
 NARRATIVE TYPE (use as a flexible structure, never copy one example verbatim):
 - Never jump straight to the technical point — open Chapter 1 with a rich human backstory and **concrete high stakes/prize** (e.g., multi-year city contract, exclusive tender, flagship license, budget survival, reputation, or ticking crisis deadline — vary every episode!).
@@ -1017,6 +1144,7 @@ Return STRICT JSON with keys:
 
 TRACK: {track} | TARGET LENGTH: {words_per_chapter} spoken words (range {int(words_per_chapter * 0.9)}-{int(words_per_chapter * 1.1)} words — do NOT summarize, write full rich scenes, dialogue, pacing, sensory detail, and character growth!).
 CHAPTER MOOD: {ch.get('music_mood', default_mood)}
+STORYTELLING STYLE: {style['label']} — {style['narrative_lens']}
 {rule_note}
 
 CHARACTER BIBLE:
@@ -1089,6 +1217,7 @@ Return STRICT JSON:
         "word_count": total_words,
         "rotation_slot": slot,
         "visual_theme": theme,
+        "storytelling_style": style,
         "backdrop": default_backdrop,
         "npc_cast": default_cast,
         "signs": default_signs,
@@ -1103,6 +1232,7 @@ Return STRICT JSON:
         "uniqueness_fingerprint": {
             "track": track,
             "tone": tone,
+            "storytelling_style": style["id"],
             "chapters": len(chapters),
             "target_minutes": target_minutes,
             "word_count": total_words,
@@ -1243,6 +1373,7 @@ def main() -> int:
     )
     default_scene_assets = build_default_scene_assets(topic, default_backdrop)
 
+    storytelling_style = select_storytelling_style(topic, track=track, slot=slot)
     fallback_fingerprint = {
         "track": track,
         "setting": f"{topic.get('id', 'unknown')} ({default_backdrop})",
@@ -1250,6 +1381,7 @@ def main() -> int:
         "rival": default_cast[1]["name"],
         "wager_or_stakes": topic.get("stakes") or topic.get("looks_wrong", ""),
         "tone": topic.get("tone") or "curious",
+        "storytelling_style": storytelling_style["id"],
         "hook_formula": topic.get("hook_formula", ""),
     }
 
@@ -1272,6 +1404,7 @@ def main() -> int:
             num_chapters=max(3, args.chapters),
             model=model,
             dry_run=args.dry_run,
+            storytelling_style=storytelling_style,
         )
     elif args.dry_run:
         episode = {
@@ -1281,6 +1414,7 @@ def main() -> int:
             "mode": args.mode,
             "rotation_slot": slot,
             "visual_theme": theme,
+            "storytelling_style": storytelling_style,
             "backdrop": default_backdrop,
             "scene_assets": default_scene_assets,
             "npc_cast": default_cast,
@@ -1310,6 +1444,7 @@ def main() -> int:
                     mode=args.mode,
                     default_cast=default_cast,
                     track=track,
+                    storytelling_style=storytelling_style,
                 ),
                 model=model,
                 max_output_tokens=8192,
@@ -1333,6 +1468,7 @@ def main() -> int:
             episode["mode"] = args.mode
             episode["rotation_slot"] = slot
             episode["visual_theme"] = theme
+            episode["storytelling_style"] = storytelling_style
             episode["npc_cast"] = sanitize_npc_cast(episode.get("npc_cast"), default_cast)
             rival_name = episode["npc_cast"][1]["name"]
             episode["signs"] = sanitize_signs(episode.get("signs"), build_default_signs(topic, rival_name=rival_name, track=track))
@@ -1356,6 +1492,7 @@ def main() -> int:
                 "mode": args.mode,
                 "rotation_slot": slot,
                 "visual_theme": theme,
+                "storytelling_style": storytelling_style,
                 "backdrop": default_backdrop,
                 "scene_assets": default_scene_assets,
                 "npc_cast": default_cast,

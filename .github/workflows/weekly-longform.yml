@@ -66,6 +66,9 @@ jobs:
           if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
           if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
           python3 -u scripts/generate_episode.py "${GEN_ARGS[@]}"
+          python3 -u scripts/make_longform_thumbnail.py \
+            --episode-json build/weekly_longform/episode.json \
+            --out build/weekly_longform/thumbnail.jpg
           MUSIC_MOOD="$(python3 -c "
           import json
           d = json.load(open('build/weekly_longform/episode.json', encoding='utf-8'))
