@@ -340,10 +340,16 @@ def clean_narration_plain(text: str) -> str:
     return cleaned
 
 
-def _request_json_with_retry(request, timeout: int, retries: int = 4) -> dict:
+def _request_json_with_retry(
+    request,
+    timeout: int,
+    retries: int = 4,
+    retryable_statuses: set[int] | None = None,
+) -> dict:
     """Make a JSON HTTP request with bounded exponential backoff for transient failures."""
     last_error = None
-    retryable_statuses = {408, 409, 425, 429, 500, 502, 503, 504}
+    if retryable_statuses is None:
+        retryable_statuses = {408, 409, 425, 429, 500, 502, 503, 504}
     for attempt in range(retries):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -460,7 +466,13 @@ def _post_gemini(
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        data = _request_json_with_retry(req, timeout=timeout)
+        data = _request_json_with_retry(
+            req,
+            timeout=timeout,
+            retries=2,
+            # Exclude 429 so per-model quota exhaustion switches immediately to the next model.
+            retryable_statuses={408, 409, 425, 500, 502, 503, 504},
+        )
         try:
             parts = data["candidates"][0]["content"]["parts"]
             response_text = next(part["text"] for part in parts if isinstance(part, dict) and isinstance(part.get("text"), str))
@@ -481,7 +493,7 @@ def _post_gemini(
 
 def call_gemini(
     prompt: str,
-    model: str = "gemini-2.5-flash",
+    model: str = "",
     max_output_tokens: int = 8192,
     timeout: int = 55,
 ) -> str:
@@ -490,7 +502,7 @@ def call_gemini(
         raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
     tried = []
     discovered = discover_flash_model(api_key)
-    candidates = [c for c in [*discovered, model, "gemini-flash-latest", "gemini-2.0-flash"] if c]
+    candidates = [c for c in [*discovered, model, "gemini-flash-latest"] if c]
     last_err = None
     for candidate in candidates:
         if candidate in tried:
@@ -502,7 +514,7 @@ def call_gemini(
         except HTTPError as err:
             last_err = err
             if err.code in (404, 429, 500, 502, 503, 504):
-                print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code} after retries; switching model.", file=sys.stderr)
+                print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code}; switching model.", file=sys.stderr)
                 continue
             raise
         except (TimeoutError, OSError, URLError, ValueError) as err:
@@ -1242,7 +1254,7 @@ def main() -> int:
     }
 
     if args.mode == "longform":
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+        model = os.environ.get("GEMINI_MODEL", "").strip()
         episode = generate_longform_episode(
             topic=topic,
             brand=brand,
@@ -1285,7 +1297,7 @@ def main() -> int:
             "topic": topic,
         }
     else:
-        model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+        model = os.environ.get("GEMINI_MODEL", "").strip()
         try:
             raw = call_gemini(
                 build_prompt(

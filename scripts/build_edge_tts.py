@@ -49,11 +49,12 @@ def align_words(script_tokens: list[str], events: list[dict], total_dur: float) 
 
 
 async def synthesize(text: str, voice: str, rate: str, pitch: str, mp3_path: Path) -> list[dict]:
-    fallback_voices = [voice, voice, "en-US-GuyNeural" if voice != "en-US-GuyNeural" else "en-US-DavisNeural"]
+    alt_voice = "en-US-GuyNeural" if voice != "en-US-GuyNeural" else "en-US-DavisNeural"
+    # On ConnectionClosedBeforeAudio, fail over quickly to the alternate voice instead of
+    # retrying the same failing voice with long sleeps.
+    voice_plan = [voice, alt_voice, alt_voice]
     last_err: Exception | None = None
-    for attempt, chosen_voice in enumerate(fallback_voices, start=1):
-        if attempt > 1:
-            await asyncio.sleep(2.5 * attempt)
+    for attempt, chosen_voice in enumerate(voice_plan, start=1):
         try:
             comm = edge_tts.Communicate(text, voice=chosen_voice, rate=rate, pitch=pitch, boundary="WordBoundary")
             events = []
@@ -68,13 +69,21 @@ async def synthesize(text: str, voice: str, rate: str, pitch: str, mp3_path: Pat
                         events.append({"w": chunk["text"], "s": s, "e": s + d})
             if mp3_path.exists() and mp3_path.stat().st_size > 1000:
                 if chosen_voice != voice:
-                    print(f"WARN: Edge TTS fell back to voice '{chosen_voice}' after retry.", flush=True)
+                    print(f"WARN: Edge TTS fell back to voice '{chosen_voice}' after attempt {attempt - 1}.", flush=True)
                 return events
             raise RuntimeError("Edge TTS returned empty audio stream.")
         except Exception as exc:
             last_err = exc
-            print(f"WARN: Edge TTS attempt {attempt}/{len(fallback_voices)} ({chosen_voice}) failed: {type(exc).__name__}", flush=True)
-    raise RuntimeError(f"Edge TTS failed after {len(fallback_voices)} attempts: {last_err}")
+            if mp3_path.exists():
+                mp3_path.unlink(missing_ok=True)
+            err_name = type(exc).__name__
+            print(f"WARN: Edge TTS attempt {attempt}/{len(voice_plan)} ({chosen_voice}) failed: {err_name}", flush=True)
+            if attempt < len(voice_plan):
+                next_voice = voice_plan[attempt]
+                # Fast failover when switching voices or on ConnectionClosedBeforeAudio; short backoff on same-voice retry.
+                delay = 0.5 if (next_voice != chosen_voice or "ConnectionClosed" in err_name) else 2.0
+                await asyncio.sleep(delay)
+    raise RuntimeError(f"Edge TTS failed after {len(voice_plan)} attempts: {last_err}")
 
 
 def ffprobe_duration(path: Path) -> float:

@@ -71,7 +71,7 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
         raise RuntimeError("Missing GEMINI_API_KEY.")
-    preferred = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+    preferred = os.environ.get("GEMINI_MODEL", "").strip()
     prompt = (
         "Write one short, friendly, natural YouTube reply (max 20 words, no hashtags, "
         "no emojis overload, no promotional pitch, never claim to be human) to a viewer "
@@ -83,7 +83,7 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.6, "maxOutputTokens": 80},
     }
-    candidates = [preferred, "gemini-flash-latest"]
+    candidates = [c for c in (preferred, "gemini-flash-latest") if c]
     for i in range(len(candidates) + 1):
         if i == len(candidates):
             try:
@@ -124,9 +124,10 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
                     data = json.loads(resp.read().decode("utf-8"))
                 return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
             except HTTPError as err:
-                if err.code == 404:
+                if err.code in (404, 429):
+                    print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; switching model.")
                     break
-                if err.code in (429, 500, 502, 503, 504) and attempt == 0:
+                if err.code in (500, 502, 503, 504) and attempt == 0:
                     time.sleep(3)
                     continue
                 print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; skipping.")
