@@ -13,6 +13,7 @@ import { World, fxLights } from './world';
 import { setRimLights, lightSide } from './rimcard';
 import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
+import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
 
 const sunTarget = new THREE.Object3D();
 const Setup: React.FC<{ t: number; background?: THREE.Texture | null }> = ({ t, background }) => {
@@ -91,6 +92,8 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   setFrame(frame);
   setLook('locked', false);
   const pal = palette(t), c = camAt(t), n = shotNo(t), tod = todOf(n);
+  const assetSpec = getShotAssetSpecifications(t);
+  const gradientColors = getBackdropGradientColors(assetSpec);
   const backdropTexture = n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null;
   const useBackdrop = n === 1 || n === 3;
   const camV = new THREE.Vector3(...c.p), lookV = new THREE.Vector3(...c.l);
@@ -124,8 +127,8 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}
         shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.0} shadow-camera-near={0.05} shadow-camera-far={40} />)}
       <World t={t} cam={c.p} actors={actors} hideSky={useBackdrop} />
-      {!backdropTexture && n === 1 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top="#3978B5" horizon="#B8D9DF" bottom="#D7B58A" /> : null}
-      {!backdropTexture && n === 3 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top="#172B5B" horizon="#3B83A1" bottom="#D18A54" /> : null}
+      {!backdropTexture && n === 1 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#3978B5"} horizon={gradientColors?.[1] ?? "#B8D9DF"} bottom={gradientColors?.[2] ?? "#D7B58A"} /> : null}
+      {!backdropTexture && n === 3 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#172B5B"} horizon={gradientColors?.[1] ?? "#3B83A1"} bottom={gradientColors?.[2] ?? "#D18A54"} /> : null}
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
       {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}

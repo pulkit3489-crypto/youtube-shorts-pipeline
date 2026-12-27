@@ -113,6 +113,8 @@ if p.exists():
         props['backdrop'] = d['backdrop']
     if d.get('scene_assets'):
         props['sceneAssets'] = d['scene_assets']
+    if isinstance(d.get('shots'), list):
+        props['shots'] = d['shots']
     if d.get('id'):
         props['episodeId'] = d['id']
     if d.get('rotation_slot') is not None:
