@@ -82,6 +82,7 @@ def main() -> int:
     ap.add_argument("--video", required=True, help="Path to 1080x1920 MP4")
     ap.add_argument("--episode-json", required=True, help="Path to episode.json metadata")
     ap.add_argument("--srt", help="Optional .srt closed-caption file")
+    ap.add_argument("--thumbnail", help="Optional JPEG/PNG cover thumbnail path (1280x720, <2 MB)")
     ap.add_argument("--privacy", default="private", choices=["private", "unlisted", "public"])
     ap.add_argument("--made-for-kids", action="store_true", default=False)
     ap.add_argument("--contains-synthetic-media", action="store_true", default=True)
@@ -226,6 +227,18 @@ def main() -> int:
                     wait = 2.0 * cap_attempt
                     print(f"WARN: Caption upload attempt {cap_attempt}/3 failed ({type(exc).__name__}); retrying in {wait:.0f}s...")
                     time.sleep(wait)
+
+    if args.thumbnail and Path(args.thumbnail).exists():
+        thumb_path = Path(args.thumbnail)
+        mime = "image/png" if thumb_path.suffix.lower() == ".png" else "image/jpeg"
+        try:
+            yt.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(str(thumb_path), mimetype=mime),
+            ).execute()
+            print(f"Uploaded thumbnail: {thumb_path}")
+        except Exception as exc:
+            print(f"WARN: Could not upload thumbnail ({type(exc).__name__}: {exc}). Video is already uploaded.")
 
     if first_comment:
         if effective_privacy == "private" and not publish_at:
