@@ -895,12 +895,12 @@ const WorkshopSet: React.FC = () => {
   );
 };
 
-export const World: React.FC<{ t: number; cam: V3; actors: Actor[] }> = ({ t, cam }) => {
+export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
   const tod = todOf(shotNo(t));
   return (
     <>
-      {tod === 'day' && <Sky t={t} cam={cam} />}
-      {tod === 'day' && <SunGlow t={t} cam={cam} />}
+      {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
+      {tod === 'day' && !hideSky && <SunGlow t={t} cam={cam} />}
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
       <GolfSet t={t} />
       <WindTunnelSet t={t} />
