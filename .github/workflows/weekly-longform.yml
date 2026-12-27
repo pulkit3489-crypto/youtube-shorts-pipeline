@@ -80,9 +80,9 @@ jobs:
           if [[ -s "$SCRIPT_FILE" ]] && ! grep -q "Dry-run placeholder" "$SCRIPT_FILE"; then
             python3 -u scripts/build_edge_tts.py \
               --text-file "$SCRIPT_FILE" \
-              --voice "${EDGE_TTS_VOICE:-en-US-AndrewNeural}" \
+              --voice "${EDGE_TTS_VOICE:-en-US-DavisNeural}" \
               --rate="+5%" \
-              --pitch="-2Hz" \
+              --pitch="+0Hz" \
               --mood="$MUSIC_MOOD" \
               --out-wav build/weekly_longform/longform_mix.wav \
               --out-words build/weekly_longform/words.json
