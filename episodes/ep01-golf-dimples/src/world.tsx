@@ -9,6 +9,7 @@ import type { Actor } from './cast';
 import { skyMaterial } from './nature';
 import { ct, glowTex } from './tex2';
 import { EpisodeProp, StressTestFx, normalizePropId, type SceneAssets, type GroundStyle, type StressFx, type HeroPropId } from './episodeProps';
+import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets } from './shotAssets';
 
 export type FxLight = { pos: V3; col: string; i: number };
 
@@ -57,15 +58,18 @@ const DEFAULT_GROUND_BY_BACKDROP: Record<string, GroundStyle> = {
 
 const resolveSceneAssets = (wp: WorldProps) => {
   const sa = wp.sceneAssets ?? {};
+  const assetSpec = getShotAssetSpecifications(0);
+  const inferredProp = inferHeroPropFromAssets(assetSpec);
+  const inferredGround = inferGroundStyleFromAssets(assetSpec);
   const backdrop = wp.backdrop || 'town';
-  const heroProp: HeroPropId = normalizePropId(sa.heroProp, 'dented_golf_ball');
+  const heroProp: HeroPropId = normalizePropId(sa.heroProp || inferredProp, 'dented_golf_ball');
   const nextProp: HeroPropId = normalizePropId(sa.nextProp, heroProp === 'dented_golf_ball' ? 'wooden_f1_plank' : 'dented_golf_ball');
   const previousProp: HeroPropId | null = sa.previousProp ? normalizePropId(sa.previousProp, 'dented_golf_ball') : null;
   const groundFallback: GroundStyle = heroProp === 'dented_golf_ball'
     ? 'fairway'
     : (DEFAULT_GROUND_BY_BACKDROP[backdrop] || 'fairway');
   const validGrounds = new Set<GroundStyle>(['fairway', 'asphalt', 'dock', 'runway', 'plaza', 'cobble', 'street']);
-  const groundStyle: GroundStyle = sa.groundStyle && validGrounds.has(sa.groundStyle) ? sa.groundStyle : groundFallback;
+  const groundStyle: GroundStyle = sa.groundStyle && validGrounds.has(sa.groundStyle) ? sa.groundStyle : (inferredGround && validGrounds.has(inferredGround as GroundStyle) ? inferredGround as GroundStyle : groundFallback);
   const validFx = new Set<StressFx>(['airflow', 'load', 'wave', 'electric', 'vibration', 'visibility']);
   const stressFx: StressFx = sa.stressFx && validFx.has(sa.stressFx) ? sa.stressFx : 'airflow';
   return { backdrop, heroProp, nextProp, previousProp, groundStyle, stressFx };
