@@ -451,6 +451,34 @@ def clean_narration_plain(text: str) -> str:
     return cleaned
 
 
+def _first_sentence(text: str) -> str:
+    cleaned = clean_narration_plain(text)
+    match = re.match(r"(.+?[.!?])(?:\s|$)", cleaned)
+    return match.group(1).strip() if match else cleaned
+
+
+def valid_opening_hook(hook: str, narration: str, max_words: int = 12) -> bool:
+    """Require a short, explicit hook to be the exact first spoken sentence."""
+    cleaned_hook = clean_narration_plain(hook)
+    first = _first_sentence(cleaned_hook)
+    expected = first.casefold()
+    actual = _first_sentence(narration).casefold()
+    return bool(
+        expected
+        and cleaned_hook.casefold() == expected
+        and expected[-1] in ".?!"
+        and len(expected.split()) <= max_words
+        and actual == expected
+    )
+
+
+def build_fallback_hook(cast: list[dict], track: str) -> str:
+    rival = cast[1]["name"]
+    if track == "weird_rules":
+        return f"The town's rule turned {rival}'s shortcut into a disaster."
+    return f"The stress test began, and {rival}'s perfect design buckled."
+
+
 def _request_json_with_retry(
     request,
     timeout: int,
@@ -644,6 +672,7 @@ def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") 
         stakes = (topic.get("stakes") or f"Soon {rival} pushed the rule too far right in front of the {authority}").rstrip(".")
         twist = (topic.get("twist") or f"The rule snapped back on {rival} while Kiggy stayed calm").rstrip(".")
         return (
+            f"{build_fallback_hook(cast, track)} "
             f"{rule}. "
             f"So {looks}. "
             f"The {authority} laughed out loud while {rival} smirked at the crowd. "
@@ -656,7 +685,8 @@ def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") 
     looks = raw_looks[0].lower() + raw_looks[1:] if len(raw_looks) > 1 else raw_looks.lower()
     mech = (topic.get("hidden_mechanism") or "").rstrip(".")
     return (
-        f"The {authority} hired two builders for one huge contract: {rival} and Kiggy. "
+        f"{build_fallback_hook(cast, track)} "
+        f"Minutes earlier, the {authority} hired two builders for one huge contract: {rival} and Kiggy. "
         f"{rival} finished first with the sleek textbook version everyone praised. "
         f"Kiggy did the opposite, {looks}. "
         f"The whole crowd burst out laughing. "
@@ -706,6 +736,11 @@ Track 2: **"Weird Rules"** (fictional 1-2 minute high-concept stories spanning c
 EPISODE MODE: {wr_spec}
 TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 
+# HIGH-RETENTION OPENING CONTRACT (MANDATORY)
+- Return "opening_hook" as the exact first spoken sentence of "narration_plain"; keep it to 12 words or fewer.
+- Start inside an active conflict or an immediate consequence. The first 5-7 words must make the viewer ask what happens next.
+- No greetings, introductory framing, definitions, or backstory before the hook. Reveal context after the hook.
+
 # DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
 {style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
 
@@ -729,6 +764,7 @@ PACING CHECK (must pass before returning the script):
 - Conflict is audible within the first 1.5 seconds.
 - The rule is understandable early, but its full implications unfold through action.
 - The middle contains at least three materially different escalation beats; tension keeps rising rather than resetting.
+- Add a new clue, consequence, decision, or visual reversal roughly every 8-12 seconds; every beat must advance the story.
 - The central solution is surprising but obeys the established rule.
 - Exactly one deliberate 0.4-second full-audio silence beat occurs immediately before the decisive reveal in the directed narration.
 - The final line is under 12 words and ends the story cleanly.
@@ -766,6 +802,7 @@ List ALL visible scene elements; use empty arrays only when none are present. Ke
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Loose Shadow 🕯️")
 - "description": 1 short human hook line + concise hashtags ending with #Shorts #WeirdRules #WiggyKiwi
+- "opening_hook": exact first spoken sentence from "narration_plain" (12 words or fewer)
 - "tags": list of 6-10 relevant tags
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
 - "first_comment": short punchy choice/what-would-you-do question for viewers
@@ -786,6 +823,11 @@ Return STRICT JSON with keys:
 series "Looks Stupid. Works." starring the exact same recurring hero **Kiggy** and the exact same fast, curious, friendly human narrator voice.
 
 EPISODE MODE: {target_spec}
+
+# HIGH-RETENTION OPENING CONTRACT (MANDATORY)
+- Return "opening_hook" as the exact first spoken sentence of "narration_plain"; keep it to 12 words or fewer.
+- Start with an active failure, confrontation, impossible result, or urgent consequence—not a topic introduction.
+- Put the conflict in the first 5-7 words; give viewers a clear unanswered question before any explanation.
 
 # DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
 {style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
@@ -820,7 +862,7 @@ Use when the topic is better expressed as a trapped problem than as a fair conte
 7. **Earned ending:** End on a punchy line of fewer than 12 words. No verbal like/subscribe/comment CTA in "narration_plain".
 8. **Human comment hook:** Use "first_comment" to invite viewers to suggest a real-world problem, strange design, or physics challenge for Kiggy to test next.
 
-Before returning, verify that exactly one primary structure is clearly driving the episode; its beats are present; the physical constraint or shared objective is unambiguous; the stress test is fair; and the outcome is caused by the stated physics.
+Before returning, verify that exactly one primary structure is clearly driving the episode; its beats are present; the physical constraint or shared objective is unambiguous; the stress test is fair; and the outcome is caused by the stated physics. Keep attention moving with a new clue, consequence, decision, or visual reversal roughly every 8-12 seconds; do not repeat a fact or delay the payoff with filler.
 
 # DAILY UNIQUENESS & VISUAL THEME
 - Assigned visual theme preset: {json.dumps(theme_summary)}
@@ -853,6 +895,7 @@ List ALL visible scene elements; use empty arrays only when none are present. Ke
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
 - "description": 1 short human hook line + concise hashtags ending with #Shorts #WiggyKiwi
+- "opening_hook": exact first spoken sentence from "narration_plain" (12 words or fewer)
 - "tags": list of 6-10 relevant tags
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)} (use "curious" for Real Physics unless a lighter/tenser tone fits better)
 - "first_comment": short natural reality anchor + challenge asking viewers what weird trick/problem Kiggy should test next
@@ -1029,6 +1072,7 @@ def generate_longform_episode(
             "target_minutes": target_minutes,
             "estimated_minutes": target_minutes,
             "word_count": 0,
+            "opening_hook": build_fallback_hook(default_cast, track),
             "rotation_slot": slot,
             "visual_theme": theme,
             "storytelling_style": style,
@@ -1074,7 +1118,10 @@ TRACK: {track} | TONE: {tone} | DEFAULT MUSIC MOOD: {default_mood}
 {style_block}
 
 NARRATIVE TYPE (use as a flexible structure, never copy one example verbatim):
-- Never jump straight to the technical point — open Chapter 1 with a rich human backstory and **concrete high stakes/prize** (e.g., multi-year city contract, exclusive tender, flagship license, budget survival, reputation, or ticking crisis deadline — vary every episode!).
+- Chapter 1 opens inside the crisis: its first spoken sentence is an active, high-stakes hook of 12 words or fewer. Reveal the human backstory and concrete prize (e.g., city contract, safety, reputation, rescue, ticking deadline) after the hook.
+- Do not front-load exposition. Establish an unanswered question immediately, then pay it off through discoveries rather than a long explanation.
+- Give every chapter a new development, complication, decision, or reveal. Plant a question or unresolved consequence before each chapter transition; avoid repeating prior chapter summaries.
+- Use short reversals, visual tests, character choices, and concrete progress markers throughout the runtime. Deliver a meaningful mini-turn at least once per chapter and reserve the central explanation/payoff for the final act.
 - Most stories (~75–85%) should use a **varied competition/rivalry arc** — rotate across rival companies, contractors, cities, governments/agencies, or engineering teams (keep ~15–25% non-competition such as mystery investigations, stubborn-boss warnings, or emotional journeys for variety).
 - **Never use the rival name `Bob`.** Rotate fresh rival/team names across episodes (frequently including T-initial names like `Toby`, `Tara`, `Tarek`, `Tessa`, `Trevor`, `Titan Works`, etc.).
 
@@ -1101,13 +1148,14 @@ Return STRICT JSON with keys:
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
 - "first_comment": engaging discussion prompt for viewers
 - "character_sheets": array of 4-6 detailed objects {{"name": str, "role": str, "flaw": str, "motivation": str, "relationship_to_kiggy": str, "arc": str}} (must include Kiggy!)
-- "chapters_plan": array of EXACTLY {num_chapters} objects {{"chapter": int, "title": str, "setting": str, "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}, "beat_goal": str, "cliffhanger_or_turn": str}}
+- "opening_hook": exact first spoken sentence for Chapter 1 (12 words or fewer)
+- "chapters_plan": array of EXACTLY {num_chapters} objects {{"chapter": int, "title": str, "setting": str, "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}, "beat_goal": str, "retention_turn": str, "cliffhanger_or_turn": str}}
 - "honesty_note": list separating real facts vs dramatized framing
 """
     try:
         outline = _parse_json_object(
             call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75),
-            required_keys=("title", "chapters_plan", "character_sheets"),
+            required_keys=("title", "opening_hook", "chapters_plan", "character_sheets"),
         )
         if not isinstance(outline["chapters_plan"], list):
             raise ValueError("Longform outline 'chapters_plan' must be an array.")
@@ -1119,6 +1167,7 @@ Return STRICT JSON with keys:
         print(f"WARN: Longform outline failed validation ({type(exc).__name__}: {exc}); using a safe chapter plan.", file=sys.stderr)
         outline = {
             "title": str(topic.get("title") or "Kiggy's Physics Challenge"),
+            "opening_hook": build_fallback_hook(default_cast, track),
             "character_sheets": [],
             "chapters_plan": [],
         }
@@ -1132,8 +1181,17 @@ Return STRICT JSON with keys:
             "setting": default_backdrop,
             "music_mood": default_mood,
             "beat_goal": f"Continue character escalation and deepen stakes toward chapter {num_chapters}.",
+            "retention_turn": "Reveal a new consequence or decision that changes the audience's understanding.",
             "cliffhanger_or_turn": "Sharp turn leading smoothly into the next chapter.",
         })
+    for chapter_number, chapter_plan in enumerate(plan, start=1):
+        chapter_plan.setdefault(
+            "retention_turn",
+            f"Reveal a new consequence or decision in chapter {chapter_number}.",
+        )
+    opening_hook = str(outline.get("opening_hook") or "").strip()
+    if not valid_opening_hook(opening_hook, opening_hook):
+        opening_hook = build_fallback_hook(default_cast, track)
 
     # Step 2: Write each chapter sequentially with recap continuity (~950-1,050 words each -> ~60+ min total)
     chapters: list[dict] = []
@@ -1146,6 +1204,8 @@ TRACK: {track} | TARGET LENGTH: {words_per_chapter} spoken words (range {int(wor
 CHAPTER MOOD: {ch.get('music_mood', default_mood)}
 STORYTELLING STYLE: {style['label']} — {style['narrative_lens']}
 {rule_note}
+RETENTION: Give this chapter a distinct turn based on its plan, keep cause-and-effect moving, and end on its promised cliffhanger or consequence. Do not recap information the audience already knows.
+{"OPENING CHAPTER: The exact first spoken sentence must be this hook: " + opening_hook if ch_num == 1 else "Continue from the prior chapter's unresolved consequence without repeating its recap."}
 
 CHARACTER BIBLE:
 {json.dumps(char_sheets, indent=2)}
@@ -1185,12 +1245,17 @@ Return STRICT JSON:
             if not isinstance(ch_data["narration_plain"], str) or not ch_data["narration_plain"].strip():
                 raise ValueError(f"Longform chapter {ch_num} has empty or invalid narration_plain.")
             plain = clean_narration_plain(ch_data["narration_plain"])
+            if ch_num == 1 and not valid_opening_hook(opening_hook, plain):
+                raise ValueError("Long-form opening chapter did not begin with its required hook.")
             recap = str(ch_data.get("recap") or ch.get("beat_goal") or "")
             ch_mood = pick_music_mood(topic, track, ch_data.get("music_mood") or ch.get("music_mood"))
             ch_title = str(ch_data.get("title") or ch.get("title") or f"Chapter {ch_num}")
         except Exception as exc:
             print(f"WARN: Longform chapter {ch_num} failed ({type(exc).__name__}: {exc}); writing compact fallback.", file=sys.stderr)
             plain = clean_narration_plain(build_story_fallback(topic, default_cast, track=track))
+            if ch_num == 1 and not valid_opening_hook(opening_hook, plain):
+                fallback_tail = re.sub(r"^.*?[.!?]\s*", "", plain, count=1)
+                plain = f"{opening_hook} {fallback_tail}".strip()
             recap = str(ch.get("beat_goal") or f"Chapter {ch_num} fallback.")
             ch_mood = pick_music_mood(topic, track, ch.get("music_mood"))
             ch_title = str(ch.get("title") or f"Chapter {ch_num}")
@@ -1215,6 +1280,7 @@ Return STRICT JSON:
         "target_minutes": target_minutes,
         "estimated_minutes": est_min,
         "word_count": total_words,
+        "opening_hook": opening_hook,
         "rotation_slot": slot,
         "visual_theme": theme,
         "storytelling_style": style,
@@ -1423,6 +1489,7 @@ def main() -> int:
             "description": default_desc,
             "tags": default_tags,
             "first_comment": topic["pinned_comment_draft"],
+            "opening_hook": build_fallback_hook(default_cast, track),
             "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full story script.)",
             "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
             "uniqueness_fingerprint": fallback_fingerprint,
@@ -1452,7 +1519,7 @@ def main() -> int:
             )
             episode = _parse_json_object(
                 raw,
-                required_keys=("title", "narration_plain", "narration_directed"),
+                required_keys=("title", "opening_hook", "narration_plain", "narration_directed"),
             )
             if not isinstance(episode.get("title"), str) or not episode["title"].strip():
                 raise ValueError("Model JSON field 'title' must be a non-empty string.")
@@ -1481,6 +1548,9 @@ def main() -> int:
             )
             episode["topic"] = topic
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
+            episode["opening_hook"] = str(episode.get("opening_hook") or "").strip()
+            if not valid_opening_hook(episode["opening_hook"], episode["narration_plain"]):
+                raise ValueError("Generated narration must begin with its exact opening_hook (12 words max).")
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
             print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); using multi-beat story fallback.", file=sys.stderr)
@@ -1501,6 +1571,7 @@ def main() -> int:
                 "description": default_desc,
                 "tags": default_tags,
                 "first_comment": topic["pinned_comment_draft"],
+                "opening_hook": build_fallback_hook(default_cast, track),
                 "narration_plain": clean_narration_plain(fallback_story),
                 "narration_directed": fallback_story,
                 "uniqueness_fingerprint": fallback_fingerprint,

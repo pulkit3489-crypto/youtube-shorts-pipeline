@@ -12,19 +12,24 @@ These rules apply whenever generating, rendering, scheduling, or uploading episo
    - Cap automated comment replies per day (default 10 max) to protect YouTube API quota (`comments.insert` = 50 units each).
 
 3. **Jittered Daily Publish Time**
-   - Do not publish at the exact same minute every day (vary in a **5–15 minute gap**, e.g., 9:05, 9:10, 9:14 AM IST instead of 9:00 AM sharp).
-   - `scripts/run_daily.sh` uses `PUBLISH_JITTER_MIN_MIN=5` and `PUBLISH_JITTER_MAX_MIN=15` to pass a randomized future `status.publishAt` UTC timestamp to YouTube Data API v3 (`videos.insert`).
+   - Publish three Shorts daily at the routine's `00:00`, `08:00`, and `16:00 UTC` build slots, while retaining the Tuesday/Wednesday `04:00 UTC` long-form draft workflow. Do not publish at the exact same minute each run.
+   - `scripts/run_daily.sh` defaults to a randomized **12–28 minute** publish delay when the uploader schedules the video.
+   - `PUBLISH_JITTER_MIN_MIN` and `PUBLISH_JITTER_MAX_MIN` can override the window; the uploader sets a randomized future `status.publishAt` UTC timestamp when privacy is `public`.
    - Note: `publishAt` requires `privacyStatus: "private"` until the scheduled time; unverified OAuth apps may still lock uploads to `private` until YouTube API audit approval.
 
-4. **Security & Secrets**
+4. **Community Posts**
+   - Daily Short and weekly long-form builds include `community_posts.json` with a release-day update and a poll scheduled conceptually for 24 hours after the video release.
+   - The YouTube Data API v3 does not support Community post creation or scheduling. Copy the drafts into YouTube Studio and set their publish times relative to the video's actual scheduled release; no Community post is published automatically.
+
+5. **Security & Secrets**
    - Never hardcode API keys or OAuth tokens in Git, chat, or `brand.json`. Keep them in `.env`, GitHub Secrets, or GCP Secret Manager.
 
-5. **Character Consistency & NPC Separation (`assets/references/kiggy_reference.jpg`)**
+6. **Character Consistency & NPC Separation (`assets/references/kiggy_reference.jpg`)**
    - **Kiggy** keeps one locked signature look across **both** tracks (`physics` and `weird_rules`), adapted into our 2.5D Hybrid thick-outlined cartoon style: spiky golden-blonde hair (`#F5D245`), forest-green & light-lime varsity jacket (`#1E6B38` / `#92C96B`) with the left-chest kiwi slice patch, blue denim jeans (`#2D558A`), and black-and-white sneakers.
    - **Background / NPC characters** must never share Kiggy's spiky golden-blonde hair, green/lime varsity jacket, or kiwi patch. Dress every NPC in script-appropriate clothing (aprons, coats, suits, overalls, uniforms, vests) using muted contrasting palettes (`slate`, `taupe`, `burgundy`, `navy`, `ochre`, `grey`, `brown`) so Kiggy pops immediately in every frame.
 
-6. **Dual-Track Content & Mood-Matched Music**
+7. **Dual-Track Content & Mood-Matched Music**
    - **Track 1 (`physics`, `topics.json`):** Real engineering/physics Shorts (`"Looks Stupid. Works."`). Default music mood: `curious`.
    - **Track 2 (`weird_rules`, `weird_rules_topics.json`):** Original fictional Shorts starring **Kiggy** across **all emotional tones** (`comedy`, `emotional`, `bittersweet`, `horror`, `thriller`). Use reference stories ONLY for pacing, stakes, and emotional weight — never repeat or write related plots.
-   - `scripts/generate_episode.py --track auto` alternates daily between `physics` and `weird_rules` (1 Short/day total at `03:00 UTC` ≈ 3–4 Physics Shorts/week + 3–4 Weird Rules Shorts/week; pass `--track physics` or `--track weird_rules` for targeted runs).
+   - Scheduled Shorts use Real Physics at `00:00 UTC`, Weird Rules at `08:00 UTC`, and an auto-selected track at `16:00 UTC`; `--track auto` selects by slot parity, while workflow-dispatch inputs can target either track.
    - `scripts/build_edge_tts.py --mood <mood>` synthesizes a matching copyright-free procedural music bed (`curious`, `comedy`, `emotional`, `horror`, `thriller`, `bittersweet`) normalized to `-14 LUFS`.

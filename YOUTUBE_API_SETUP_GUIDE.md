@@ -6,7 +6,9 @@
 | Upload vertical MP4 | `videos.insert` | 1,600 |
 | Upload `.srt` closed captions | `captions.insert` | 400 |
 | Post top-level comment | `commentThreads.insert` | 50 |
-| **Daily total** | | **2,050 / 10,000** |
+| **Per-Short total** | | **2,050 / 10,000** |
+
+The scheduled routine builds up to three Shorts per day (**6,150 units/day** for uploads, captions, and first comments), before optional delayed comment replies.
 
 *(Tip: Pinning a comment is NOT supported by the YouTube Data API v3 — pin in YouTube Studio manually if desired.)*
 
@@ -35,6 +37,7 @@
 - **Unverified OAuth app restriction:** Uploads from an unverified API project may be locked to `private` until you pass Google's YouTube API Services compliance audit.
 - **Shorts classification:** Vertical (`9:16`, `1080×1920`) videos up to 3 minutes are automatically treated as YouTube Shorts; include `#Shorts` in description/title as standard practice.
 - **Synthetic content / Kids flags:** `scripts/youtube_upload.py` sets `selfDeclaredMadeForKids: false` and `containsSyntheticMedia: true` by default — update flags accurately for each video.
+- **Community posts:** YouTube Data API v3 does not support creating or scheduling Community posts. Daily and weekly long-form builds now include `community_posts.json` with a release-day update and a poll intended for 24 hours after the video. Schedule these drafts manually in YouTube Studio against the video's final `publishAt` time; the pipeline does not claim or attempt to publish them.
 - **Dry-run test anytime:**
   ```bash
   python3 scripts/youtube_upload.py --video renders/latest_short.mp4 \
