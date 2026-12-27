@@ -965,14 +965,24 @@ Return STRICT JSON with keys:
 - "chapters_plan": array of EXACTLY {num_chapters} objects {{"chapter": int, "title": str, "setting": str, "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}, "beat_goal": str, "cliffhanger_or_turn": str}}
 - "honesty_note": list separating real facts vs dramatized framing
 """
-    outline = _parse_json_object(
-        call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75),
-        required_keys=("title", "chapters", "character_sheets"),
-    )
-    if not isinstance(outline["chapters"], list) or not outline["chapters"]:
-        raise ValueError("Longform outline must contain a non-empty 'chapters' array.")
-    if not isinstance(outline["character_sheets"], list):
-        raise ValueError("Longform outline 'character_sheets' must be an array.")
+    try:
+        outline = _parse_json_object(
+            call_gemini(outline_prompt, model=model, max_output_tokens=6144, timeout=75),
+            required_keys=("title", "chapters_plan", "character_sheets"),
+        )
+        if not isinstance(outline["chapters_plan"], list):
+            raise ValueError("Longform outline 'chapters_plan' must be an array.")
+        if not isinstance(outline["character_sheets"], list):
+            raise ValueError("Longform outline 'character_sheets' must be an array.")
+        if not isinstance(outline["title"], str) or not outline["title"].strip():
+            raise ValueError("Longform outline 'title' must be a non-empty string.")
+    except Exception as exc:
+        print(f"WARN: Longform outline failed validation ({type(exc).__name__}: {exc}); using a safe chapter plan.", file=sys.stderr)
+        outline = {
+            "title": str(topic.get("title") or "Kiggy's Physics Challenge"),
+            "character_sheets": [],
+            "chapters_plan": [],
+        }
     char_sheets = outline.get("character_sheets") or []
     plan = (outline.get("chapters_plan") or [])[:num_chapters]
     while len(plan) < num_chapters:
