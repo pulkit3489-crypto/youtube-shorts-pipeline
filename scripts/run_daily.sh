@@ -29,8 +29,8 @@ fi
 ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
 mkdir -p "$ASSET_PUBLIC_DIR"
 rm -f "$ASSET_PUBLIC_DIR/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_reveal.png"
-HOOK_BACKDROP="episode-assets/backdrop_hook.svg"
-REVEAL_BACKDROP="episode-assets/backdrop_reveal.svg"
+HOOK_BACKDROP=""
+REVEAL_BACKDROP=""
 if [[ "${ENABLE_AI_ASSETS:-0}" == "1" && -s "$BUILD_DIR/assets/backdrop_hook.png" ]]; then
   cp "$BUILD_DIR/assets/backdrop_hook.png" "$ASSET_PUBLIC_DIR/backdrop_hook.png"
   HOOK_BACKDROP="episode-assets/backdrop_hook.png"
@@ -117,7 +117,8 @@ if p.exists():
         props['episodeId'] = d['id']
     if d.get('rotation_slot') is not None:
         props['rotationSlot'] = d['rotation_slot']
-props['backdropAssets'] = {'hook': os.environ.get('HOOK_BACKDROP', 'episode-assets/backdrop_hook.svg'), 'reveal': os.environ.get('REVEAL_BACKDROP', 'episode-assets/backdrop_reveal.svg')}
+if os.environ.get('HOOK_BACKDROP') and os.environ.get('REVEAL_BACKDROP'):
+    props['backdropAssets'] = {'hook': os.environ['HOOK_BACKDROP'], 'reveal': os.environ['REVEAL_BACKDROP']}
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))
