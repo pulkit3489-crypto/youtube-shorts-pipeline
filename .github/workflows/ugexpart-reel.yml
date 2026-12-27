@@ -1,0 +1,61 @@
+name: UGEXPART Hindi 2D Reel (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      film_json:
+        description: "Path to film.json relative to repo root"
+        required: false
+        default: "skills/ugexpart-reels/examples/rail.json"
+        type: string
+      draft:
+        description: "Render fast low-res silent draft preview (--draft)"
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: ugexpart-reel-render
+  cancel-in-progress: false
+
+jobs:
+  render-ugexpart-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install system deps (PyCairo, FFmpeg, Noto Devanagari font)
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ffmpeg \
+            fontconfig \
+            fonts-noto-core \
+            python3-cairo \
+            python3-numpy \
+            python3-scipy
+          fc-cache -f
+          fc-match "Noto Sans Devanagari"
+
+      - name: Render UGEXPART 2D reel
+        env:
+          FILM_JSON: ${{ github.event.inputs.film_json }}
+          DRAFT: ${{ github.event.inputs.draft }}
+        run: |
+          mkdir -p build/ugexpart_reel
+          ARGS=("$FILM_JSON" "build/ugexpart_reel")
+          if [[ "$DRAFT" == "true" ]]; then
+            ARGS+=(--draft)
+          fi
+          /usr/bin/python3 skills/ugexpart-reels/scripts/story.py "${ARGS[@]}"
+          ls -lh build/ugexpart_reel/
+
+      - name: Upload rendered reel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ugexpart-reel-${{ github.run_id }}
+          path: build/ugexpart_reel/
+          retention-days: 14
