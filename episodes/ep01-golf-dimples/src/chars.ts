@@ -1,8 +1,8 @@
 // Recurring series cast for "Looks Stupid. Works." (Wiggy Kiwi / @wiggykiwi)
 // Hero marker (exclusive to Kiggy — NEVER used on NPCs):
-//   spiky golden-blonde hair (#F5D245), forest-green & lime varsity jacket (#1E6B38 / #92C96B)
-//   with kiwi slice patch, blue jeans (#2D558A), black-and-white sneakers.
-//   Adapted to 2.5D Hybrid style from assets/references/kiggy_reference.jpg.
+//   dark green varsity jacket, cream sleeves, white kiwi-logo T-shirt,
+//   dark charcoal/brown trousers, green-and-white sneakers.
+//   Hair and cap must match the latest master image; no leaf.
 import { CharSpec } from './draw';
 
 const BASE = {
@@ -20,11 +20,11 @@ const BASE = {
 export const PIP: CharSpec = {
   ...BASE,
   coat: '#1E6B38',
-  trousers: '#2D558A',
-  accent: '#92C96B',
+  trousers: '#343238',
+  accent: '#F5F4EE',
   outfit: 'pip',
   hat: 'pipbeanie',
-  hatCol: '#F5D245',
+  hatCol: '#1E6B38',
   boots: true,
   headShape: 'bean',
   headTilt: 0.05,
