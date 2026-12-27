@@ -291,12 +291,68 @@ const shotOf = (t: number) => {
   return ks.slice(a, b);
 };
 
+const SHIP_RE = /^(ship|ships|boat|boats|cargo|vessel|vessels|freighter|tanker|cruiser|ferry|sail|sails|hull|bow|deck|captain|fleet|liner)$/i;
+const OCEAN_RE = /^(ocean|sea|seas|water|waves|wave|harbor|harbour|port|dock|coast|shore|tide|tides|current|currents|storm|storms|seabed|bottom|deep|anchored)$/i;
+
+type FocusBeat = { s: number; e: number; kind: 'ship' | 'ocean' };
+let FOCUS_BEATS_: FocusBeat[] | null = null;
+const focusBeats = (): FocusBeat[] => {
+  if (FOCUS_BEATS_) return FOCUS_BEATS_;
+  const out: FocusBeat[] = [];
+  for (const wd of WD) {
+    const clean = wd.w.toLowerCase().replace(/[^a-z]+/g, '');
+    if (!clean) continue;
+    if (SHIP_RE.test(clean)) out.push({ s: wd.s, e: wd.e, kind: 'ship' });
+    else if (OCEAN_RE.test(clean)) out.push({ s: wd.s, e: wd.e, kind: 'ocean' });
+  }
+  FOCUS_BEATS_ = out;
+  return out;
+};
+
+const focusWeight = (t: number, kind: 'ship' | 'ocean'): number => {
+  let w = 0;
+  for (const b of focusBeats()) {
+    if (b.kind !== kind) continue;
+    // Smooth director pan: begin 0.25s before word, hold briefly, ease back 0.85s after
+    const enter = smooth((t - (b.s - 0.25)) / 0.45);
+    const exit = 1 - smooth((t - (b.e + 0.35)) / 0.55);
+    const val = Math.min(enter, exit);
+    if (val > w) w = val;
+  }
+  return w;
+};
+
 export const shotStart = (t: number) => shotOf(t)[0].t;
 export const camAt = (t: number) => {
   const ks = shotOf(t);
   const gg = (f: (k: Key) => number) => herm(ks, t, f);
   const p: V3 = [gg((k) => k.p[0]), gg((k) => k.p[1]), gg((k) => k.p[2])];
   const l: V3 = [gg((k) => k.l[0]), gg((k) => k.l[1]), gg((k) => k.l[2])];
+  let fov = gg((k) => k.f);
+  // Narration-driven camera pans during establishing outdoor shots (S1/S2)
+  if (todOf(shotNo(t)) === 'day') {
+    const sw = focusWeight(t, 'ship');
+    const ow = focusWeight(t, 'ocean');
+    if (sw > 0.001) {
+      // Swing up & right toward the hero cargo ship in harbor backdrop
+      p[0] = lerp(p[0], 1.15, sw * 0.72);
+      p[1] = lerp(p[1], 1.75, sw * 0.72);
+      p[2] = lerp(p[2], 5.6, sw * 0.65);
+      l[0] = lerp(l[0], 2.55, sw * 0.82);
+      l[1] = lerp(l[1], 1.55, sw * 0.82);
+      l[2] = lerp(l[2], -11.5, sw * 0.82);
+      fov = lerp(fov, 54, sw * 0.6);
+    } else if (ow > 0.001) {
+      // Pull higher & wider to reveal full ocean horizon + both ships
+      p[0] = lerp(p[0], -0.35, ow * 0.55);
+      p[1] = lerp(p[1], 2.25, ow * 0.75);
+      p[2] = lerp(p[2], 6.3, ow * 0.75);
+      l[0] = lerp(l[0], 0.25, ow * 0.55);
+      l[1] = lerp(l[1], 1.05, ow * 0.7);
+      l[2] = lerp(l[2], -11.0, ow * 0.75);
+      fov = lerp(fov, 58, ow * 0.65);
+    }
+  }
   // Subtle micro impact jolt right on "smashed"
   const jt = t - T.smashed;
   if (jt >= 0 && jt < 0.22) {
@@ -305,5 +361,5 @@ export const camAt = (t: number) => {
     l[1] += j * 0.8;
   }
   const dist = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]);
-  return { p, l, f: gg((k) => k.f), r: gg((k) => k.r ?? 0), ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: ks[0].near ?? 0.05 };
+  return { p, l, f: fov, r: gg((k) => k.r ?? 0), ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: ks[0].near ?? 0.05 };
 };

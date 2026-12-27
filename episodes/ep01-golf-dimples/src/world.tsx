@@ -305,7 +305,7 @@ const StreetLamp: React.FC<{ x: number; z: number }> = ({ x, z }) => (
   </group>
 );
 
-const BackdropScenery: React.FC<{ mode: string; accent: string }> = ({ mode, accent }) => {
+const BackdropScenery: React.FC<{ mode: string; accent: string; t: number }> = ({ mode, accent, t }) => {
   switch (mode) {
     case 'town':
       return (
@@ -350,31 +350,106 @@ const BackdropScenery: React.FC<{ mode: string; accent: string }> = ({ mode, acc
           <StreetLamp x={4.1} z={-6.4} />
         </group>
       );
-    case 'harbor':
+    case 'harbor': {
+      const heroBob = Math.sin(t * 1.35) * 0.09;
+      const heroRoll = Math.sin(t * 0.9) * 0.025;
+      const farBob = Math.cos(t * 1.1) * 0.07;
+      const waveDrift = (t * 0.7) % 6;
       return (
         <group>
-          {/* Distant sea strip + cargo ship */}
-          <mesh position={[0, 0.08, -16]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[50, 14]} /><meshStandardMaterial color="#1F6280" roughness={0.3} metalness={0.2} /></mesh>
-          <group position={[-4.2, 0.5, -14.5]}>
-            <mesh castShadow><boxGeometry args={[5.5, 1.1, 1.8]} /><meshStandardMaterial color="#8E2D30" roughness={0.6} /></mesh>
-            <mesh position={[1.8, 1.1, 0]}><boxGeometry args={[1.4, 1.3, 1.3]} /><meshStandardMaterial color="#ECEBE6" roughness={0.6} /></mesh>
-            <mesh position={[-1.0, 0.9, 0]}><boxGeometry args={[1.5, 0.75, 1.2]} /><meshStandardMaterial color="#D98A36" roughness={0.7} /></mesh>
-            <mesh position={[0.4, 0.9, 0]}><boxGeometry args={[1.1, 0.75, 1.2]} /><meshStandardMaterial color="#2C6B8A" roughness={0.7} /></mesh>
+          {/* Vast deep ocean expanse starting right behind the pier edge (z=-4.2) out to the horizon */}
+          <mesh position={[0, -0.32, -84]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[280, 160]} />
+            <meshStandardMaterial color="#124E78" roughness={0.22} metalness={0.35} />
+          </mesh>
+          {/* Deeper ocean horizon band for crisp aerial depth */}
+          <mesh position={[0, -0.30, -108]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[280, 68]} />
+            <meshStandardMaterial color="#0C3559" roughness={0.28} metalness={0.3} />
+          </mesh>
+          {/* Animated horizontal wave foam crests drifting toward the pier */}
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+            const zWave = -5.6 - ((i * 6 + waveDrift) % 42);
+            const w = 18 + (i % 3) * 14;
+            const xOff = Math.sin(i * 2.1 + t * 0.4) * 3.5;
+            return (
+              <mesh key={`wv-${i}`} position={[xOff, -0.27, zWave]} rotation={[-Math.PI / 2, 0, 0]}>
+                <planeGeometry args={[w, 0.28 + (i % 2) * 0.14]} />
+                <meshBasicMaterial color="#CFEFFF" transparent opacity={0.42 - (Math.abs(zWave) / 110)} />
+              </mesh>
+            );
+          })}
+          {/* Wooden pier edge beam & pilings separating dock from open ocean */}
+          <mesh position={[0, 0.06, -4.15]} castShadow receiveShadow>
+            <boxGeometry args={[24, 0.22, 0.48]} />
+            <meshStandardMaterial color="#593C28" roughness={0.88} />
+          </mesh>
+          {[-5.5, -3.5, -1.5, 0.5, 2.5, 4.5, 6.5].map((px, i) => (
+            <group key={`pile-${px}`} position={[px, -0.2, -4.2]}>
+              <mesh position={[0, 0.45, 0]} castShadow>
+                <cylinderGeometry args={[0.17, 0.19, 1.35, 10]} />
+                <meshStandardMaterial color={i % 2 === 0 ? '#4D3322' : '#5E3F2A'} roughness={0.9} />
+              </mesh>
+              <mesh position={[0, 1.15, 0]}>
+                <cylinderGeometry args={[0.19, 0.18, 0.08, 10]} />
+                <meshStandardMaterial color="#2C323B" roughness={0.5} metalness={0.55} />
+              </mesh>
+            </group>
+          ))}
+          {/* Large HERO CARGO SHIP in prime mid-background sightline (camera pans here on "ship"/"cargo"/"boat") */}
+          <group position={[2.8, 0.25 + heroBob, -12.0]} rotation={[0, -0.18, heroRoll]}>
+            <mesh position={[0, -0.5, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[8.4, 2.8]} />
+              <meshBasicMaterial color="#DDF5FF" transparent opacity={0.52} />
+            </mesh>
+            <mesh position={[0, -0.28, 0]}><boxGeometry args={[7.4, 0.48, 2.25]} /><meshStandardMaterial color="#1E2836" roughness={0.55} /></mesh>
+            <mesh position={[0, 0.28, 0]} castShadow><boxGeometry args={[7.4, 0.92, 2.2]} /><meshStandardMaterial color="#A12E2E" roughness={0.58} /></mesh>
+            <mesh position={[-4.05, 0.28, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+              <boxGeometry args={[1.55, 0.92, 1.55]} />
+              <meshStandardMaterial color="#A12E2E" roughness={0.58} />
+            </mesh>
+            <mesh position={[2.35, 1.45, 0]} castShadow><boxGeometry args={[1.65, 1.55, 1.65]} /><meshStandardMaterial color="#F1F0EA" roughness={0.58} /></mesh>
+            <mesh position={[2.35, 2.45, 0]}><boxGeometry args={[1.85, 0.55, 1.9]} /><meshStandardMaterial color="#ECEBE4" roughness={0.55} /></mesh>
+            <mesh position={[1.41, 2.48, 0]}><boxGeometry args={[0.05, 0.28, 1.55]} /><meshBasicMaterial color="#8BE2FF" /></mesh>
+            <mesh position={[2.35, 2.48, 0.96]}><boxGeometry args={[1.5, 0.26, 0.05]} /><meshBasicMaterial color="#8BE2FF" /></mesh>
+            <mesh position={[2.95, 2.95, 0]}><cylinderGeometry args={[0.24, 0.3, 0.95, 10]} /><meshStandardMaterial color="#D94A32" roughness={0.6} /></mesh>
+            <mesh position={[3.2 + (t % 2) * 0.45, 3.6 + (t % 2) * 0.35, 0]}>
+              <sphereGeometry args={[0.28 + (t % 2) * 0.14, 10, 8]} />
+              <meshBasicMaterial color="#ECEFF4" transparent opacity={0.55 - (t % 2) * 0.22} />
+            </mesh>
+            <mesh position={[-1.95, 1.05, -0.35]}><boxGeometry args={[1.9, 0.72, 1.0]} /><meshStandardMaterial color="#E08B2C" roughness={0.68} /></mesh>
+            <mesh position={[-1.95, 1.05, 0.58]}><boxGeometry args={[1.9, 0.72, 0.72]} /><meshStandardMaterial color="#2C6B94" roughness={0.68} /></mesh>
+            <mesh position={[-0.05, 1.05, -0.25]}><boxGeometry args={[1.7, 0.72, 1.2]} /><meshStandardMaterial color="#2D8B75" roughness={0.68} /></mesh>
+            <mesh position={[-0.05, 1.76, -0.25]}><boxGeometry args={[1.55, 0.68, 1.05]} /><meshStandardMaterial color="#D9B13B" roughness={0.68} /></mesh>
+            <mesh position={[-3.3, 1.7, 0]}><cylinderGeometry args={[0.04, 0.06, 2.2, 8]} /><meshStandardMaterial color="#2B333E" roughness={0.5} /></mesh>
           </group>
-          {/* Striped Lighthouse */}
-          <group position={[4.6, 0, -11.5]}>
+          {/* Second distant ship on the left for deep harbor scale */}
+          <group position={[-4.8, 0.18 + farBob, -18.5]} rotation={[0, 0.24, -heroRoll * 0.7]}>
+            <mesh position={[0, -0.4, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <planeGeometry args={[6.2, 2.0]} />
+              <meshBasicMaterial color="#D4F2FF" transparent opacity={0.38} />
+            </mesh>
+            <mesh position={[0, 0.18, 0]}><boxGeometry args={[5.4, 0.75, 1.6]} /><meshStandardMaterial color="#243B5E" roughness={0.6} /></mesh>
+            <mesh position={[-1.4, 0.98, 0]}><boxGeometry args={[1.25, 1.05, 1.25]} /><meshStandardMaterial color="#ECEBE6" roughness={0.6} /></mesh>
+            <mesh position={[0.7, 0.82, 0]}><boxGeometry args={[1.6, 0.62, 1.1]} /><meshStandardMaterial color="#C9593B" roughness={0.7} /></mesh>
+            <mesh position={[1.9, 1.35, 0]}><cylinderGeometry args={[0.035, 0.05, 1.7, 8]} /><meshStandardMaterial color="#2C3542" /></mesh>
+          </group>
+          {/* Striped Lighthouse on rocky shoal */}
+          <group position={[7.4, -0.22, -14.2]}>
+            <mesh position={[0, 0.22, 0]}><cylinderGeometry args={[1.6, 2.1, 0.65, 10]} /><meshStandardMaterial color="#596068" roughness={0.95} /></mesh>
             {[0, 1, 2, 3, 4].map((i) => (
-              <mesh key={i} position={[0, 0.8 + i * 1.15, 0]} castShadow><cylinderGeometry args={[0.85 - i * 0.08, 0.95 - i * 0.08, 1.15, 14]} /><meshStandardMaterial color={i % 2 === 0 ? '#F2EEE6' : '#C93D38'} roughness={0.75} /></mesh>
+              <mesh key={i} position={[0, 0.85 + i * 1.15, 0]} castShadow><cylinderGeometry args={[0.85 - i * 0.08, 0.95 - i * 0.08, 1.15, 14]} /><meshStandardMaterial color={i % 2 === 0 ? '#F2EEE6' : '#C93D38'} roughness={0.75} /></mesh>
             ))}
-            <mesh position={[0, 6.5, 0]}><cylinderGeometry args={[0.55, 0.55, 0.8, 12]} /><meshBasicMaterial color="#FFF3A8" toneMapped={false} /></mesh>
-            <mesh position={[0, 7.2, 0]}><coneGeometry args={[0.72, 0.85, 12]} /><meshStandardMaterial color="#242B36" roughness={0.6} /></mesh>
+            <mesh position={[0, 6.55, 0]}><cylinderGeometry args={[0.55, 0.55, 0.8, 12]} /><meshBasicMaterial color="#FFF3A8" toneMapped={false} /></mesh>
+            <mesh position={[0, 7.25, 0]}><coneGeometry args={[0.72, 0.85, 12]} /><meshStandardMaterial color="#242B36" roughness={0.6} /></mesh>
           </group>
           {/* Dock crates */}
           {[-2.8, -2.0, 2.5].map((dx, i) => (
-            <mesh key={dx} position={[dx, 0.42, -5.2 - (i % 2) * 0.5]} castShadow><boxGeometry args={[0.82, 0.82, 0.82]} /><meshStandardMaterial color={i % 2 === 0 ? '#A67A4B' : '#7A5938'} roughness={0.85} /></mesh>
+            <mesh key={dx} position={[dx, 0.42, -3.55 - (i % 2) * 0.35]} castShadow><boxGeometry args={[0.78, 0.78, 0.78]} /><meshStandardMaterial color={i % 2 === 0 ? '#A67A4B' : '#7A5938'} roughness={0.85} /></mesh>
           ))}
         </group>
       );
+    }
     case 'airport':
       return (
         <group>
@@ -574,16 +649,23 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp);
   const isFlat = groundStyle !== 'fairway' && groundStyle !== 'street';
 
+  const isHarbor = backdrop === 'harbor' || groundStyle === 'dock';
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(110, 110, 48, 48);
+    const g = isHarbor
+      ? new THREE.PlaneGeometry(42, 18, 16, 12)
+      : new THREE.PlaneGeometry(110, 110, 48, 48);
     g.rotateX(-Math.PI / 2);
+    if (isHarbor) {
+      // Shift dock plane so back edge stops cleanly at the pier wall (z = -4.2)
+      g.translate(0, 0, 4.8);
+    }
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
       p.setY(i, isFlat ? 0 : groundY(p.getX(i), p.getZ(i)));
     }
     g.computeVertexNormals();
     return g;
-  }, [isFlat]);
+  }, [isFlat, isHarbor]);
   const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
   const bTitle = signs.board_title || 'SMOOTH = FAST?';
   const bSub = signs.board_sub || 'WAIT & SEE';
@@ -642,7 +724,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
         <mesh position={[0, 3.18, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
       </group>
       {/* Rich theme-matched background buildings/props */}
-      <BackdropScenery mode={backdrop} accent={accent} />
+      <BackdropScenery mode={backdrop} accent={accent} t={t} />
       {/* Dynamic foreground/midground framing props matched to groundStyle */}
       <StageFraming style={groundStyle} accent={accent} />
     </group>
