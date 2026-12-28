@@ -9,6 +9,11 @@ EP_DIR="${EP_DIR:-$ROOT_DIR/episodes/ep01-golf-dimples}"
 BUILD_DIR="$ROOT_DIR/build/current_episode"
 RENDER_DIR="$ROOT_DIR/renders"
 PRIVACY="${YT_PRIVACY:-public}"
+ALLOW_AUTO_PUBLICATION="${ALLOW_AUTO_PUBLICATION:-false}"
+if [[ "$PRIVACY" == "public" && "$ALLOW_AUTO_PUBLICATION" != "true" ]]; then
+  echo "QUALITY HOLD: public auto-publishing is disabled; uploading as unlisted until the owner enables ALLOW_AUTO_PUBLICATION=true."
+  PRIVACY="unlisted"
+fi
 export PYTHONUNBUFFERED=1
 mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 
