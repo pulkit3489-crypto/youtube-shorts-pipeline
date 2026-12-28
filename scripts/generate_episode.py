@@ -805,6 +805,55 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
     return shots
 
 
+def enrich_shots_with_fallback(
+    raw_shots: object, topic: dict, cast: list[dict], scene_assets: dict, backdrop: str
+) -> list[dict]:
+    """Fill missing per-shot assets/animation while preserving model-authored detail."""
+    fallback = build_fallback_shots(topic, cast, scene_assets, backdrop)
+    shots = raw_shots if isinstance(raw_shots, list) and raw_shots else fallback
+    enriched: list[dict] = []
+    for index, raw in enumerate(shots):
+        if not isinstance(raw, dict):
+            continue
+        base = fallback[index % len(fallback)]
+        shot = dict(raw)
+        shot.setdefault("shot", index + 1)
+        shot.setdefault("timestamp", base["timestamp"])
+        shot.setdefault("visual", base["visual"])
+        shot.setdefault("camera", base["camera"])
+        shot.setdefault("xray_or_cue", base["xray_or_cue"])
+        shot.setdefault("kiggy_mood", base["kiggy_mood"])
+        shot.setdefault("npc_reactions", base["npc_reactions"])
+        shot.setdefault("animation", base["animation"])
+        shot.setdefault("sound_design", base["sound_design"])
+        spec = shot.get("asset_specifications")
+        if not isinstance(spec, dict):
+            spec = {}
+        base_spec = base["asset_specifications"]
+        for key in ("background", "characters", "objects"):
+            if not spec.get(key):
+                spec[key] = base_spec[key]
+        shot["asset_specifications"] = spec
+        asset_count = shot.get("asset_count")
+        actual_count = 1 + len(spec.get("characters") or []) + len(spec.get("objects") or [])
+        shot["asset_count"] = max(actual_count, asset_count if isinstance(asset_count, int) else 0)
+        for obj_index, obj in enumerate(spec.get("objects") or [], start=1):
+            if isinstance(obj, dict):
+                obj.setdefault("asset_id", f"shot-{index + 1:02d}-object-{obj_index:02d}")
+                obj.setdefault("geometry_and_construction", "Distinct bevelled 3D subassemblies with visible joints, thickness and attachment points.")
+                obj.setdefault("surface_microdetail", "Material-specific grain, pores, fine scratches, edge wear and physically localized defects.")
+                obj.setdefault("wear_and_damage", "Localized wear at contact edges and stressed joints.")
+                obj.setdefault("optics_and_reflections", "Reflections follow the scene key light and the object's actual surface orientation.")
+                obj.setdefault("interaction_mechanics", "Moving parts use explicit pivots and physically plausible contact.")
+                obj.setdefault("animation", "Use the shot animation beat; static objects remain still.")
+        for char_index, char in enumerate(spec.get("characters") or [], start=1):
+            if isinstance(char, dict):
+                char.setdefault("asset_id", f"character-{char_index:02d}")
+                char.setdefault("rig_and_animation", "Use articulated torso, head, shoulder, elbow, wrist, hip, knee and ankle pivots with anticipation, follow-through and grounded feet.")
+        enriched.append(shot)
+    return enriched
+
+
 def build_prompt(
     topic: dict,
     brand: dict,
@@ -1654,6 +1703,7 @@ def main() -> int:
             storytelling_style=storytelling_style,
         )
     elif args.dry_run:
+        fallback_story = build_story_fallback(topic, default_cast, track=track)
         episode = {
             "id": topic["id"],
             "track": track,
@@ -1671,10 +1721,10 @@ def main() -> int:
             "tags": default_tags,
             "first_comment": topic["pinned_comment_draft"],
             "opening_hook": build_fallback_hook(default_cast, track),
-            "narration_plain": "(Dry-run placeholder — provide GEMINI_API_KEY to generate full story script.)",
-            "narration_directed": "[confident storyteller voice, talking fast] (Dry-run placeholder.)",
+            "narration_plain": clean_narration_plain(fallback_story),
+            "narration_directed": fallback_story,
             "uniqueness_fingerprint": fallback_fingerprint,
-            "shots": [],
+            "shots": build_fallback_shots(topic, default_cast, default_scene_assets, default_backdrop),
             "honesty_note": default_honesty,
             "topic": topic,
         }
@@ -1763,6 +1813,11 @@ def main() -> int:
             }
 
     episode.setdefault("scene_assets", default_scene_assets)
+    if args.mode == "short":
+        episode["shots"] = enrich_shots_with_fallback(
+            episode.get("shots"), topic, episode.get("npc_cast") or default_cast,
+            episode["scene_assets"], episode.get("backdrop") or default_backdrop,
+        )
     sa = episode["scene_assets"]
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
     cast_lines = ", ".join(f"{c['role']}={c['name']} ({c['outfit']})" for c in episode["npc_cast"])
