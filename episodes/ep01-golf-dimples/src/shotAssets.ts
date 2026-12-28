@@ -62,15 +62,15 @@ type EpisodeInput = { shots?: Array<{ asset_specifications?: AssetSpecifications
 export const getShotAnimation = (t: number): ShotAnimation | undefined => {
   const props = getInputProps() as EpisodeInput;
   const shots = Array.isArray(props.shots) ? props.shots : [];
-  const index = Math.max(0, Math.min(shots.length - 1, shotNo(t) - 1));
-  return shots[index]?.animation;
+  const index = shotNo(t) - 1;
+  return index >= 0 && index < shots.length ? shots[index]?.animation : undefined;
 };
 
 export const getShotAssetSpecifications = (t: number): AssetSpecifications | undefined => {
   const props = getInputProps() as EpisodeInput;
   const shots = Array.isArray(props.shots) ? props.shots : [];
-  const index = Math.max(0, Math.min(shots.length - 1, shotNo(t) - 1));
-  return shots[index]?.asset_specifications;
+  const index = shotNo(t) - 1;
+  return index >= 0 && index < shots.length ? shots[index]?.asset_specifications : undefined;
 };
 
 const assetText = (spec?: AssetSpecifications) =>
@@ -154,8 +154,8 @@ export const inferBackdropModeFromAssets = (
 export const getShotCameraDirective = (t: number): string => {
   const props = getInputProps() as EpisodeInput;
   const shots = Array.isArray(props.shots) ? props.shots : [];
-  const index = Math.max(0, Math.min(shots.length - 1, shotNo(t) - 1));
-  return String(shots[index]?.camera ?? '').toLowerCase();
+  const index = shotNo(t) - 1;
+  return index >= 0 && index < shots.length ? String(shots[index]?.camera ?? '').toLowerCase() : '';
 };
 
 export const cameraAt = (t: number) => {
