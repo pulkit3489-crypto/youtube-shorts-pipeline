@@ -3,11 +3,17 @@ name: Kiggy Preview Only
 on:
   push:
     branches:
+      - main
       - feature/kiggy-master-reference-no-leaf
     paths:
       - "brand.json"
       - "episodes/ep01-golf-dimples/**"
+      - "scripts/generate_episode.py"
+      - "scripts/generate_scene_assets.py"
+      - "scripts/run_daily.sh"
+      - "references/skills/remotion-killer/**"
       - ".github/workflows/kiggy-preview-only.yml"
+  workflow_dispatch:
   pull_request:
     branches:
       - main
