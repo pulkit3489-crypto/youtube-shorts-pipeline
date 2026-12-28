@@ -1,5 +1,5 @@
 import { getInputProps } from 'remotion';
-import { camAt, shotNo, type V3 } from './cues';
+import { shotNo } from './cues';
 
 export type AssetSpecifications = {
   background?: {
@@ -151,60 +151,3 @@ export const inferBackdropModeFromAssets = (
 };
 
 
-export const getShotCameraDirective = (t: number): string => {
-  const props = getInputProps() as EpisodeInput;
-  const shots = Array.isArray(props.shots) ? props.shots : [];
-  const index = shotNo(t) - 1;
-  return index >= 0 && index < shots.length ? String(shots[index]?.camera ?? '').toLowerCase() : '';
-};
-
-export const cameraAt = (t: number) => {
-  const base = camAt(t);
-  const directive = getShotCameraDirective(t);
-  if (!directive) return base;
-  const p: V3 = [...base.p];
-  const l: V3 = [...base.l];
-  const dx = p[0] - l[0];
-  const dy = p[1] - l[1];
-  const dz = p[2] - l[2];
-  const distance = Math.max(1.2, Math.hypot(dx, dy, dz));
-  let f = base.f;
-  let r = base.r;
-
-  // Camera language from the generated shot is now translated into an actual camera rig.
-  // Keep overhead shots oblique enough to retain character faces and environmental depth.
-  if (/bird.?s.?eye|overhead|top.?down/.test(directive)) {
-    p[0] = l[0] + dx * 0.45;
-    p[1] = l[1] + distance * 0.82;
-    p[2] = l[2] + dz * 0.38;
-    f = Math.max(f, 48);
-  } else if (/worm.?s.?eye|low.?angle|floor.?level/.test(directive)) {
-    p[0] = l[0] + dx * 0.82;
-    p[1] = Math.max(0.28, l[1] + 0.48);
-    p[2] = l[2] + dz * 0.96;
-    f = Math.min(f, 43);
-  } else if (/left profile|left side|camera.?left|profile|side.?on/.test(directive)) {
-    const side = /left/.test(directive) ? -1 : 1;
-    p[0] = l[0] + side * distance * 0.82;
-    p[1] = l[1] + distance * 0.2;
-    p[2] = l[2] + distance * 0.25;
-  } else if (/rear|behind the character|three.?quarter rear|over.?the.?shoulder/.test(directive)) {
-    p[0] = l[0] + dx * 0.22;
-    p[1] = l[1] + Math.max(1.25, distance * 0.24);
-    p[2] = l[2] + distance * 0.88;
-  } else if (/macro|extreme close.?up|close.?up|insert|detail shot/.test(directive)) {
-    p[0] = l[0] + dx * 0.48;
-    p[1] = l[1] + dy * 0.48;
-    p[2] = l[2] + dz * 0.48;
-    f = Math.max(27, f * 0.82);
-  } else if (/extreme wide|establishing|wide shot/.test(directive)) {
-    p[0] = l[0] + dx * 1.22;
-    p[1] = l[1] + dy * 1.14;
-    p[2] = l[2] + dz * 1.22;
-    f = Math.min(58, f + 6);
-  }
-  if (/dutch|tilt(ed)? angle/.test(directive)) {
-    r += /tilt left|dutch left/.test(directive) ? -0.075 : 0.075;
-  }
-  return { ...base, p, l, f, r };
-};
