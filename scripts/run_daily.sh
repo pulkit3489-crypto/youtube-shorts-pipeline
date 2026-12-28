@@ -176,6 +176,19 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   echo "    Verified $OUT_MP4 (${MP4_BYTES} bytes, faststart enabled)."
   python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix outside -14 LUFS target."
   python3 -u "$ROOT_DIR/scripts/check_video_quality.py" "$OUT_MP4"
+  # Contact sheet gives the reviewer a fast visual scan of framing, backgrounds and shot variety.
+  ffmpeg -y -hide_banner -loglevel error -i "$OUT_MP4" \
+    -vf "fps=1/4,scale=360:640,tile=3x3:padding=8:margin=8" -frames:v 1 \
+    "$RENDER_DIR/review_contact_sheet.jpg"
+  {
+    echo "VISUAL REVIEW REQUIRED"
+    echo "Video: $OUT_MP4"
+    echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
+    echo "Episode: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id","unknown"))' "$BUILD_DIR/episode.json")"
+    echo "Technical QC: passed (see check_video_quality.py output in Actions log)"
+    echo "Visual QC: NOT AUTOMATED — watch the complete MP4 before approving."
+    echo "Do not approve if character identity, full-body motion, script/background match, camera framing, captions, audio sync, or 1080x1920 output is wrong."
+  } > "$RENDER_DIR/VISUAL_REVIEW_REQUIRED.txt"
 else
   echo "    SKIP_RENDER=1 set; skipping render step."
 fi
