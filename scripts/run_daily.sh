@@ -48,8 +48,8 @@ fi
 export HOOK_BACKDROP REVEAL_BACKDROP
 
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
-TTS_VOICE="${EDGE_TTS_VOICE:-en-US-DavisNeural}"
-TTS_RATE="${EDGE_TTS_RATE:-+20%}"
+TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
+TTS_RATE="${EDGE_TTS_RATE:-+8%}"
 TTS_PITCH="${EDGE_TTS_PITCH:-+0Hz}"
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
 # Use full generated story & mood from episode.json when available (>= 25 words, non-placeholder)
@@ -99,9 +99,9 @@ fi
 echo "==> [3/5] Building SRT closed captions from synced words.json"
 python3 -u "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
 
-echo "==> [4/5] Rendering Remotion vertical Short (12fps fast -> 1080x1920 @ 30fps upscale) & QC"
+echo "==> [4/5] Rendering Remotion vertical Short (native 30fps camera motion -> 1080x1920) & QC"
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
-RAW_MP4="$RENDER_DIR/raw_12fps.mp4"
+RAW_MP4="$RENDER_DIR/raw_30fps.mp4"
 PROPS_JSON="$(python3 -c "
 import json, os, sys
 from pathlib import Path
@@ -136,7 +136,7 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   RENDER_SCALE="${RENDER_SCALE:-0.75}"
   (
     cd "$EP_DIR"
-    # Default scale=0.75 (810x1440, 3.5x more pixels than 0.4); set RENDER_SCALE=1.0 for native 1080x1920.
+    # Default scale=0.75 (810x1440); native 30fps motion is preserved through final 1080x1920 encode. Set RENDER_SCALE=1.0 for native render resolution.
     echo "    Rendering Remotion at scale=$RENDER_SCALE (crf=17, antialias=true)"
     npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale="$RENDER_SCALE" --crf=17 --audio-bitrate=192k --props="$PROPS_JSON"
   )
