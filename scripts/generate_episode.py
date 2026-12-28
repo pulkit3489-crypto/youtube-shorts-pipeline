@@ -709,6 +709,10 @@ def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") 
 def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, backdrop: str) -> list[dict]:
     """Five render-ready fallback shots so API outages never produce an asset-less Short."""
     prop_id = str(scene_assets.get("heroProp") or "generic_beam")
+    def _txt(value: object) -> str:
+        if isinstance(value, (list, tuple)):
+            return "; ".join(str(part) for part in value if part is not None)
+        return str(value or "").strip()
     prop_catalog = {
         "dented_golf_ball": ("golf ball", "a regulation-size white urethane golf ball with a spherical silhouette, precisely spaced recessed dimples, a smooth control sample beside a rough dimpled sample, clean molded seam and subtle scuffs", "cast urethane polymer", "microscopic dimples, shallow mould seam, tiny abrasion marks and soft satin highlights"),
         "wooden_f1_plank": ("F1 skid plank", "a long low rectangular composite plank with chamfered edges, countersunk fasteners, a steel wear plate and visible layered cross-section", "Jabroc laminated beechwood and brushed steel", "directional wood grain, compressed fibres, scrape grooves, exposed fasteners and metallic abrasion"),
@@ -787,7 +791,7 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
         }
         shots.append({
             "shot": idx, "timestamp": timing, "visual": f"{visual}. {action}.",
-            "xray_or_cue": text(topic.get("hidden_mechanism") or topic.get("weird_rule") or topic.get("looks_wrong")),
+            "xray_or_cue": _txt(topic.get("hidden_mechanism") or topic.get("weird_rule") or topic.get("looks_wrong")),
             "camera": camera, "kiggy_mood": ["shock", "curiosity", "focus", "determination", "delight"][idx - 1],
             "npc_reactions": "Readable, individually timed reaction; no frozen crowd.",
             "asset_count": 1 + len(chars) + 1,
