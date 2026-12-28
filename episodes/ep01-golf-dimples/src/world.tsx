@@ -716,9 +716,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const board = useMemo(() => signTex('#232F2D', accent, bTitle, bSub, '#F7F3EA'), [accent, bTitle, bSub]);
   const isRevealed = t >= T.smashed;
   const hitGlow = clamp(1 - (t - T.smashed) / 0.25);
-  const groundTint = groundStyle === 'fairway'
-    ? (surf.grassTint || '#6F9D4B')
-    : padColorFor(groundStyle, surf.pad);
+  const groundTint = groundStyle === 'fairway' ? (surf.grassTint || '#6F9D4B') : '#FFFFFF';
   const isGolfBall = heroProp === 'dented_golf_ball';
 
   return (
