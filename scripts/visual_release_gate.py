@@ -81,7 +81,17 @@ def main() -> int:
     if duration < 8:
         raise RuntimeError(f"Video duration too short for visual QA: {duration:.2f}s")
     ep = json.loads(episode_path.read_text(encoding="utf-8"))
+    brand_path = Path(__file__).resolve().parent.parent / "brand.json"
+    brand = json.loads(brand_path.read_text(encoding="utf-8")) if brand_path.is_file() else {}
+    host = brand.get("host") or {}
     brief = {
+        "channel_character_lock": {
+            "name": host.get("name"),
+            "hero_marker": host.get("hero_marker"),
+            "costume": host.get("costume"),
+            "head_shape": host.get("head_shape"),
+            "hair_rule": "Match the latest master character reference; never add a leaf to the head or cap.",
+        },
         "title": ep.get("title"), "narration": ep.get("narration_plain") or ep.get("narration"),
         "track": ep.get("track"),
         "shots": [{"visual": sh.get("visual"), "camera": sh.get("camera"),
