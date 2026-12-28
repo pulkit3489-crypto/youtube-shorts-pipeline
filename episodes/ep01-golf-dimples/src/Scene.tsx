@@ -13,7 +13,7 @@ import { World, fxLights } from './world';
 import { setRimLights, lightSide } from './rimcard';
 import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
-import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
+import { cameraAt, getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
 
 const sunTarget = new THREE.Object3D();
 const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTime?: number }> = ({ t, background, paletteTime }) => {
@@ -94,7 +94,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const n = shotNo(t);
   const isWeirdRules = (getInputProps() as { track?: string }).track === 'weird_rules';
   const pal = isWeirdRules && n < 5 ? palette(0) : palette(t);
-  const c = camAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
+  const c = cameraAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
   const assetSpec = getShotAssetSpecifications(t);
   const gradientColors = getBackdropGradientColors(assetSpec);
   const backdropTexture = n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null;
