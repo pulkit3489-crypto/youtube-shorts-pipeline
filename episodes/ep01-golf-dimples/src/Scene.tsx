@@ -16,9 +16,9 @@ import { AuditPass, AUDIT } from './audit';
 import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
 
 const sunTarget = new THREE.Object3D();
-const Setup: React.FC<{ t: number; background?: THREE.Texture | null }> = ({ t, background }) => {
+const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTime?: number }> = ({ t, background, paletteTime }) => {
   const { gl, scene, camera } = useThree();
-  const pal = palette(t);
+  const pal = palette(paletteTime ?? t);
   scene.background = background ?? new THREE.Color(pal.fog);
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = pal.exp;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -118,7 +118,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const audit = (getInputProps() as { audit?: boolean }).audit;
   return (
     <>
-      <Setup t={t} background={backdropTexture} />
+      <Setup t={t} background={backdropTexture} paletteTime={isWeirdRules && n < 5 ? 0 : t} />
       <fog attach="fog" args={[pal.fog, pal.fogNear, pal.fogFar]} />
       <hemisphereLight args={[pal.hemiTop, pal.hemiBot, pal.hemi]} />
       <primitive object={sunTarget} position={[look.x, look.y, look.z]} />
