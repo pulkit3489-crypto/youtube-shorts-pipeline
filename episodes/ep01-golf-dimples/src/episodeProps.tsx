@@ -826,7 +826,17 @@ export const EpisodeProp: React.FC<{
       break;
   }
 
-  return <group scale={scale}>{body}</group>;
+  // Small, physically motivated secondary motion keeps hero assets alive between
+  // their major action beats without turning every prop into a floating toy.
+  const idle = mode === 'trophy' ? 0 : 1;
+  const motionY = id === 'ship_bulbous_bow' ? Math.sin(t * 1.55) * 0.022 * idle
+    : id === 'dented_golf_ball' ? 0 : Math.sin(t * 2.1) * 0.004 * idle;
+  const motionRotX = id === 'ship_bulbous_bow' ? Math.sin(t * 1.15) * 0.018 * idle : 0;
+  const motionRotY = id === 'dented_golf_ball' ? t * 0.72 * idle
+    : id === 'generic_wheel' || id === 'train_coned_wheel' ? t * 0.9 * idle : 0;
+  const motionRotZ = id === 'heavy_anchor_chain' ? Math.sin(t * 1.7) * 0.035 * idle
+    : id === 'wavy_brick_wall' && !isFix ? Math.sin(t * 2.2) * 0.018 * idle : 0;
+  return <group scale={scale} position={[0, motionY, 0]} rotation={[motionRotX, motionRotY, motionRotZ]}>{body}</group>;
 };
 
 // ---------------------------------------------------------------- Dynamic Stress-Test Lab FX (Set B, S3 vs S4)
