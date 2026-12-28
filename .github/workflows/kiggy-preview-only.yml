@@ -23,6 +23,7 @@ on:
       - ".github/workflows/kiggy-preview-only.yml"
       - "scripts/agnes_video_pilot.py"
       - "AGNES_VIDEO_PILOT.md"
+      - "docs/OPTIONAL_CREATIVE_REPO_REVIEW.md"
 
 permissions:
   contents: read
