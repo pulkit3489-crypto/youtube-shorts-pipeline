@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getInputProps } from 'remotion';
-import { V3, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
+import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
 import { charTexture, setFrame, setLook, CW, CH, PX, OY as CANVAS_OY, FEET } from './draw';
@@ -13,7 +13,7 @@ import { World, fxLights } from './world';
 import { setRimLights, lightSide } from './rimcard';
 import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
-import { cameraAt, getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
+import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
 
 const sunTarget = new THREE.Object3D();
 const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTime?: number }> = ({ t, background, paletteTime }) => {
@@ -24,7 +24,7 @@ const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTim
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }, [gl, scene]);
   scene.environmentIntensity = 0.15;
-  const c = cameraAt(t);
+  const c = camAt(t);
   const cam = camera as THREE.PerspectiveCamera;
   cam.position.set(...c.p); cam.up.set(0, 1, 0); cam.lookAt(...c.l); cam.rotateZ(c.r);
   cam.near = c.near; cam.far = 6000; cam.fov = c.f; cam.updateProjectionMatrix();
@@ -94,7 +94,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const n = shotNo(t);
   const isWeirdRules = (getInputProps() as { track?: string }).track === 'weird_rules';
   const pal = isWeirdRules && n < 5 ? palette(0) : palette(t);
-  const c = cameraAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
+  const c = camAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
   const assetSpec = getShotAssetSpecifications(t);
   const gradientColors = getBackdropGradientColors(assetSpec);
   const backdropTexture = n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null;
