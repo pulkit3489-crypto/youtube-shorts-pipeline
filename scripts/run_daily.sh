@@ -11,7 +11,7 @@ RENDER_DIR="$ROOT_DIR/renders"
 PRIVACY="${YT_PRIVACY:-public}"
 ALLOW_AUTO_PUBLICATION="${ALLOW_AUTO_PUBLICATION:-false}"
 if [[ "$PRIVACY" == "public" && "$ALLOW_AUTO_PUBLICATION" != "true" ]]; then
-  echo "QUALITY HOLD: public auto-publishing is disabled; uploading as unlisted until the owner enables ALLOW_AUTO_PUBLICATION=true."
+  echo "QUALITY HOLD: public auto-publishing is disabled until an owner enables ALLOW_AUTO_PUBLICATION=true; uploading as unlisted."
   PRIVACY="unlisted"
 fi
 export PYTHONUNBUFFERED=1
@@ -181,8 +181,18 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   echo "    Verified $OUT_MP4 (${MP4_BYTES} bytes, faststart enabled)."
   python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix outside -14 LUFS target."
   python3 -u "$ROOT_DIR/scripts/check_video_quality.py" "$OUT_MP4"
+  if ! python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
+    --video "$OUT_MP4" \
+    --episode-json "$BUILD_DIR/episode.json" \
+    --report "$BUILD_DIR/visual_qa_report.json"; then
+    if [[ ! -s "$BUILD_DIR/visual_qa_report.json" ]]; then
+      printf '{"passed":false,"reason":"Visual QA failed or quota/key unavailable; publishing blocked."}\n' > "$BUILD_DIR/visual_qa_report.json"
+    fi
+    exit 1
+  fi
 else
-  echo "    SKIP_RENDER=1 set; skipping render step."
+  echo "ERROR: SKIP_RENDER=1 is disabled for the publishing pipeline; refusing to upload a stale render." >&2
+  exit 1
 fi
 
 echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
