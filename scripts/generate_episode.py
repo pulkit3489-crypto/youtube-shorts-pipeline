@@ -977,6 +977,13 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
 {production_skill[:5200]}
 
+# PROJECT COST, STYLE & AUTOMATION GUARDRAILS
+- Do not recommend or invoke paid APIs, paid image generation, paid stock assets, or any new subscription. Keep the current free Edge TTS + Remotion + Three.js pipeline.
+- Do not add Blender, a local 3D authoring application, a new rendering service, or a new runtime dependency.
+- Build procedural geometry, material textures, parallax layers and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
+- Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
+- Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
@@ -1095,6 +1102,13 @@ Before returning, verify that exactly one primary structure is clearly driving t
 
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
 {production_skill[:5200]}
+
+# PROJECT COST, STYLE & AUTOMATION GUARDRAILS
+- Do not recommend or invoke paid APIs, paid image generation, paid stock assets, or any new subscription. Keep the current free Edge TTS + Remotion + Three.js pipeline.
+- Do not add Blender, a local 3D authoring application, a new rendering service, or a new runtime dependency.
+- Build procedural geometry, material textures, parallax layers and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
+- Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
+- Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
 
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
