@@ -729,11 +729,11 @@ def build_prompt(
     if mode == "longform":
         target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating tests before the final reveal)"
     else:
-        target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-DavisNeural --rate=+20%)"
+        target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+12%)"
     if track == "weird_rules":
         tone = str(topic.get("tone") or "comedy").lower()
         mood = pick_music_mood(topic, track)
-        wr_spec = "75-120s (1-2 min) full vertical story (~260-390 spoken words, calibrated to Edge TTS en-US-DavisNeural --rate=+20%)"
+        wr_spec = "75-120s (1-2 min) full vertical story (~260-390 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+12%)"
         return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
 Track 2: **"Weird Rules"** (fictional 1-2 minute high-concept stories spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
 
