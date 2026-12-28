@@ -180,7 +180,13 @@ else
   echo "    SKIP_RENDER=1 set; skipping render step."
 fi
 
-echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
+if [[ "${VISUAL_APPROVED:-0}" != "1" ]]; then
+  echo "==> REVIEW REQUIRED: render passed technical QC but has NOT been visually approved."
+  echo "    No YouTube upload or scheduling will occur. Review the daily-short artifact first."
+  exit 0
+fi
+
+echo "==> [5/5] Uploading visually approved render to YouTube Data API v3 (privacy=$PRIVACY)"
 # Daily schedule has two slots (00:00 and 12:00 UTC); upload publishAt adds randomized jitter.
 PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
 PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
