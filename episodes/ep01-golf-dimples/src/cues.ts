@@ -172,7 +172,7 @@ const getShotCameraText = (shot: number): string => {
 const cameraRigIndex = (shot: number, fallback: number, count: number): number => {
   const c = getShotCameraText(shot);
   if (!c) return fallback % count;
-  if (/bird.?s.?eye|overhead|top.?down|top down|directly above|plan view/.test(c)) return count - 1;
+  if (/bird.?s.?eye|overhead|top.?down|top down|directly above|plan view/.test(c)) return Math.min(5, count - 1);
   if (/dutch|canted|tilted horizon/.test(c)) return Math.min(2, count - 1);
   if (/over.?the.?shoulder|reverse angle|reverse shot|behind the character|rear view|from behind/.test(c)) return Math.min(1, count - 1);
   if (/right profile|from the right|camera-right|right side/.test(c)) return Math.min(1, count - 1);
