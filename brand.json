@@ -8,7 +8,7 @@
     "name": "Kiggy",
     "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
     "reference_image": "assets/references/kiggy_reference.jpg",
-    "adaptation_note": "Latest approved direction: stylized blocky/toy-like character continuity. This repository's current 2.5D canvas renderer is an adaptation, not a full Roblox 3D model. Do not use the legacy reference image as authority for hair or cap details.",
+    "adaptation_note": "Latest approved direction: stylized blocky/toy-like character continuity. The renderer uses articulated stylized 3D block geometry for the cast. Preserve the latest master image as the authority for Kiggy's face, hair silhouette and clothing details; do not use the legacy reference image as authority for hair or cap details.",
     "head_shape": "wide bean",
     "head_tilt_deg": 3,
     "hero_marker": "Dark green varsity jacket with cream sleeves, white T-shirt with a kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Hair and cap must follow the user's latest master image; no leaf on the head or cap.",
