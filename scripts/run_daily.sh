@@ -8,7 +8,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EP_DIR="${EP_DIR:-$ROOT_DIR/episodes/ep01-golf-dimples}"
 BUILD_DIR="$ROOT_DIR/build/current_episode"
 RENDER_DIR="$ROOT_DIR/renders"
-PRIVACY="${YT_PRIVACY:-private}"
+PRIVACY="${YT_PRIVACY:-public}"
 export PYTHONUNBUFFERED=1
 mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 
