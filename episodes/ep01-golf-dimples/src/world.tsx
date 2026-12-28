@@ -64,10 +64,11 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
   const inferredProp = inferHeroPropFromAssets(assetSpec);
   const inferredGround = inferGroundStyleFromAssets(assetSpec);
   const backdrop = inferBackdropModeFromAssets(assetSpec, wp.backdrop || 'town');
-  const heroProp: HeroPropId = normalizePropId(inferredProp || sa.heroProp, 'dented_golf_ball');
+  const heroFallback = wp.track === 'weird_rules' ? 'generic_beam' : 'dented_golf_ball';
+  const heroProp: HeroPropId = normalizePropId(inferredProp || sa.heroProp, heroFallback);
   const nextProp: HeroPropId = normalizePropId(sa.nextProp, heroProp === 'dented_golf_ball' ? 'wooden_f1_plank' : 'dented_golf_ball');
   const previousProp: HeroPropId | null = sa.previousProp ? normalizePropId(sa.previousProp, 'dented_golf_ball') : null;
-  const groundFallback: GroundStyle = heroProp === 'dented_golf_ball'
+  const groundFallback: GroundStyle = wp.track !== 'weird_rules' && heroProp === 'dented_golf_ball'
     ? 'fairway'
     : (DEFAULT_GROUND_BY_BACKDROP[backdrop] || 'fairway');
   const validGrounds = new Set<GroundStyle>(['fairway', 'asphalt', 'dock', 'runway', 'plaza', 'cobble', 'street']);
@@ -696,7 +697,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const hitGlow = clamp(1 - (t - T.smashed) / 0.25);
   const groundTint = groundStyle === 'fairway'
     ? (surf.grassTint || '#6F9D4B')
-    : (surf.pad || padColorFor(groundStyle));
+    : padColorFor(groundStyle, surf.pad);
   const isGolfBall = heroProp === 'dented_golf_ball';
 
   return (
@@ -1174,8 +1175,9 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
-  const tod = todOf(shotNo(t));
   const isWeirdRules = readWorldProps().track === 'weird_rules';
+  const n = shotNo(t);
+  const tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
   return (
     <>
       {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
