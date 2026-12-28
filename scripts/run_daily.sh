@@ -151,7 +151,8 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
     exit 1
   fi
   echo "    Verified $OUT_MP4 (${MP4_BYTES} bytes, faststart enabled)."
-  python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix missing or outside -14 LUFS target."
+  python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix outside -14 LUFS target."
+  python3 -u "$ROOT_DIR/scripts/check_video_quality.py" "$OUT_MP4"
 else
   echo "    SKIP_RENDER=1 set; skipping render step."
 fi
