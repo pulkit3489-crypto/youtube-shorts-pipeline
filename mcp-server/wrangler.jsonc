@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "wiki-kiwi-github-mcp",
+  "name": "noisy-darkness-5a4a",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-28",
   "compatibility_flags": ["nodejs_compat"],
@@ -8,7 +8,7 @@
     "GITHUB_OWNER": "pulkit3489-crypto",
     "GITHUB_REPO": "youtube-shorts-pipeline",
     "ALLOWED_GITHUB_LOGIN": "pulkit3489-crypto",
-    "MCP_RESOURCE": "https://wiki-kiwi-github-mcp.YOUR-SUBDOMAIN.workers.dev/mcp"
+    "MCP_RESOURCE": "https://noisy-darkness-5a4a.pulkit3489.workers.dev/mcp"
   },
   "kv_namespaces": [
     {
