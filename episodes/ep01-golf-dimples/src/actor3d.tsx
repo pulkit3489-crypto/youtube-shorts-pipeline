@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useMemo } from 'react';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import * as THREE from 'three';
 import type { Actor } from './cast';
 import type { CharSpec } from './draw';
@@ -61,8 +62,9 @@ export const Actor3D: React.FC<Props> = ({ actor, cameraPosition }) => {
   const trouser = s.trousers || '#343238';
   const sleeve = isHero ? (s.accent || '#F5F4EE') : (s.accent || coat);
   const hair = '#F5D245';
+  const headGeometry = useMemo(() => new RoundedBoxGeometry(0.78, 0.74, 0.68, 4, 0.14), []);
   const headScale: [number, number, number] = s.headShape === 'squircle'
-    ? [0.39, 0.37, 0.34] : s.headShape === 'egg' ? [0.36, 0.43, 0.33] : [0.37, 0.36, 0.34];
+    ? [1.04, 1.0, 1.0] : s.headShape === 'egg' ? [0.94, 1.08, 0.98] : [1.0, 1.0, 1.0];
   return (
     <group position={actor.pos} rotation={[0, yaw, 0]} scale={actor.s ?? 1}>
       <group rotation={[0, 0, -lean]}>
@@ -100,8 +102,8 @@ export const Actor3D: React.FC<Props> = ({ actor, cameraPosition }) => {
         ))}
       </group>
       <group position={[0, headY, 0]} rotation={[0, 0, s.headRot ?? 0]}>
-        <mesh scale={headScale} castShadow receiveShadow>
-          <sphereGeometry args={[1, 24, 20]} /><Mat color={SKIN} roughness={0.72} />
+        <mesh geometry={headGeometry} scale={headScale} castShadow receiveShadow>
+          <Mat color={SKIN} roughness={0.72} />
         </mesh>
         <Face spec={s} />
         {isHero ? (
