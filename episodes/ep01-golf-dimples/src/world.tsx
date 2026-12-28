@@ -39,6 +39,7 @@ type ThemeSurfaces = {
 
 type WorldProps = {
   backdrop?: string;
+  track?: string;
   signs?: WorldSigns;
   theme?: { accent?: string; surfaces?: ThemeSurfaces };
   sceneAssets?: SceneAssets;
@@ -87,6 +88,7 @@ const LAB_COLORS: Record<StressFx, { intake: string; rival: string; fix: string 
 
 export function fxLights(t: number): FxLight[] {
   const n = shotNo(t);
+  if (readWorldProps().track === 'weird_rules' && n < 5) return [];
   if (n === 3 || n === 4) {
     const { stressFx } = resolveSceneAssets(readWorldProps(), t);
     const lc = LAB_COLORS[stressFx];
@@ -944,6 +946,44 @@ const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {
   }
 });
 
+
+const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
+  const wp = readWorldProps();
+  const surf = wp.theme?.surfaces ?? {};
+  const accent = wp.theme?.accent || '#8C5B32';
+  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp, t);
+  const spec = getShotAssetSpecifications(t);
+  const n = shotNo(t);
+  const hasScriptedGenericHero = Boolean(spec?.objects?.length) && !inferHeroPropFromAssets(spec);
+  const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
+  const base = n <= 2 ? GOLF_POS : TUNNEL_POS;
+  const groundTint = groundStyle === 'fairway'
+    ? (surf.grassTint || '#6F9D4B')
+    : (surf.pad || padColorFor(groundStyle));
+
+  return (
+    <group position={base}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]} receiveShadow>
+        <planeGeometry args={[64, 48]} />
+        <meshStandardMaterial map={groundTex} color={groundTint} roughness={groundStyle === 'asphalt' ? 0.94 : 0.88} />
+      </mesh>
+      <BackdropScenery mode={backdrop} accent={accent} t={t} spec={spec?.background} />
+      {!hasScriptedGenericHero && (
+        <group position={[0, 0.18, -0.35]}>
+          <EpisodeProp
+            id={heroProp}
+            variant={n >= 4 ? 'fix' : 'rival'}
+            t={t}
+            scale={1.08}
+            mode="stage"
+            accent={accent}
+          />
+        </group>
+      )}
+    </group>
+  );
+};
+
 const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const spec = getShotAssetSpecifications(t)?.background;
   const description = [
@@ -1135,13 +1175,14 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
 
 export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
   const tod = todOf(shotNo(t));
+  const isWeirdRules = readWorldProps().track === 'weird_rules';
   return (
     <>
       {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
       {tod === 'day' && !hideSky && <SunGlow t={t} cam={cam} />}
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
-      <GolfSet t={t} />
-      <WindTunnelSet t={t} />
+      {isWeirdRules ? <WeirdRulesSet t={t} /> : <GolfSet t={t} />}
+      {!isWeirdRules && <WindTunnelSet t={t} />}
       <WorkshopSet t={t} />
       <ScriptEnvironmentDetails t={t} />
       <ScriptPropExtras t={t} />
