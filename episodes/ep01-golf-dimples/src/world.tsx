@@ -804,11 +804,13 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
         <boxGeometry args={[4.4, 0.96, 1.35]} />
         <meshStandardMaterial color={surf.bench || '#2A2648'} roughness={0.3} metalness={0.25} />
       </mesh>
-      {/* Sign on back wall */}
-      <mesh position={[0.18, 2.52, -1.6]}>
-        <boxGeometry args={[1.65, 0.88, 0.06]} />
-        <meshStandardMaterial map={sign} roughness={0.55} />
-      </mesh>
+      {/* Optional story-critical lab signage only; never render generic labels by default. */}
+      {signs.show_board === true && (
+        <mesh position={[0.18, 2.52, -1.6]}>
+          <boxGeometry args={[1.65, 0.88, 0.06]} />
+          <meshStandardMaterial map={sign} roughness={0.55} />
+        </mesh>
+      )}
       {/* Dynamic emitter ring tinted to match stress test physics */}
       <group position={[-1.45, 1.32, -0.25]} rotation={[0, Math.PI / 2, 0]}>
         <mesh castShadow>
@@ -914,7 +916,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
             <EpisodeProp id={heroProp} variant="fix" scale={heroProp === 'dented_golf_ball' ? 0.96 : 0.56} mode="trophy" accent={accent} />
           </group>
         )}
-        <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
+        {signs.show_board === true && <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>}
       </group>
       {/* Next Episode Teaser Trophy (dynamic nextProp!) */}
       <group position={[0.92, 0.96, -0.42]}>
@@ -922,7 +924,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
         <group position={[0, 0.12, 0]}>
           <EpisodeProp id={nextProp} variant="fix" scale={nextProp === 'dented_golf_ball' ? 0.92 : 0.54} mode="trophy" accent={accent} />
         </group>
-        <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>
+        {signs.show_board === true && <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>}
       </group>
     </group>
   );
