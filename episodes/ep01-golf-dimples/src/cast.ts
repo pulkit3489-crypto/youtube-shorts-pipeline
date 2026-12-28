@@ -3,7 +3,7 @@
 import { getInputProps } from 'remotion';
 import { CharSpec, Hat, Prop, FEET, PX } from './draw';
 import { KIGGY } from './chars';
-import { getShotAssetSpecifications } from './shotAssets';
+import { getShotAssetSpecifications, getShotAnimation } from './shotAssets';
 import { T, V3, shotNo, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
 
 export type Actor = {
@@ -427,6 +427,57 @@ export function castAt(t: number, _cam: V3): Actor[] {
         ),
       });
       break;
+    }
+  }
+
+  // Let the generated shot-by-shot animation brief add a deterministic acting accent
+  // on top of the hand-authored performance. The same frame always yields the same pose.
+  const beat = getShotAnimation(t)?.beats?.[0];
+  if (beat) {
+    const action = [beat.start_pose, beat.end_pose, beat.movement, beat.secondary_motion].filter(Boolean).join(' ').toLowerCase();
+    const range = String(beat.time || '').match(/(\\d+(?:\\.\\d+)?)\\s*(?:-|to|–)\\s*(\\d+(?:\\.\\d+)?)/i);
+    const start = range ? Number(range[1]) : 0;
+    const end = range ? Math.max(start + 0.1, Number(range[2])) : Math.max(0.1, T.longer);
+    const u = ease((t - start) / (end - start));
+    const pulse = Math.sin(Math.PI * u);
+    for (const actor of out) {
+      const spec = { ...actor.spec };
+      const isKiggy = actor.id.startsWith('pip');
+      const isRival = actor.id.startsWith('rival');
+      const isAuthority = actor.id.startsWith('auth');
+      if (isKiggy && /recoil|flinch|stumble|shock|jolt/.test(action)) {
+        spec.lean = (spec.lean ?? 0) - 0.18 * pulse;
+        spec.armL = lerp(spec.armL ?? 0.3, 1.02, pulse * 0.72);
+        spec.armR = lerp(spec.armR ?? 0.3, 1.08, pulse * 0.72);
+        spec.bendL = lerp(spec.bendL ?? 20, 46, pulse * 0.65);
+        spec.bendR = lerp(spec.bendR ?? 20, 48, pulse * 0.65);
+      }
+      if (isKiggy && /point|gesture|reveal|show|expose|present/.test(action)) {
+        spec.armR = lerp(spec.armR ?? 0.35, 1.34, pulse);
+        spec.bendR = lerp(spec.bendR ?? 24, 18, pulse);
+        spec.look = lerp(spec.look ?? 0, 0.55, pulse);
+      }
+      if (isKiggy && /push|pull|lift|open|close|turn|carry|grip/.test(action)) {
+        spec.lean = lerp(spec.lean ?? 0, 0.16, pulse);
+        spec.armL = lerp(spec.armL ?? 0.3, 0.88, pulse);
+        spec.armR = lerp(spec.armR ?? 0.3, 1.12, pulse);
+      }
+      if (isKiggy && /jump|leap|hop/.test(action)) {
+        spec.bodyY = (spec.bodyY ?? 0) + 5 * pulse;
+        spec.legL = lerp(spec.legL ?? 0, -0.28, pulse);
+        spec.legR = lerp(spec.legR ?? 0, 0.28, pulse);
+      }
+      if (isRival && /panic|recoil|fail|collapse|bend|slip|break/.test(action)) {
+        spec.lean = (spec.lean ?? 0) - 0.16 * pulse;
+        spec.armL = lerp(spec.armL ?? 0.35, 1.12, pulse);
+        spec.armR = lerp(spec.armR ?? 0.35, 1.02, pulse);
+      }
+      if (isAuthority && /shock|gasp|surprise|react|stunned/.test(action)) {
+        spec.eyes = pulse > 0.48 ? 'ring' : spec.eyes;
+        spec.mouth = pulse > 0.48 ? 'o' : spec.mouth;
+        spec.armL = lerp(spec.armL ?? 0.3, 0.92, pulse);
+      }
+      actor.spec = spec;
     }
   }
   return out;
