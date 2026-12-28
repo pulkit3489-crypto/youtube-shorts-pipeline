@@ -435,7 +435,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
   const beat = getShotAnimation(t)?.beats?.[0];
   if (beat) {
     const action = [beat.start_pose, beat.end_pose, beat.movement, beat.secondary_motion].filter(Boolean).join(' ').toLowerCase();
-    const range = String(beat.time || '').match(/(\\d+(?:\\.\\d+)?)\\s*(?:-|to|–)\\s*(\\d+(?:\\.\\d+)?)/i);
+    const range = String(beat.time || '').match(/(\d+(?:\.\d+)?)\s*(?:-|to|–)\s*(\d+(?:\.\d+)?)/i);
     const start = range ? Number(range[1]) : 0;
     const end = range ? Math.max(start + 0.1, Number(range[2])) : Math.max(0.1, T.longer);
     const u = ease((t - start) / (end - start));
