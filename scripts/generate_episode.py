@@ -717,6 +717,7 @@ def build_prompt(
     default_cast: list[dict] | None = None,
     track: str = "physics",
     storytelling_style: dict | None = None,
+    production_skill: str = "",
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
@@ -793,6 +794,9 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 
 # CORE ANIMATION RULES (excerpt)
 {skill_excerpt[:1400]}
+
+# PRODUCTION QUALITY SKILLS (MIT reference excerpts)
+{production_skill[:5200]}
 
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
@@ -906,6 +910,9 @@ Before returning, verify that exactly one primary structure is clearly driving t
 
 # CORE ANIMATION RULES (excerpt)
 {skill_excerpt[:1800]}
+
+# PRODUCTION QUALITY SKILLS (MIT reference excerpts)
+{production_skill[:5200]}
 
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
@@ -1458,6 +1465,16 @@ def main() -> int:
     skill_text = SKILL_PATH.read_text(encoding="utf-8") if SKILL_PATH.exists() else ""
     channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
     channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
+    production_skill_parts = []
+    for skill_path in (
+        ROOT / "references" / "skills" / "remotion-killer" / "remotion-3d" / "SKILL.md",
+        ROOT / "references" / "skills" / "remotion-killer" / "remotion-audio-sync" / "SKILL.md",
+        ROOT / "references" / "skills" / "remotion-killer" / "remotion-video-qa" / "SKILL.md",
+        ROOT / "references" / "skills" / "remotion-killer" / "remotion-rendering" / "SKILL.md",
+    ):
+        if skill_path.exists():
+            production_skill_parts.append(skill_path.read_text(encoding="utf-8")[:2600])
+    production_skill_text = "\n\n".join(production_skill_parts)
 
     base_slot = get_rotation_slot()
     track = choose_track(args.track, args.episode_id, physics_topics, weird_topics, base_slot)
@@ -1577,6 +1594,7 @@ def main() -> int:
                     default_cast=default_cast,
                     track=track,
                     storytelling_style=storytelling_style,
+                    production_skill=production_skill_text,
                 ),
                 model=model,
                 max_output_tokens=8192,
