@@ -24,12 +24,11 @@ python3 -u "$ROOT_DIR/scripts/generate_community_posts.py" \
   --publish-jitter-max "${PUBLISH_JITTER_MAX_MIN:-28}" \
   --out "$BUILD_DIR/community_posts.json"
 
-if [[ "${ENABLE_AI_ASSETS:-0}" == "1" ]]; then
-  echo "==> [1.5/5] Generating episode-specific visual assets (Gemini Imagen)"
-  ASSET_ARGS=(--episode-json "$BUILD_DIR/episode.json" --out-dir "$BUILD_DIR")
-  if [[ -z "${GEMINI_API_KEY:-}" ]]; then ASSET_ARGS+=(--dry-run); fi
-  python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" "${ASSET_ARGS[@]}" || echo "WARN: AI asset generation skipped."
-fi
+echo "==> [1.5/5] Building per-shot 3D asset, material and animation plan (local/free)"
+python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" \
+  --episode-json "$BUILD_DIR/episode.json" \
+  --out-dir "$BUILD_DIR"
+
 
 # Stage deterministic SVG fallbacks and any explicitly enabled AI-generated plates for Remotion.
 ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
