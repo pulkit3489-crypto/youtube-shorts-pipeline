@@ -9,8 +9,11 @@ export type AssetSpecifications = {
     materials_and_textures?: string[];
     lighting?: string;
     depth_layers_and_details?: string[];
+    architecture_and_landmarks?: string[];
+    environmental_motion?: string[];
   };
   characters?: Array<{
+    asset_id?: string;
     name_or_role?: string;
     appearance_and_proportions?: string;
     clothing_and_colors?: string;
@@ -18,19 +21,43 @@ export type AssetSpecifications = {
     surface_texture?: string;
     pose_and_expression?: string;
     screen_position?: string;
+    rig_and_animation?: string;
   }>;
   objects?: Array<{
+    asset_id?: string;
     name?: string;
+    asset_type?: string;
     shape_and_details?: string;
+    geometry_and_construction?: string;
     colors?: string[];
     style?: string;
     materials_and_textures?: string[];
+    surface_microdetail?: string;
+    wear_and_damage?: string;
+    optics_and_reflections?: string;
+    interaction_mechanics?: string;
     scale_and_position?: string;
     condition_or_motion?: string;
+    animation?: string;
   }>;
 };
 
-type EpisodeInput = { shots?: Array<{ asset_specifications?: AssetSpecifications }> };
+export type ShotAnimation = {
+  beats?: Array<{
+    time?: string;
+    subject_asset_id?: string;
+    start_pose?: string;
+    end_pose?: string;
+    movement?: string;
+    duration_and_easing?: string;
+    secondary_motion?: string;
+    physics_and_contact?: string;
+    camera_sync?: string;
+    sound_cue?: string;
+  }>;
+};
+
+type EpisodeInput = { shots?: Array<{ asset_specifications?: AssetSpecifications; animation?: ShotAnimation; asset_count?: number }> };
 
 export const getShotAssetSpecifications = (t: number): AssetSpecifications | undefined => {
   const props = getInputProps() as EpisodeInput;
