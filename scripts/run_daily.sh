@@ -105,6 +105,17 @@ else
   node "$EP_DIR/tools/make_words.mjs"
 fi
 
+# Add low-level, deterministic foley from the script's per-shot sound design.
+if [[ -s "$MIX_WAV" && -s "$EP_DIR/src/words.json" ]]; then
+  SFX_MIX="$EP_DIR/public/mix_with_scene_sfx.wav"
+  python3 -u "$ROOT_DIR/scripts/mix_scene_sfx.py" \
+    --episode-json "$BUILD_DIR/episode.json" \
+    --words-json "$EP_DIR/src/words.json" \
+    --input "$MIX_WAV" \
+    --output "$SFX_MIX"
+  mv "$SFX_MIX" "$MIX_WAV"
+fi
+
 echo "==> [3/5] Building SRT closed captions from synced words.json"
 python3 -u "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
 
