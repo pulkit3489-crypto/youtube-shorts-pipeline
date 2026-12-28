@@ -1010,6 +1010,23 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 - Environmental motion must be specific and subtle (wind direction and response, moving water, rotating machinery, drifting dust, flickering practical lights, passing vehicles); do not animate everything at once.
 - Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
 
+# DARK MINIMAL CINEMATIC DIRECTION — WEIRD RULES
+- Use the dark-minimal visual language as the default for this fictional track: deep charcoal/near-black environments (#09090D), one motivated soft spotlight, a restrained cool shadow palette, and a single warm danger accent. Keep the world stylized 2.5D/3D and consistent with the approved Kiggy model.
+- Design each scene around ONE strong physical metaphor or story-critical prop. Alternate intimate macro/close shots with wide shots that make Kiggy feel small against the environment. Keep silhouettes readable and leave negative space around the action.
+- Change the visual idea every 1.8–2.5 seconds through a meaningful action, reaction, prop reveal, camera move, or scale change. Avoid static still-image backgrounds, generic empty stages, decorative boards, random signage, and unrelated floating UI.
+- Use motivated slow push-ins during tension, a controlled close-up for the hidden clue, and a brief clean dark beat immediately before the decisive turn. The final composition should visually echo the opening so the ending can loop naturally.
+- Keep captions, voice generation, word timing, and the existing audio pipeline unchanged. Convey the dark style through scene lighting, materials, camera composition, and physical props—not by adding a new overlay system.
+
+# MASTER ANIMATED SHORTS DIRECTION — REAL PHYSICS
+- Choose the story structure that best fits the topic from the Master Animated Shorts types A–E: ridiculed genius, inside the system, weird recipe, escalating trickster, or build chain. Do not force Build Chain when the topic cannot support a causal chain of real problems and visible fixes.
+- Open on the strange physical result or active failure; move quickly into a clear hook → proof → reveal. For mechanism stories, make the proof event visually undeniable and give the reveal a wider view that explains the shape or mechanism.
+- Build a real, specific location rather than a generic stage: foreground framing, an active midground where the action happens, and far-background landmarks/sky. Give every important surface a distinct physical material and texture. Avoid blank white/grey floors, empty cycloramas, random billboards, decorative text, and flat still-image backdrops.
+- Use one coherent complementary palette, warm motivated key light with cooler coloured shadows, visible practical lights where appropriate, atmospheric depth, and depth of field that keeps the acting subject and proof object sharp. Shift time-of-day or colour only when the story beat motivates it.
+- Keep the camera low and cinematic where useful; use a different motivated scale or angle for adjacent beats. Prefer tracking, push-ins, fly-throughs, foreground wipes, or shape-match transitions over arbitrary cuts. Every camera move must preserve the face, hands, and proof object in the vertical frame.
+- Keep explanations inside the world: physical demonstrations, cutaways, cross-sections, in-world labels only when essential. No infographic cards or floating text overlays. Every spoken physical claim must have its matching object/action visible at that moment.
+- All motion must have a cause and a readable finish: wind moves foliage, water ripples, machinery rotates around its axis, impacts compress and settle, and loose debris lands and stays. No random perpetual motion or idle character loops.
+- Use the approved master Kiggy design exactly. Do not alter face, hair, headwear, proportions, or outfit; no leaf on the head or cap. NPCs remain visually distinct.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
