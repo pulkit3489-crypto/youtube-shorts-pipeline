@@ -16,6 +16,7 @@ on:
       - "docs/VISUAL_TOOL_COMPATIBILITY.md"
       - "references/skills/remotion-killer/**"
       - ".github/workflows/kiggy-preview-only.yml"
+      - ".github/workflows/manim-preview.yml"
   workflow_dispatch:
   pull_request:
     branches:
