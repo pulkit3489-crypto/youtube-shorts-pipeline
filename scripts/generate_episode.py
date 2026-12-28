@@ -744,6 +744,7 @@ TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 - Return "opening_hook" as the exact first spoken sentence of "narration_plain"; keep it to 12 words or fewer.
 - Start inside an active conflict or an immediate consequence. The first 5-7 words must make the viewer ask what happens next.
 - No greetings, introductory framing, definitions, or backstory before the hook. Reveal context after the hook.
+- **Pacing target:** after the first conflict, add a new consequence, action, clue, reaction, or reversal every 2-3 seconds. Cut exposition that does not change what the viewer understands or expects.
 
 # DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
 {style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
@@ -819,6 +820,16 @@ Return STRICT JSON with keys:
 - "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
   {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
+# FAST, FILMIC PACING + FULL CAMERA COVERAGE (MANDATORY)
+- Keep the opening conflict immediate. After the hook, introduce a meaningful visual/story change every 2-3 seconds: new action, reaction, reveal, prop interaction, consequence, or location detail. Remove repeated explanations and filler; keep narration punchy and easy to follow.
+- The narrator should sound energetic, clear, confident, and conversational. Use short-to-medium sentences, active verbs, varied sentence lengths, and intentional brief pauses only before a reveal or impact. Do not cram words so tightly that comprehension suffers.
+- Every shot's "camera" field must specify BOTH framing and angle, plus movement and subject. Rotate deliberately across the sequence; do not repeat the same front-facing eye-level shot.
+- Use a broad cinematic vocabulary where motivated by the action: extreme wide/establishing, wide, full-body, medium, medium-close, close-up, extreme close-up/macro; eye-level, high-angle, bird's-eye/top-down, overhead, low-angle, worm's-eye/floor-level; left and right profile, three-quarter front, three-quarter rear, rear/behind-the-character, over-the-shoulder, POV/subjective, reverse angle, two-shot, insert/detail, Dutch tilt, tracking side-on, orbit/arc, crane up/down, tilt up/down, pan left/right, dolly/push-in/pull-out, rack-focus-style attention shift, and controlled whip-pan only for a motivated transition.
+- Treat camera direction as visual storytelling, not a checklist: use overhead for layout/mechanism, macro for tiny prop details, low angle for scale/power, over-shoulder/POV for discovery, profile/tracking for movement, reverse angle for reactions, and wide shots to re-establish geography. Never force an angle that hides the hero prop or makes the action unreadable.
+- Within a single shot, describe one smooth primary camera move; avoid simultaneous chaotic spins, random shake, or motion-sickness-inducing movement. Use fast cuts only on clear action/reaction beats; hold long enough to read the visual.
+- Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
+- Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
+
 - "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list clearly stating this is an imagined fictional Weird Rules scenario separate from Real Physics topics
 - "ro_studio_lua_notes": concise scene & camera spec
@@ -914,6 +925,16 @@ Return STRICT JSON with keys:
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
 - "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
   {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
+# FAST, FILMIC PACING + FULL CAMERA COVERAGE (MANDATORY)
+- Keep the opening conflict immediate. After the hook, introduce a meaningful visual/story change every 2-3 seconds: new action, reaction, reveal, prop interaction, consequence, or location detail. Remove repeated explanations and filler; keep narration punchy and easy to follow.
+- The narrator should sound energetic, clear, confident, and conversational. Use short-to-medium sentences, active verbs, varied sentence lengths, and intentional brief pauses only before a reveal or impact. Do not cram words so tightly that comprehension suffers.
+- Every shot's "camera" field must specify BOTH framing and angle, plus movement and subject. Rotate deliberately across the sequence; do not repeat the same front-facing eye-level shot.
+- Use a broad cinematic vocabulary where motivated by the action: extreme wide/establishing, wide, full-body, medium, medium-close, close-up, extreme close-up/macro; eye-level, high-angle, bird's-eye/top-down, overhead, low-angle, worm's-eye/floor-level; left and right profile, three-quarter front, three-quarter rear, rear/behind-the-character, over-the-shoulder, POV/subjective, reverse angle, two-shot, insert/detail, Dutch tilt, tracking side-on, orbit/arc, crane up/down, tilt up/down, pan left/right, dolly/push-in/pull-out, rack-focus-style attention shift, and controlled whip-pan only for a motivated transition.
+- Treat camera direction as visual storytelling, not a checklist: use overhead for layout/mechanism, macro for tiny prop details, low angle for scale/power, over-shoulder/POV for discovery, profile/tracking for movement, reverse angle for reactions, and wide shots to re-establish geography. Never force an angle that hides the hero prop or makes the action unreadable.
+- Within a single shot, describe one smooth primary camera move; avoid simultaneous chaotic spins, random shake, or motion-sickness-inducing movement. Use fast cuts only on clear action/reaction beats; hold long enough to read the visual.
+- Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
+- Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
+
 - "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
 - "ro_studio_lua_notes": concise scene & camera spec
