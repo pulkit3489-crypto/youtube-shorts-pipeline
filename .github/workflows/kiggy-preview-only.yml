@@ -71,6 +71,7 @@ jobs:
           cat > preview-output/props.json <<'JSON'
           {
             "episodeId": "asset-camera-qa",
+            "track": "weird_rules",
             "rotationSlot": 4,
             "npcCast": [
               {"role":"authority","name":"Inspector","outfit":"suit","coat":"#34445B","trousers":"#202B39","accent":"#D6B36A"},
