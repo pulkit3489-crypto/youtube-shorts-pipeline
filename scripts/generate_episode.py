@@ -298,6 +298,8 @@ def sanitize_signs(raw_signs: object, fallback: dict) -> dict:
     out = {}
     for k, mx in limits.items():
         out[k] = _short_upper(str(raw_signs.get(k) or ""), mx, fallback[k])
+    # Only show physical signage when the generated story explicitly needs it.
+    out["show_board"] = raw_signs.get("show_board") is True
     return out
 
 
@@ -1044,8 +1046,8 @@ Return STRICT JSON with keys:
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
   {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
   (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
-  {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
+- "signs": object with "show_board": bool (default false; true ONLY when a physical sign is essential to the plot), plus short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+  {{"show_board": bool, "board_title": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
 # FAST, FILMIC PACING + FULL CAMERA COVERAGE (MANDATORY)
 - Keep the opening conflict immediate. After the hook, introduce a meaningful visual/story change every 2-3 seconds: new action, reaction, reveal, prop interaction, consequence, or location detail. Remove repeated explanations and filler; keep narration punchy and easy to follow.
