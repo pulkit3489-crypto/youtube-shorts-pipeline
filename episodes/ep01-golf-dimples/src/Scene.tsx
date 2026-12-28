@@ -91,7 +91,10 @@ const BackdropGradient: React.FC<{ cam: V3; look: V3; fov: number; top: string; 
 export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THREE.Texture | null; reveal: THREE.Texture | null } }> = ({ t, frame, backdrops }) => {
   setFrame(frame);
   setLook('locked', false);
-  const pal = palette(t), c = camAt(t), n = shotNo(t), tod = todOf(n);
+  const n = shotNo(t);
+  const isWeirdRules = (getInputProps() as { track?: string }).track === 'weird_rules';
+  const pal = isWeirdRules && n < 5 ? palette(0) : palette(t);
+  const c = camAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
   const assetSpec = getShotAssetSpecifications(t);
   const gradientColors = getBackdropGradientColors(assetSpec);
   const backdropTexture = n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null;
