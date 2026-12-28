@@ -1048,7 +1048,8 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
         const rubber = /rubber|tyre|tire|tread/.test(words);
         const wood = /wood|timber|plank|grain|board/.test(words);
         const metal = /metal|steel|iron|aluminium|aluminum|brass|copper|chain|gear|bolt/.test(words);
-        const map = glass ? surfaceTex('glass') : stone ? surfaceTex('stone') : rubber ? surfaceTex('rubber') : wood ? worldWoodMap() : metal ? surfaceTex('metal') : surfaceTex('paint');
+        const metalMap = surfaceTex('metal');
+        const map = glass ? surfaceTex('glass') : stone ? surfaceTex('stone') : rubber ? surfaceTex('rubber') : wood ? worldWoodMap() : metal ? metalMap : surfaceTex('paint');
         const shape = /sphere|ball|orb|stone sphere/.test(words) ? 'sphere'
           : /torus|ring|wheel|gear|chain link/.test(words) ? 'torus'
           : /cylinder|pipe|rod|pole|shaft|barrel/.test(words) ? 'cylinder'
