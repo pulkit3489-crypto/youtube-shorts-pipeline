@@ -59,6 +59,13 @@ export type ShotAnimation = {
 
 type EpisodeInput = { shots?: Array<{ asset_specifications?: AssetSpecifications; animation?: ShotAnimation; asset_count?: number }> };
 
+export const getShotAnimation = (t: number): ShotAnimation | undefined => {
+  const props = getInputProps() as EpisodeInput;
+  const shots = Array.isArray(props.shots) ? props.shots : [];
+  const index = Math.max(0, Math.min(shots.length - 1, shotNo(t) - 1));
+  return shots[index]?.animation;
+};
+
 export const getShotAssetSpecifications = (t: number): AssetSpecifications | undefined => {
   const props = getInputProps() as EpisodeInput;
   const shots = Array.isArray(props.shots) ? props.shots : [];
