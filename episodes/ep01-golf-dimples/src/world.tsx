@@ -78,6 +78,14 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
   return { backdrop, heroProp, nextProp, previousProp, groundStyle, stressFx };
 };
 
+// Match all script-authored environment details and extra props to the actual active set.
+// Weird Rules uses two locations; Physics uses the three-stage proof/reveal layout.
+const sceneBaseForShot = (t: number): V3 => {
+  const n = shotNo(t);
+  if (readWorldProps().track === 'weird_rules') return n <= 2 ? GOLF_POS : TUNNEL_POS;
+  return n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
+};
+
 const LAB_COLORS: Record<StressFx, { intake: string; rival: string; fix: string }> = {
   airflow: { intake: '#5EE8FF', rival: '#FF6B9C', fix: '#FFD470' },
   load: { intake: '#FFB347', rival: '#FF5A6E', fix: '#6BF2A6' },
@@ -1013,8 +1021,14 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
     ...(spec?.depth_layers_and_details ?? []), ...(spec?.environmental_motion ?? []),
     ...(spec?.materials_and_textures ?? []),
   ].filter(Boolean).join(' ').toLowerCase();
+  const motionText = (spec?.environmental_motion ?? []).join(' ').toLowerCase();
+  const windStrength = /storm|strong gust|high wind/.test(motionText) ? 0.095 : /wind|breeze|sway/.test(motionText) ? 0.055 : 0.025;
+  const grass = /grass|meadow|field|lawn|fairway|prairie|garden/.test(description);
+  const road = /road|street|highway|motorway|race track/.test(description);
+  const traffic = road && /traffic|vehicle|car|truck|bus/.test(description + ' ' + motionText);
+  const smoke = /smoke|steam|chimney|exhaust|boiler/.test(description + ' ' + motionText);
   const n = shotNo(t);
-  const base = n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
+  const base = sceneBaseForShot(t);
   const colors = (spec?.dominant_colors ?? []).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim()));
   const wall = colors[0] ?? '#68798A';
   const trim = colors[1] ?? '#C6A477';
@@ -1053,7 +1067,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
         );
       })}
       {foliage && [-1, 0, 1].map((i) => (
-        <group key={'asset-tree-' + i} position={[i * 4.4 - 3.4, 0, -7.8 - Math.abs(i) * 2.4]} rotation={[0, 0, Math.sin(t * 1.35 + i * 1.7) * 0.035]}>
+        <group key={'asset-tree-' + i} position={[i * 4.4 - 3.4, 0, -7.8 - Math.abs(i) * 2.4]} rotation={[0, 0, Math.sin(t * 1.35 + i * 1.7) * windStrength]}>
           <mesh position={[0, 1.05, 0]} castShadow><cylinderGeometry args={[0.12, 0.2, 2.1, 8]} /><meshStandardMaterial color="#65452F" roughness={0.96} map={worldWoodMap()} /></mesh>
           {[0, 1, 2].map((k) => (
             <mesh key={k} position={[(k - 1) * 0.36, 2.05 + (k % 2) * 0.32, 0]} castShadow>
@@ -1088,6 +1102,67 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
           <meshBasicMaterial color="#B7E9F8" transparent opacity={0.35 + 0.12 * Math.sin(t * 1.3 + i)} />
         </mesh>
       ))}
+      {/* Foreground grass responds to the set's wind; it frames rather than blocks the hero. */}
+      {grass && Array.from({ length: 18 }, (_, i) => {
+        const side = i % 2 === 0 ? -1 : 1;
+        const x = side * (2.15 + (i % 4) * 0.72);
+        const z = 1.15 + Math.floor(i / 6) * 0.62;
+        const h = 0.22 + (i % 3) * 0.07;
+        return (
+          <group key={'wind-grass-' + i} position={[x, 0.03, z]} rotation={[0, 0, Math.sin(t * 1.65 + i * 1.31) * windStrength * 1.8]}>
+            <mesh position={[0, h / 2, 0]} castShadow>
+              <coneGeometry args={[0.045 + (i % 2) * 0.012, h, 5]} />
+              <meshStandardMaterial color={i % 3 === 0 ? accent : '#739C55'} roughness={0.94} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* A real water surface and moving highlight bands replace the old thin-line-only water cue. */}
+      {water && (
+        <group>
+          <mesh position={[0, 0.045, -11.1]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[22, 7]} />
+            <meshStandardMaterial color="#2C7188" roughness={0.24} metalness={0.16} transparent opacity={0.9} />
+          </mesh>
+          {Array.from({ length: 8 }, (_, i) => {
+            const x = Math.sin(t * 0.52 + i * 1.7) * 1.7 + (i - 3.5) * 1.65;
+            const z = -13.6 + (i % 4) * 1.55;
+            const length = 0.9 + (i % 3) * 0.52;
+            return (
+              <mesh key={'water-glint-' + i} position={[x, 0.075, z]} rotation={[-Math.PI / 2, 0, Math.sin(t * 0.28 + i) * 0.025]}>
+                <planeGeometry args={[length, 0.035 + (i % 2) * 0.025]} />
+                <meshBasicMaterial color="#C6F2F7" transparent opacity={0.2 + 0.16 * Math.sin(t * 0.9 + i)} />
+              </mesh>
+            );
+          })}
+        </group>
+      )}
+      {/* Tiny distant traffic gives roads scale and continuous life only when the script calls for it. */}
+      {traffic && Array.from({ length: 2 }, (_, i) => {
+        const x = ((t * 0.72 + i * 6.2) % 15) - 7.5;
+        return (
+          <group key={'distant-vehicle-' + i} position={[x, 0.22, -12.7]} rotation={[0, 0, 0]}>
+            <mesh castShadow><boxGeometry args={[0.82, 0.24, 0.38]} /><meshStandardMaterial color={i === 0 ? '#C66B45' : '#D8DCE2'} roughness={0.48} metalness={0.18} /></mesh>
+            <mesh position={[0.02, 0.16, 0]}><boxGeometry args={[0.38, 0.18, 0.32]} /><meshStandardMaterial color="#718A9A" roughness={0.22} metalness={0.12} /></mesh>
+            {[-0.25, 0.25].map((wx) => (
+              <mesh key={wx} position={[wx, -0.13, 0.2]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.075, 0.075, 0.055, 10]} />
+                <meshStandardMaterial color="#17191D" roughness={0.92} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+      {/* Smoke/steam rises and thins only in environments that describe a source for it. */}
+      {smoke && industrial && Array.from({ length: 4 }, (_, i) => {
+        const rise = (t * 0.34 + i * 0.72) % 2.8;
+        return (
+          <mesh key={'steam-puff-' + i} position={[2.85 + Math.sin(t * 0.55 + i) * 0.12, 2.0 + rise * 0.55, -12.2]} scale={[0.2 + rise * 0.07, 0.24 + rise * 0.08, 0.2 + rise * 0.07]}>
+            <sphereGeometry args={[1, 10, 8]} />
+            <meshBasicMaterial color="#D6DCE0" transparent opacity={0.17 * (1 - rise / 3)} depthWrite={false} />
+          </mesh>
+        );
+      })}
       {/* A restrained deterministic dust layer gives distant sets scale and depth. */}
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <mesh key={'asset-dust-' + i} position={[Math.sin(i * 7.3 + t * 0.22) * 5.5, 0.8 + (i % 3) * 0.7 + Math.sin(t * 0.6 + i) * 0.12, -6 - (i % 3) * 2]}>
@@ -1103,7 +1178,7 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
   const spec = getShotAssetSpecifications(t);
   const objects = spec?.objects ?? [];
   const n = shotNo(t);
-  const base = n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
+  const base = sceneBaseForShot(t);
   const customHero = objects.length > 0 && !inferHeroPropFromAssets(spec);
   // Known hero props use their bespoke model; unknown ones are generated from
   // the first object's physical description instead of showing a wrong fallback.
