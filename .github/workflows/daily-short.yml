@@ -1,8 +1,8 @@
-name: Daily YouTube Short Pipeline
+name: Daily YouTube Short Render & Review
 
 on:
   schedule:
-    # Two quality-first daily slots, spaced 12 hours apart; long-form drafts run separately Tue/Fri.
+    # Render-only review slots. Public publishing is a separate, human-approved workflow..
     # 00:00 UTC (05:30 IST) -> Real Physics | 12:00 UTC (17:30 IST) -> Weird Rules
     - cron: "0 0 * * *"
     - cron: "0 12 * * *"
@@ -75,7 +75,7 @@ jobs:
             sleep $((attempt * 5))
           done
 
-      - name: Run daily pipeline
+      - name: Run daily render and prepare review artifact
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -87,6 +87,7 @@ jobs:
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '' }}
           EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
           RENDER_SCALE: '1.0'
+          VISUAL_APPROVED: '0'
           ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
           INPUT_TRACK: ${{ github.event.inputs.track || '' }}
