@@ -7,7 +7,7 @@ import { getInputProps } from 'remotion';
 import { V3, palette, sunDir, shotNo, todOf, groundY, GOLF_POS, TUNNEL_POS, SHOP_POS, TEE_BALL_POS, TUNNEL_BALL_SMOOTH, T, clamp } from './cues';
 import type { Actor } from './cast';
 import { skyMaterial } from './nature';
-import { ct, glowTex } from './tex2';
+import { ct, glowTex, surfaceTex } from './tex2';
 import { EpisodeProp, StressTestFx, normalizePropId, type SceneAssets, type GroundStyle, type StressFx, type HeroPropId } from './episodeProps';
 import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets } from './shotAssets';
 
@@ -911,6 +911,99 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {\n  g.fillStyle = '#765437'; g.fillRect(0, 0, 512, 128);\n  for (let i = 0; i < 90; i++) { g.strokeStyle = r() < 0.5 ? 'rgba(32,20,12,0.35)' : 'rgba(224,184,130,0.2)'; g.lineWidth = 1 + r() * 1.5; const y = r() * 128; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(150, y + (r() - 0.5) * 7, 340, y + (r() - 0.5) * 7, 512, y); g.stroke(); }\n});\n\nconst ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
+  const spec = getShotAssetSpecifications(t)?.background;
+  const description = [
+    spec?.description, spec?.style, ...(spec?.architecture_and_landmarks ?? []),
+    ...(spec?.depth_layers_and_details ?? []), ...(spec?.environmental_motion ?? []),
+    ...(spec?.materials_and_textures ?? []),
+  ].filter(Boolean).join(' ').toLowerCase();
+  const n = shotNo(t);
+  const base = n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
+  const colors = (spec?.dominant_colors ?? []).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim()));
+  const wall = colors[0] ?? '#68798A';
+  const trim = colors[1] ?? '#C6A477';
+  const accent = colors[2] ?? '#557C70';
+  const urban = /building|tower|city|warehouse|factory|hangar|house|street|bridge|station/.test(description);
+  const foliage = /tree|forest|foliage|leaf|leaves|garden|park|woodland|bush/.test(description);
+  const rock = /rock|stone|cliff|boulder|mountain|rubble|canyon/.test(description);
+  const glass = /glass|mirror|window|glazed|transparent/.test(description);
+  const industrial = /machine|factory|industrial|pipe|pipeline|crane|steel|workshop|engine/.test(description);
+  const water = /water|ocean|sea|river|lake|harbor|harbour|wave|dock|canal/.test(description);
+  const stoneMap = useMemo(() => surfaceTex('stone'), []);
+  const metalMap = useMemo(() => surfaceTex('metal'), []);
+  const glassMap = useMemo(() => surfaceTex('glass'), []);
+  return (
+    <group position={base}>
+      {urban && [-1, 0, 1].map((i) => {
+        const h = 3.2 + ((i + 1) % 3) * 1.35;
+        const w = 2.2 + (i === 0 ? 0.5 : 0);
+        const x = i * 4.2 - 0.5;
+        return (
+          <group key={'asset-building-' + i} position={[x, 0, -13 - Math.abs(i) * 1.8]}>
+            <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[w, h, 1.25]} />
+              <meshStandardMaterial color={wall} roughness={0.86} map={stoneMap} bumpMap={stoneMap} bumpScale={0.025} />
+            </mesh>
+            {Array.from({ length: Math.max(2, Math.floor(h / 0.8)) }, (_, row) =>
+              [-1, 0, 1].map((col) => (
+                <mesh key={row + '-' + col} position={[(col - 1) * w * 0.28, 0.55 + row * 0.68, 0.635]}>
+                  <boxGeometry args={[0.28, 0.34, 0.025]} />
+                  <meshStandardMaterial map={glassMap} color={trim} roughness={0.16} metalness={0.18} />
+                </mesh>
+              ))
+            )}
+            <mesh position={[0, h + 0.08, 0]}><boxGeometry args={[w + 0.16, 0.16, 1.38]} /><meshStandardMaterial map={metalMap} color={trim} roughness={0.5} metalness={0.35} /></mesh>
+          </group>
+        );
+      })}
+      {foliage && [-1, 0, 1].map((i) => (
+        <group key={'asset-tree-' + i} position={[i * 4.4 - 3.4, 0, -7.8 - Math.abs(i) * 2.4]} rotation={[0, 0, Math.sin(t * 1.35 + i * 1.7) * 0.035]}>
+          <mesh position={[0, 1.05, 0]} castShadow><cylinderGeometry args={[0.12, 0.2, 2.1, 8]} /><meshStandardMaterial color="#65452F" roughness={0.96} map={worldWoodMap()} /></mesh>
+          {[0, 1, 2].map((k) => (
+            <mesh key={k} position={[(k - 1) * 0.36, 2.05 + (k % 2) * 0.32, 0]} castShadow>
+              <icosahedronGeometry args={[0.72 + (k % 2) * 0.12, 1]} />
+              <meshStandardMaterial color={accent} roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      ))}
+      {rock && [-1, 0, 1].map((i) => (
+        <mesh key={'asset-rock-' + i} position={[i * 3.2 - 2.8, 0.28 + Math.abs(i) * 0.06, -4.2 - Math.abs(i) * 0.7]} rotation={[0.2 * i, 0.35 * i, 0.18 * i]} castShadow receiveShadow>
+          <dodecahedronGeometry args={[0.62 + Math.abs(i) * 0.12, 1]} />
+          <meshStandardMaterial map={stoneMap} bumpMap={stoneMap} bumpScale={0.07} roughness={0.98} color="#B4AA98" />
+        </mesh>
+      ))}
+      {industrial && [-1, 1].map((i) => (
+        <group key={'asset-pipe-' + i} position={[i * 3.4, 1.0, -8.5]}>
+          <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.12, 0.12, 4.2, 16]} /><meshStandardMaterial map={metalMap} bumpMap={metalMap} bumpScale={0.018} roughness={0.38} metalness={0.76} /></mesh>
+          {[-1.4, 0, 1.4].map((x) => <mesh key={x} position={[x, -0.12, 0]}><torusGeometry args={[0.16, 0.035, 8, 16]} /><meshStandardMaterial color={trim} metalness={0.72} roughness={0.38} /></mesh>)}
+        </group>
+      ))}
+      {glass && (
+        <group position={[0, 1.6, -9.5]}>
+          <mesh castShadow><boxGeometry args={[2.7, 2.4, 0.12]} /><meshStandardMaterial map={metalMap} color={trim} metalness={0.65} roughness={0.34} /></mesh>
+          <mesh position={[0, 0, 0.075]}><boxGeometry args={[2.42, 2.12, 0.035]} /><meshStandardMaterial map={glassMap} color="#8FCBE8" transparent opacity={0.68} metalness={0.2} roughness={0.1} /></mesh>
+          <mesh position={[0, 0, 0.1]}><boxGeometry args={[0.035, 2.1, 0.025]} /><meshStandardMaterial color={trim} metalness={0.55} roughness={0.38} /></mesh>
+        </group>
+      )}
+      {water && [0, 1, 2, 3, 4].map((i) => (
+        <mesh key={'asset-water-' + i} position={[(i - 2) * 1.8 + Math.sin(t * 0.7 + i) * 0.22, 0.08, -11 - (i % 2) * 0.9]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[1.5, 0.12 + (i % 2) * 0.06]} />
+          <meshBasicMaterial color="#B7E9F8" transparent opacity={0.35 + 0.12 * Math.sin(t * 1.3 + i)} />
+        </mesh>
+      ))}
+      {/* A restrained deterministic dust layer gives distant sets scale and depth. */}
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <mesh key={'asset-dust-' + i} position={[Math.sin(i * 7.3 + t * 0.22) * 5.5, 0.8 + (i % 3) * 0.7 + Math.sin(t * 0.6 + i) * 0.12, -6 - (i % 3) * 2]}>
+          <sphereGeometry args={[0.018 + (i % 2) * 0.012, 6, 5]} />
+          <meshBasicMaterial color="#FFF2D8" transparent opacity={0.18} />
+        </mesh>
+      ))}
+    </group>
+  );
+};
+
 export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
   const tod = todOf(shotNo(t));
   return (
@@ -921,6 +1014,7 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: bo
       <GolfSet t={t} />
       <WindTunnelSet t={t} />
       <WorkshopSet t={t} />
+      <ScriptEnvironmentDetails t={t} />
     </>
   );
 };
