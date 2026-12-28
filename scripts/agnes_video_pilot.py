@@ -126,7 +126,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--episode-json", required=True, type=Path)
     parser.add_argument("--reference-image", required=True, type=Path,
-                        help="Kiggy master reference image; use one clear character image.")
+                        help="Kiggy front-view master reference image.")
+    parser.add_argument("--back-reference-image", type=Path,
+                        help="Optional back-view reference image for outfit/silhouette continuity.")
     parser.add_argument("--shot", type=int, default=1, help="1-based shot number (default: 1)")
     parser.add_argument("--seconds", type=int, default=5, choices=range(4, 13))
     parser.add_argument("--out-dir", type=Path, default=Path("build/agnes-pilot"))
@@ -134,7 +136,9 @@ def main() -> int:
     args = parser.parse_args()
 
     if not args.episode_json.is_file() or not args.reference_image.is_file():
-        parser.error("episode JSON and reference image must both exist")
+        parser.error("episode JSON and front-view reference image must both exist")
+    if args.back_reference_image and not args.back_reference_image.is_file():
+        parser.error("back-view reference image does not exist")
     episode = json.loads(args.episode_json.read_text(encoding="utf-8"))
     shots = episode.get("shots") or []
     if args.shot < 1 or args.shot > len(shots):
@@ -147,7 +151,7 @@ def main() -> int:
         "seconds": str(args.seconds),
         "size": "720P",
         "aspect_ratio": "9:16",
-        "images": ["<hosted-reference-image-url>"],
+        "images": ["<hosted-front-reference-url>"] + (["<hosted-back-reference-url>"] if args.back_reference_image else []),
     }
     if args.dry_run:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -159,8 +163,11 @@ def main() -> int:
         raise SystemExit("AGNES_API_KEY is missing. Add it as a GitHub Actions secret or local environment variable; never commit it.")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     print("Uploading the master reference image to Agnes...")
-    image_url = host_reference_image(args.reference_image, key)
-    payload["images"] = [image_url]
+    image_urls = [host_reference_image(args.reference_image, key)]
+    if args.back_reference_image:
+        print("Uploading the back-view reference image to Agnes...")
+        image_urls.append(host_reference_image(args.back_reference_image, key))
+    payload["images"] = image_urls
     print(f"Submitting one {args.seconds}s portrait reference-video task using {VIDEO_MODEL}...")
     submitted = request_json(f"{API_ROOT}/videos", key, payload, timeout=180)
     task_id = submitted.get("video_id") or submitted.get("task_id") or submitted.get("id")
