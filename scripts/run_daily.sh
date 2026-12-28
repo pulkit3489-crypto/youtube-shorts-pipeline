@@ -116,6 +116,8 @@ if p.exists():
         props['signs'] = d['signs']
     if d.get('backdrop'):
         props['backdrop'] = d['backdrop']
+    if d.get('track'):
+        props['track'] = d['track']
     if d.get('scene_assets'):
         props['sceneAssets'] = d['scene_assets']
     if isinstance(d.get('shots'), list):
