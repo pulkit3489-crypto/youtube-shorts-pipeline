@@ -1,8 +1,8 @@
-name: Daily YouTube Short Pipeline
+name: Daily YouTube Short Render & Review
 
 on:
   schedule:
-    # Two quality-first daily slots, spaced 12 hours apart; long-form drafts run separately Tue/Fri.
+    # Render-only review slots. Public publishing is a separate, human-approved workflow.
     # 00:00 UTC (05:30 IST) -> Real Physics | 12:00 UTC (17:30 IST) -> Weird Rules
     - cron: "0 0 * * *"
     - cron: "0 12 * * *"
@@ -18,19 +18,13 @@ on:
         description: "Optional topic id from topics.json or weird_rules_topics.json"
         required: false
         default: ""
-      privacy:
-        description: "Upload privacy status"
-        required: false
-        default: "public"
-        type: choice
-        options: [private, unlisted, public]
 
 concurrency:
   group: daily-short-render
   cancel-in-progress: false
 
 jobs:
-  build-and-publish:
+  render-for-review:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -75,7 +69,7 @@ jobs:
             sleep $((attempt * 5))
           done
 
-      - name: Run daily pipeline
+      - name: Run daily render and prepare review artifact
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VISION_MODEL: ${{ vars.GEMINI_VISION_MODEL || 'gemini-flash-latest' }}
@@ -89,11 +83,11 @@ jobs:
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '' }}
           EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
           RENDER_SCALE: '1.0'
+          VISUAL_APPROVED: '0'
           ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
           INPUT_TRACK: ${{ github.event.inputs.track || '' }}
           EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
-          YT_PRIVACY: ${{ github.event.inputs.privacy || vars.YT_PRIVACY || 'public' }}
         run: |
           if [[ -n "$INPUT_TRACK" ]]; then
             export TRACK="$INPUT_TRACK"

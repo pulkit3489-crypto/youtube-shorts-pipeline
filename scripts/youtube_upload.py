@@ -97,6 +97,8 @@ def main() -> int:
     ap.add_argument("--skip-comment", action="store_true", default=False,
                     help="Skip posting top-level comment automatically")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--visual-approved", action="store_true",
+                    help="Required for any public upload; set only after reviewing the exact rendered artifact.")
     args = ap.parse_args()
 
     meta = json.loads(Path(args.episode_json).read_text(encoding="utf-8"))
@@ -149,6 +151,9 @@ def main() -> int:
             "estimated_quota_units": 1600 + (400 if args.srt else 0) + (50 if first_comment else 0),
         }, indent=2))
         return 0
+
+    if args.privacy == "public" and not args.visual_approved:
+        raise RuntimeError("Refusing public upload: this exact render has not passed human visual review. Use --visual-approved only after watching the artifact.")
 
     video_path = Path(args.video)
     if not video_path.exists() or video_path.stat().st_size < 102400:
