@@ -42,10 +42,10 @@ const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t
   return (
     <div style={{ position: 'absolute', left: 64, right: 64, top: 1120, textAlign: 'center' }}>
       <span style={{
-        display: 'inline-block', transform: \`scale(\${0.94 + 0.06 * pop})\`,
+        display: 'inline-block', transform: 'scale(' + (0.94 + 0.06 * pop) + ')',
         maxWidth: 950, fontFamily: inter.fontFamily, fontWeight: 900,
         fontSize: 62, lineHeight: 1.12, color: textColor,
-        WebkitTextStroke: \`9px \${stroke}\`, paintOrder: 'stroke fill',
+        WebkitTextStroke: '9px ' + stroke, paintOrder: 'stroke fill',
         textShadow: '0 4px 12px rgba(0,0,0,0.5)',
       }}>{group.words.join(' ')}</span>
     </div>
