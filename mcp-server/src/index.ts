@@ -175,12 +175,9 @@ const apiHandler = {
   },
 } satisfies ExportedHandler<Env>;
 
-export default new OAuthProvider<Env>({
-  apiHandler,
-  apiRoute: "/mcp",
-  authorizeEndpoint: "/authorize",
-  clientRegistrationEndpoint: "/register",
-  defaultHandler: GitHubHandler as any,
-  tokenEndpoint: "/token",
-  resourceMetadata: { resource: env.MCP_RESOURCE },
-});
+export default {
+  async fetch(request, env, ctx) {
+    return mcpHandler(request, env, ctx);
+  }
+};
+
