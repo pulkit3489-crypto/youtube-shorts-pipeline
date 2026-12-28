@@ -2,11 +2,10 @@ name: Daily YouTube Short Pipeline
 
 on:
   schedule:
-    # Three daily slots, evenly spaced and separate from the Tue/Wed 04:00 UTC long-form build.
-    # 00:00 UTC (05:30 IST) -> Real Physics | 08:00 UTC (13:30 IST) -> Weird Rules | 16:00 UTC (21:30 IST) -> rotating track
+    # Two quality-first daily slots, spaced 12 hours apart; long-form drafts run separately Tue/Fri.
+    # 00:00 UTC (05:30 IST) -> Real Physics | 12:00 UTC (17:30 IST) -> Weird Rules
     - cron: "0 0 * * *"
-    - cron: "0 8 * * *"
-    - cron: "0 16 * * *"
+    - cron: "0 12 * * *"
   workflow_dispatch:
     inputs:
       track:
@@ -87,7 +86,7 @@ jobs:
           EDGE_TTS_VOICE: ${{ vars.EDGE_TTS_VOICE || '' }}
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '' }}
           EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
-          RENDER_SCALE: ${{ vars.RENDER_SCALE || '0.75' }}
+          RENDER_SCALE: ${{ vars.RENDER_SCALE || '1.0' }}
           ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
           INPUT_TRACK: ${{ github.event.inputs.track || '' }}
@@ -96,12 +95,10 @@ jobs:
         run: |
           if [[ -n "$INPUT_TRACK" ]]; then
             export TRACK="$INPUT_TRACK"
-          elif [[ "$SCHEDULE_CRON" == "0 8 * * *" ]]; then
+          elif [[ "$SCHEDULE_CRON" == "0 12 * * *" ]]; then
             export TRACK="weird_rules"
           elif [[ "$SCHEDULE_CRON" == "0 0 * * *" ]]; then
             export TRACK="physics"
-          elif [[ "$SCHEDULE_CRON" == "0 16 * * *" ]]; then
-            export TRACK="auto"
           else
             export TRACK="auto"
           fi
