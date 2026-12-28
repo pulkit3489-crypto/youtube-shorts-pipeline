@@ -1,9 +1,9 @@
-name: Weekly Long-Form Draft Pipeline (Tue & Wed)
+name: Weekly Long-Form Draft Pipeline (Tue & Fri)
 
 on:
   schedule:
-    # Runs every Tuesday & Wednesday at 04:00 UTC (9:30 AM IST)
-    - cron: "0 4 * * 2,3"
+    # Runs every Tuesday & Friday at 04:00 UTC (9:30 AM IST)
+    - cron: "0 4 * * 2,5"
   workflow_dispatch:
     inputs:
       track:
@@ -57,7 +57,7 @@ jobs:
           mkdir -p build/weekly_longform
           if [[ -n "$INPUT_TRACK" ]]; then
             TRACK="$INPUT_TRACK"
-          elif [[ "$(date -u +%u)" == "3" ]]; then
+          elif [[ "$(date -u +%u)" == "5" ]]; then
             TRACK="weird_rules"
           else
             TRACK="physics"
