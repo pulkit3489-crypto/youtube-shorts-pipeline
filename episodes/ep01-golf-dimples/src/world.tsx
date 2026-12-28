@@ -1004,6 +1004,68 @@ const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {\n  g.fill
   );
 };
 
+const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
+  const objects = getShotAssetSpecifications(t)?.objects ?? [];
+  const n = shotNo(t);
+  const base = n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
+  // The first object is the hero mechanism already rendered by EpisodeProp.
+  // Build every additional described prop as its own deterministic 3D object.
+  const extras = objects.slice(1, 7);
+  return (
+    <group position={base}>
+      {extras.map((item, index) => {
+        const words = [item.name, item.asset_type, item.shape_and_details, item.geometry_and_construction, item.materials_and_textures?.join(' '), item.animation].filter(Boolean).join(' ').toLowerCase();
+        const glass = /glass|mirror|window|crystal|transparent/.test(words);
+        const stone = /stone|rock|brick|concrete|masonry|clay/.test(words);
+        const rubber = /rubber|tyre|tire|tread/.test(words);
+        const wood = /wood|timber|plank|grain|board/.test(words);
+        const metal = /metal|steel|iron|aluminium|aluminum|brass|copper|chain|gear|bolt/.test(words);
+        const map = glass ? surfaceTex('glass') : stone ? surfaceTex('stone') : rubber ? surfaceTex('rubber') : wood ? worldWoodMap() : metal ? surfaceTex('metal') : surfaceTex('paint');
+        const shape = /sphere|ball|orb|stone sphere/.test(words) ? 'sphere'
+          : /torus|ring|wheel|gear|chain link/.test(words) ? 'torus'
+          : /cylinder|pipe|rod|pole|shaft|barrel/.test(words) ? 'cylinder'
+          : /cone|spire|funnel/.test(words) ? 'cone'
+          : /rock|boulder|irregular stone/.test(words) ? 'rock'
+          : 'box';
+        const side = /left|camera-left|screen-left/.test(String(item.scale_and_position || '').toLowerCase()) ? -1
+          : /right|camera-right|screen-right/.test(String(item.scale_and_position || '').toLowerCase()) ? 1
+          : (index % 2 === 0 ? -1 : 1);
+        const z = /foreground|front/.test(String(item.scale_and_position || '').toLowerCase()) ? -2.0
+          : /far background|distant|background/.test(String(item.scale_and_position || '').toLowerCase()) ? -7.0
+          : -1.15 - (index % 3) * 0.7;
+        const size = /large|giant|massive|oversized/.test(words) ? 0.72 : /tiny|small|miniature/.test(words) ? 0.28 : 0.44;
+        const animated = /spin|rotate|swing|pendulum|sway|roll|drift|float|move|open|close/.test(String(item.animation || item.condition_or_motion || '').toLowerCase());
+        const bob = animated ? Math.sin(t * 1.8 + index * 1.3) * 0.045 : 0;
+        const spin = /spin|rotate|wheel|gear/.test(words) ? t * 0.42 : 0;
+        const swing = /swing|pendulum|hang|chain/.test(words) ? Math.sin(t * 1.45 + index) * 0.12 : 0;
+        return (
+          <group key={item.asset_id || 'script-extra-' + index} position={[side * (1.35 + (index % 2) * 0.55), size * 0.6 + bob, z]} rotation={[0, spin, swing]}>
+            {shape === 'sphere' ? (
+              <mesh castShadow receiveShadow><sphereGeometry args={[size, 24, 18]} /><meshStandardMaterial map={map} bumpMap={stone || wood || rubber ? map : undefined} bumpScale={0.035} color={glass ? '#A7DDF2' : '#C4C9D0'} roughness={glass ? 0.12 : stone ? 0.94 : 0.62} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.74 : 1} /></mesh>
+            ) : shape === 'torus' ? (
+              <mesh castShadow><torusGeometry args={[size * 0.72, size * 0.18, 12, 24]} /><meshStandardMaterial map={map} bumpMap={metal || rubber ? map : undefined} bumpScale={0.02} color="#AEB8C4" roughness={rubber ? 0.92 : 0.4} metalness={metal ? 0.78 : 0.04} /></mesh>
+            ) : shape === 'cylinder' ? (
+              <mesh castShadow receiveShadow rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[size * 0.32, size * 0.32, size * 2.1, 18]} /><meshStandardMaterial map={map} bumpMap={map} bumpScale={0.025} color="#AAB2BC" roughness={stone ? 0.92 : 0.48} metalness={metal ? 0.72 : 0.05} /></mesh>
+            ) : shape === 'cone' ? (
+              <mesh castShadow receiveShadow><coneGeometry args={[size * 0.72, size * 2.0, 18]} /><meshStandardMaterial map={map} bumpMap={stone ? map : undefined} bumpScale={0.04} color="#B6B4AC" roughness={0.86} metalness={metal ? 0.55 : 0.02} /></mesh>
+            ) : shape === 'rock' ? (
+              <mesh castShadow receiveShadow rotation={[0.1 * index, 0.2 * index, 0]}><dodecahedronGeometry args={[size, 1]} /><meshStandardMaterial map={map} bumpMap={map} bumpScale={0.07} color="#AFA89A" roughness={0.98} /></mesh>
+            ) : (
+              <mesh castShadow receiveShadow><boxGeometry args={[size * 1.8, size * 1.2, size * 0.8]} /><meshStandardMaterial map={map} bumpMap={stone || wood || metal ? map : undefined} bumpScale={0.03} color={glass ? '#8DC5E0' : '#AEB7C2'} roughness={glass ? 0.12 : stone ? 0.95 : 0.58} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.68 : 1} /></mesh>
+            )}
+            {metal && [0, 1, 2, 3].map((bolt) => (
+              <mesh key={bolt} position={[(bolt % 2 ? 1 : -1) * size * 0.62, (bolt < 2 ? 1 : -1) * size * 0.36, size * 0.42]}>
+                <sphereGeometry args={[size * 0.045, 8, 6]} />
+                <meshStandardMaterial color="#DDE3EA" metalness={0.88} roughness={0.24} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
 export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
   const tod = todOf(shotNo(t));
   return (
@@ -1015,6 +1077,7 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: bo
       <WindTunnelSet t={t} />
       <WorkshopSet t={t} />
       <ScriptEnvironmentDetails t={t} />
+      <ScriptPropExtras t={t} />
     </>
   );
 };
