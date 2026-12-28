@@ -1,9 +1,9 @@
 // THE CONTRACT: Episode 1 Trial Reel — "The Dented Golf Ball" (Series: "Looks Stupid. Works." starring Pip)
-// Five shots, ~14.5s vertical 9:16 (1080x1920, 30 fps). All cuts, camera keys, faces, and SFX follow words.json.
+// Five cinematic scene beats, vertical 9:16. Render at native 30 fps so camera and character motion are not 12 fps duplicates.
 import { getInputProps } from 'remotion';
 import words from './words.json';
 
-export const FPS = 12;
+export const FPS = 30;
 const WD = words as { w: string; s: number; e: number }[];
 const s = (i: number) => WD[Math.min(i, WD.length - 1)].s;
 const e = (i: number) => WD[Math.min(i, WD.length - 1)].e;
@@ -353,7 +353,36 @@ export const camAt = (t: number) => {
       fov = lerp(fov, 58, ow * 0.65);
     }
   }
-  // Subtle micro impact jolt right on "smashed"
+  // Continuous director movement inside every shot: a restrained lateral orbit,
+  // crane drift and dolly move keep the camera alive without making viewers dizzy.
+  const sceneNo = shotNo(t);
+  const sceneStart = cutOf(sceneNo);
+  const sceneEnd = cutOf(sceneNo + 1);
+  const sceneSpan = Math.max(0.25, sceneEnd - sceneStart);
+  const u = clamp((t - sceneStart) / sceneSpan);
+  const arc = Math.sin(Math.PI * u);
+  const orbit = Math.sin(Math.PI * 2 * u + sceneNo * 0.83);
+  p[0] += orbit * 0.11;
+  p[1] += arc * 0.045;
+  p[2] -= arc * 0.20;
+  l[0] += orbit * 0.055;
+  l[1] += arc * 0.025;
+
+  // Punch in on meaningful narration words (impact, mechanism, and payoff).
+  // WordBoundary timing makes the visual emphasis follow the actual narrator.
+  const emphasisWords = new Set(['smashed', 'dents', 'dent', 'drag', 'giant', 'trap', 'traps', 'shrinking', 'shrink', 'break', 'broken', 'fail', 'fails', 'longer', 'flight', 'reveal', 'truth', 'impossible']);
+  let emphasis = 0;
+  for (const wd of WD) {
+    const word = wd.w.toLowerCase().replace(/[^a-z]/g, '');
+    if (!emphasisWords.has(word)) continue;
+    const enter = smooth((t - (wd.s - 0.16)) / 0.22);
+    const exit = 1 - smooth((t - (wd.e + 0.18)) / 0.30);
+    emphasis = Math.max(emphasis, Math.min(enter, exit));
+  }
+  p[2] -= emphasis * 0.22;
+  fov = lerp(fov, Math.max(38, fov - 2.2), emphasis);
+
+  // Subtle micro impact jolt right on the spoken impact word.
   const jt = t - T.smashed;
   if (jt >= 0 && jt < 0.22) {
     const j = Math.exp(-jt * 22) * Math.sin(jt * 75) * 0.045;
