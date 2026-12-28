@@ -18,7 +18,9 @@ app.get("/authorize", async (c) => {
   if (await isClientApproved(c.req.raw, clientId, env.COOKIE_ENCRYPTION_KEY)) {
     const { stateToken } = await createOAuthState(oauthReqInfo, c.env.OAUTH_KV);
     const { setCookie } = await bindStateToSession(stateToken);
-    return redirectToGitHub(c.req.raw, stateToken, { "Set-Cookie": setCookie });
+    const headers = new Headers();
+    headers.append("Set-Cookie", setCookie);
+    return redirectToGitHub(c.req.raw, stateToken, headers);
   }
 
   const { token: csrfToken, setCookie } = generateCSRFProtection();
@@ -52,27 +54,23 @@ app.post("/authorize", async (c) => {
     const headers = new Headers();
     headers.append("Set-Cookie", approvedCookie);
     headers.append("Set-Cookie", setCookie);
-    return redirectToGitHub(c.req.raw, stateToken, Object.fromEntries(headers));
+    return redirectToGitHub(c.req.raw, stateToken, headers);
   } catch (error) {
     if (error instanceof OAuthError) return error.toResponse();
     return c.text("Authorization failed", 500);
   }
 });
 
-function redirectToGitHub(request: Request, stateToken: string, headers: Record<string, string> = {}) {
-  return new Response(null, {
-    status: 302,
-    headers: {
-      ...headers,
-      location: getUpstreamAuthorizeUrl({
+function redirectToGitHub(request: Request, stateToken: string, extraHeaders: Headers = new Headers()) {
+  const headers = new Headers(extraHeaders);
+  headers.set("Location", getUpstreamAuthorizeUrl({
         client_id: env.GITHUB_CLIENT_ID,
         redirect_uri: new URL("/callback", request.url).href,
         scope: "read:user",
         state: stateToken,
         upstream_url: "https://github.com/login/oauth/authorize",
-      }),
-    },
-  });
+      }));
+  return new Response(null, { status: 302, headers });
 }
 
 app.get("/callback", async (c) => {
