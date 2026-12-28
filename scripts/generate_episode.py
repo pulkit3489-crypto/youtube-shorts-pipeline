@@ -836,7 +836,12 @@ def enrich_shots_with_fallback(
 ) -> list[dict]:
     """Fill missing per-shot assets/animation while preserving model-authored detail."""
     fallback = build_fallback_shots(topic, cast, scene_assets, backdrop)
-    shots = raw_shots[:5] if isinstance(raw_shots, list) and raw_shots else fallback
+    if isinstance(raw_shots, list) and raw_shots:
+        shots = raw_shots[:5]
+        while len(shots) < 5:
+            shots.append(fallback[len(shots)])
+    else:
+        shots = fallback
     enriched: list[dict] = []
     for index, raw in enumerate(shots):
         if not isinstance(raw, dict):
