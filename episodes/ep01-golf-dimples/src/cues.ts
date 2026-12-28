@@ -172,10 +172,12 @@ const getShotCameraText = (shot: number): string => {
 const cameraRigIndex = (shot: number, fallback: number, count: number): number => {
   const c = getShotCameraText(shot);
   if (!c) return fallback % count;
-  if (/bird.?s.?eye|overhead|top.?down|top down|directly above|plan view/.test(c)) return Math.min(3, count - 1);
+  if (/bird.?s.?eye|overhead|top.?down|top down|directly above|plan view/.test(c)) return count - 1;
   if (/dutch|canted|tilted horizon/.test(c)) return Math.min(2, count - 1);
   if (/over.?the.?shoulder|reverse angle|reverse shot|behind the character|rear view|from behind/.test(c)) return Math.min(1, count - 1);
-  if (/side.?on|side profile|profile|tracking side|left profile|right profile/.test(c)) return Math.min(4, count - 1);
+  if (/right profile|from the right|camera-right|right side/.test(c)) return Math.min(1, count - 1);
+  if (/left profile|from the left|camera-left|left side/.test(c)) return Math.min(4, count - 1);
+  if (/side.?on|side profile|profile|tracking side/.test(c)) return Math.min(4, count - 1);
   if (/macro|extreme close|close.?up|insert|detail shot|worm.?s.?eye|floor.?level|low.?angle/.test(c)) return 0;
   if (/wide|establishing|high.?angle|crane up|crane down|pull.?back/.test(c)) return Math.min(3, count - 1);
   if (/orbit|arc|three.?quarter|push.?in|dolly/.test(c)) return Math.min(4, count - 1);
@@ -211,6 +213,8 @@ const S1_RIGS: ShotTpl[] = [
   { p0: [-0.65, 2.35, 5.55], p1: [-0.15, 1.62, 4.78], p2: [0.32, 1.14, 4.15], l0: [0.22, 1.18, -0.8], l1: [0.28, 1.0, -0.5], l2: [0.32, 0.92, -0.35], f0: 56, f1: 51, f2: 47, r0: 0.015, r1: 0, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 5.9, fd1: 5.0, fd2: 4.35 },
   // 4: Three-quarter side tracking glide
   { p0: [-1.45, 1.32, 4.95], p1: [-0.55, 1.18, 4.42], p2: [0.25, 1.08, 4.02], l0: [0.28, 1.06, -0.55], l1: [0.30, 0.96, -0.4], l2: [0.35, 0.90, -0.35], f0: 53, f1: 49, f2: 46, r0: 0.03, r1: 0.012, r2: 0, ap0: 8.5, ap1: 10, ap2: 11, fd0: 5.2, fd1: 4.6, fd2: 4.2 },
+  // 5: True overhead inspection shot, looking vertically down at the hero mechanism
+  { p0: [0.35, 7.2, 0.15], p1: [0.35, 6.8, 0.05], p2: [0.35, 6.4, -0.05], l0: [0.35, 0.85, -0.35], l1: [0.35, 0.85, -0.35], l2: [0.35, 0.85, -0.35], f0: 58, f1: 56, f2: 54, r0: 0, r1: 0, r2: 0, ap0: 10, ap1: 11, ap2: 12, fd0: 6.8, fd1: 6.4, fd2: 6.0 },
 ];
 
 const S2_RIGS: ShotTpl[] = [
@@ -224,6 +228,8 @@ const S2_RIGS: ShotTpl[] = [
   { p0: [-0.88, 1.38, 4.18], p1: [-0.15, 1.40, 4.52], p2: [0.42, 1.44, 4.86], l0: [0.16, 1.28, -0.45], l1: [0.18, 1.30, -0.45], l2: [0.20, 1.32, -0.5], f0: 47, f1: 49, f2: 51, r0: -0.015, r1: 0, r2: 0.015, ap0: 12, ap1: 12, ap2: 11, fd0: 4.4, fd1: 4.7, fd2: 5.1 },
   // 4: Tense Dutch tilt medium-close
   { p0: [-0.52, 1.22, 4.55], p1: [-0.28, 1.30, 4.16], p2: [-0.12, 1.32, 3.88], l0: [0.20, 1.28, -0.45], l1: [0.18, 1.26, -0.45], l2: [0.18, 1.26, -0.45], f0: 49, f1: 46, f2: 44, r0: 0.032, r1: 0.014, r2: 0, ap0: 10, ap1: 11, ap2: 13, fd0: 4.8, fd1: 4.4, fd2: 4.1 },
+  // 5: Direct bird's-eye layout shot for explaining the setup and spatial relationships
+  { p0: [0.18, 7.4, 0.1], p1: [0.18, 6.9, 0.05], p2: [0.18, 6.5, -0.05], l0: [0.18, 1.25, -0.45], l1: [0.18, 1.25, -0.45], l2: [0.18, 1.25, -0.45], f0: 59, f1: 57, f2: 55, r0: 0, r1: 0, r2: 0, ap0: 11, ap1: 12, ap2: 13, fd0: 7.0, fd1: 6.5, fd2: 6.0 },
 ];
 
 const S3_RIGS: ShotTpl[] = [
@@ -237,6 +243,8 @@ const S3_RIGS: ShotTpl[] = [
   { p0: [0.18, 1.65, 5.92], p1: [0.08, 1.56, 5.22], p2: [-0.02, 1.48, 4.68], l0: [-0.04, 1.36, -0.3], l1: [0.0, 1.34, -0.3], l2: [0.04, 1.32, -0.3], f0: 47, f1: 50, f2: 54, r0: -0.018, r1: 0, r2: 0.012, ap0: 9, ap1: 10, ap2: 11, fd0: 6.1, fd1: 5.4, fd2: 4.9 },
   // 4: Low hero-under-ring tension shot
   { p0: [-0.88, 1.08, 5.55], p1: [-0.32, 1.32, 5.05], p2: [0.15, 1.48, 4.72], l0: [-0.06, 1.38, -0.3], l1: [0.0, 1.34, -0.3], l2: [0.06, 1.32, -0.3], f0: 52, f1: 49, f2: 47, r0: -0.03, r1: -0.012, r2: 0, ap0: 8.5, ap1: 9.5, ap2: 11, fd0: 5.8, fd1: 5.2, fd2: 4.9 },
+  // 5: Overhead engineering inspection of the test bench and force path
+  { p0: [0.0, 7.6, 0.2], p1: [0.0, 7.0, 0.1], p2: [0.0, 6.5, 0.0], l0: [0.0, 1.34, -0.3], l1: [0.0, 1.34, -0.3], l2: [0.0, 1.34, -0.3], f0: 60, f1: 58, f2: 56, r0: 0, r1: 0, r2: 0, ap0: 10, ap1: 11, ap2: 12, fd0: 7.2, fd1: 6.7, fd2: 6.2 },
 ];
 
 const S4_RIGS: ShotTpl[] = [
@@ -250,6 +258,8 @@ const S4_RIGS: ShotTpl[] = [
   { p0: [0.52, 2.05, 5.58], p1: [-0.08, 1.68, 5.02], p2: [-0.46, 1.46, 4.64], l0: [-0.16, 1.38, -0.3], l1: [-0.18, 1.34, -0.3], l2: [-0.16, 1.32, -0.3], f0: 52, f1: 49, f2: 46, r0: -0.015, r1: 0, r2: 0, ap0: 9, ap1: 10, ap2: 12, fd0: 5.8, fd1: 5.2, fd2: 4.85 },
   // 4: Dynamic side orbit close-push
   { p0: [-0.95, 1.62, 5.38], p1: [-0.55, 1.48, 4.86], p2: [-0.22, 1.42, 4.52], l0: [-0.20, 1.36, -0.3], l1: [-0.16, 1.34, -0.3], l2: [-0.14, 1.32, -0.3], f0: 50, f1: 47, f2: 45, r0: 0.028, r1: 0.01, r2: 0, ap0: 9.5, ap1: 11, ap2: 12, fd0: 5.6, fd1: 5.05, fd2: 4.7 },
+  // 5: Vertical top-down reveal of the mechanism's geometry and moving parts
+  { p0: [-0.1, 7.5, 0.2], p1: [-0.1, 7.0, 0.1], p2: [-0.1, 6.4, 0.0], l0: [-0.16, 1.34, -0.3], l1: [-0.16, 1.34, -0.3], l2: [-0.16, 1.34, -0.3], f0: 60, f1: 58, f2: 55, r0: 0, r1: 0, r2: 0, ap0: 10, ap1: 11, ap2: 12, fd0: 7.1, fd1: 6.6, fd2: 6.1 },
 ];
 
 const S5_RIGS: ShotTpl[] = [
@@ -263,6 +273,8 @@ const S5_RIGS: ShotTpl[] = [
   { p0: [0.28, 1.38, 4.18], p1: [0.08, 1.50, 4.78], p2: [-0.12, 1.66, 5.38], l0: [0.22, 1.22, -0.45], l1: [0.18, 1.26, -0.45], l2: [0.14, 1.30, -0.45], f0: 46, f1: 49, f2: 52, r0: -0.01, r1: 0, r2: 0.012, ap0: 11, ap1: 10, ap2: 9, fd0: 4.4, fd1: 5.0, fd2: 5.6 },
   // 4: Crane down right-side showcase
   { p0: [0.78, 2.02, 5.35], p1: [0.32, 1.62, 4.76], p2: [0.08, 1.40, 4.34], l0: [0.18, 1.28, -0.45], l1: [0.20, 1.24, -0.45], l2: [0.24, 1.20, -0.45], f0: 52, f1: 48, f2: 46, r0: 0.02, r1: 0.008, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 5.6, fd1: 5.0, fd2: 4.55 },
+  // 5: Overhead workshop layout shot before the final reveal
+  { p0: [0.1, 7.4, 0.25], p1: [0.1, 6.9, 0.1], p2: [0.1, 6.4, -0.05], l0: [0.2, 1.24, -0.45], l1: [0.2, 1.24, -0.45], l2: [0.2, 1.24, -0.45], f0: 59, f1: 57, f2: 55, r0: 0, r1: 0, r2: 0, ap0: 11, ap1: 12, ap2: 13, fd0: 7.0, fd1: 6.5, fd2: 6.0 },
 ];
 
 const K = (): Key[] => {
