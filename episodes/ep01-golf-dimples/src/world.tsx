@@ -911,7 +911,19 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {\n  g.fillStyle = '#765437'; g.fillRect(0, 0, 512, 128);\n  for (let i = 0; i < 90; i++) { g.strokeStyle = r() < 0.5 ? 'rgba(32,20,12,0.35)' : 'rgba(224,184,130,0.2)'; g.lineWidth = 1 + r() * 1.5; const y = r() * 128; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(150, y + (r() - 0.5) * 7, 340, y + (r() - 0.5) * 7, 512, y); g.stroke(); }\n});\n\nconst ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
+const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {
+  g.fillStyle = '#765437';
+  g.fillRect(0, 0, 512, 128);
+  for (let i = 0; i < 90; i++) {
+    g.strokeStyle = r() < 0.5 ? 'rgba(32,20,12,0.35)' : 'rgba(224,184,130,0.2)';
+    g.lineWidth = 1 + r() * 1.5;
+    const y = r() * 128;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.bezierCurveTo(150, y + (r() - 0.5) * 7, 340, y + (r() - 0.5) * 7, 512, y);
+    g.stroke();
+  }
+});
   const spec = getShotAssetSpecifications(t)?.background;
   const description = [
     spec?.description, spec?.style, ...(spec?.architecture_and_landmarks ?? []),
