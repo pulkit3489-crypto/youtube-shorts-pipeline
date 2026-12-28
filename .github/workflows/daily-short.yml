@@ -22,7 +22,7 @@ on:
       privacy:
         description: "Upload privacy status"
         required: false
-        default: "private"
+        default: "public"
         type: choice
         options: [private, unlisted, public]
 
@@ -92,7 +92,7 @@ jobs:
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
           INPUT_TRACK: ${{ github.event.inputs.track || '' }}
           EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
-          YT_PRIVACY: ${{ github.event.inputs.privacy || vars.YT_PRIVACY || 'private' }}
+          YT_PRIVACY: ${{ github.event.inputs.privacy || vars.YT_PRIVACY || 'public' }}
         run: |
           if [[ -n "$INPUT_TRACK" ]]; then
             export TRACK="$INPUT_TRACK"
