@@ -92,6 +92,13 @@ class StoryQualityPromptTests(unittest.TestCase):
         self.assertTrue(sanitize_signs({"show_board": True, "board_title": "EXIT"}, fallback)["show_board"])
 
 
+    def test_physics_stage_ground_does_not_force_white_for_every_non_fairway_surface(self):
+        from pathlib import Path
+        world_source = (Path(__file__).resolve().parents[1] / "episodes/ep01-golf-dimples/src/world.tsx").read_text(encoding="utf-8")
+        self.assertIn("(surf.pad || padColorFor(groundStyle))", world_source)
+        self.assertNotIn("groundStyle === 'fairway' ? (surf.grassTint || '#6F9D4B') : '#FFFFFF'", world_source)
+
+
 class CommunityScheduleTests(unittest.TestCase):
     def test_posts_follow_video_release_and_routine(self):
         schedule = build_community_schedule(
