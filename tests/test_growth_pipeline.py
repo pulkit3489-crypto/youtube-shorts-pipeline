@@ -29,7 +29,7 @@ class CommunityScheduleTests(unittest.TestCase):
             {"title": "A Strange Bridge", "track": "physics"},
             "daily-short",
         )
-        self.assertEqual(schedule["routine"]["schedule_utc"], ["0 0 * * *", "0 8 * * *", "0 16 * * *"])
+        self.assertEqual(schedule["routine"]["schedule_utc"], ["0 0 * * *", "0 12 * * *"])
         self.assertEqual(schedule["routine"]["publish_jitter_minutes"], [12, 28])
         self.assertEqual([post["publish_after_release_minutes"] for post in schedule["posts"]], [0, 1440])
         self.assertEqual(len(schedule["posts"][1]["options"]), 4)
@@ -54,18 +54,18 @@ class CommunityScheduleTests(unittest.TestCase):
             {"title": "A Strange Bridge"},
             "weekly-longform",
         )
-        self.assertEqual(schedule["routine"]["schedule_utc"], ["0 4 * * 2,3"])
+        self.assertEqual(schedule["routine"]["schedule_utc"], ["0 4 * * 2,5"])
         self.assertIsNone(schedule["routine"]["publish_jitter_minutes"])
 
 
 class WorkflowScheduleTests(unittest.TestCase):
-    def test_three_daily_short_slots_are_spaced_and_longform_slot_is_avoided(self):
+    def test_two_daily_short_slots_are_spaced_and_longform_slot_is_avoided(self):
         workflow = Path(".github/workflows/daily-short.yml").read_text(encoding="utf-8")
         cron_lines = re.findall(r'^\s+- cron: "([^"]+)"', workflow, flags=re.MULTILINE)
         self.assertEqual(cron_lines, ["0 0 * * *", "0 8 * * *", "0 16 * * *"])
 
         longform = Path(".github/workflows/weekly-longform.yml").read_text(encoding="utf-8")
-        self.assertIn('cron: "0 4 * * 2,3"', longform)
+        self.assertIn('cron: "0 4 * * 2,5"', longform)
 
 
 if __name__ == "__main__":
