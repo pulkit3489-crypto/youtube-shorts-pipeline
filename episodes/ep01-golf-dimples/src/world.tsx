@@ -924,6 +924,8 @@ const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {
     g.stroke();
   }
 });
+
+const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const spec = getShotAssetSpecifications(t)?.background;
   const description = [
     spec?.description, spec?.style, ...(spec?.architecture_and_landmarks ?? []),
