@@ -88,6 +88,23 @@ export const Actor3D: React.FC<Props> = ({ actor, cameraPosition }) => {
             <group position={[0, -0.53, 0]} rotation={[0, 0, side < 0 ? (s.bendL ?? 20) * 0.012 : -(s.bendR ?? 20) * 0.012]}>
               <Limb length={0.43} radius={0.125} color={sleeve} position={[0, -0.21, 0]} />
               <mesh position={[0, -0.44, 0.015]} castShadow><sphereGeometry args={[0.12, 12, 10]} /><Mat color={SKIN} /></mesh>
+              {side > 0 && s.propR && s.propR !== 'none' && (
+                <group position={[0.02, -0.47, 0.04]} rotation={[0, 0, -0.28]}>
+                  <mesh castShadow rotation={[0, 0, Math.PI / 2]}>
+                    <cylinderGeometry args={[0.035, 0.035, 0.34, 10]} /><Mat color="#8A6238" />
+                  </mesh>
+                  {s.propR === 'gavel' && (
+                    <mesh position={[0, 0.18, 0]} castShadow>
+                      <boxGeometry args={[0.27, 0.11, 0.13]} /><Mat color="#76513B" />
+                    </mesh>
+                  )}
+                  {['pointer', 'stick', 'pencil', 'chalk', 'flag'].includes(s.propR) && (
+                    <mesh position={[0, 0.2, 0]} castShadow>
+                      <cylinderGeometry args={[0.025, 0.025, 0.12, 8]} /><Mat color={s.propR === 'pencil' ? '#E6B33A' : '#C6A36B'} />
+                    </mesh>
+                  )}
+                </group>
+              )}
             </group>
           </group>
         ))}
