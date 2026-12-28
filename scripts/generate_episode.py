@@ -1031,7 +1031,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Loose Shadow 🕯️")
@@ -1157,7 +1157,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
@@ -1172,8 +1172,8 @@ Return STRICT JSON with keys:
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
   {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
   (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
-  {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
+- "signs": object with "show_board": bool (default false; true ONLY when a physical sign is essential to the plot), plus short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+  {{"show_board": bool, "board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
 - "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
   {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
@@ -1429,7 +1429,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": compelling YouTube long-form title (max 85 chars)
@@ -1511,6 +1511,22 @@ RULES:
 - Keep dialogue natural and punchy so every supporting character sounds distinct from Kiggy.
 - End with the chapter's turn/cliffhanger (except final chapter {num_chapters}, which delivers the earned climax and crisp hard-stop closer).
 
+# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
+- Give Kiggy a clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the episode; the clever mechanism alone is not the emotional story.
+- Give at least one other character a specific personal stake. Their reaction or decision must change what Kiggy can do; avoid interchangeable crowd reactions.
+- Let Kiggy be curious, kind-hearted, inventive and imperfect. Show a believable mistake, a clue he notices, and a choice that reveals character.
+- Build an emotional progression (confidence → doubt → pressure → choice → relief, regret or wonder) through facial expression, posture, hands, eye-line and timing.
+- End with a small character after-effect that makes viewers want to see Kiggy again, not only a technical explanation.
+- Keep each episode accessible to first-time viewers. No lore dump, forced melodrama, or engagement bait.
+
+# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
+- Every shot needs a concrete story-specific place, not a generic stage: foreground framing, usable midground set, far-background landmarks, a grounded floor, and visible sky/ceiling where appropriate.
+- Describe the actual camera-visible view. Keep landmarks inside the 9:16 frame and preserve foreground/midground/background separation.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. Set signs.show_board=true only when a physical sign is essential to the plot; otherwise false.
+- Match ground colour/material to the location. Use contact shadows, ambient occlusion, bevels, localized wear, believable reflections and atmospheric perspective.
+- Animate only motivated environmental elements: wind response, moving water, rotating machinery, drifting dust, practical lights or passing vehicles. Avoid random perpetual motion.
+- Each shot needs one dominant visual idea and one readable action. Do not add clutter or props that do not support story, character or mood.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
@@ -1532,7 +1548,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON:
 - "title": str
