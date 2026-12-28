@@ -11,6 +11,9 @@ on:
       - "scripts/generate_episode.py"
       - "scripts/generate_scene_assets.py"
       - "scripts/run_daily.sh"
+      - "scripts/render_manim_asset.py"
+      - "manim/**"
+      - "docs/VISUAL_TOOL_COMPATIBILITY.md"
       - "references/skills/remotion-killer/**"
       - ".github/workflows/kiggy-preview-only.yml"
   workflow_dispatch:
@@ -20,6 +23,9 @@ on:
     paths:
       - "brand.json"
       - "episodes/ep01-golf-dimples/**"
+      - "scripts/render_manim_asset.py"
+      - "manim/**"
+      - "docs/VISUAL_TOOL_COMPATIBILITY.md"
       - ".github/workflows/kiggy-preview-only.yml"
 
 permissions:
@@ -43,7 +49,7 @@ jobs:
           python-version: "3.12"
 
       - name: Python syntax validation
-        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py
+        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py scripts/render_manim_asset.py manim/scenes/physics_insert.py
 
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
