@@ -87,9 +87,9 @@ def main() -> int:
     ap.add_argument("--made-for-kids", action="store_true", default=False)
     ap.add_argument("--contains-synthetic-media", action="store_true", default=True)
     ap.add_argument("--publish-jitter-min-min", type=int, default=0,
-                    help="Min random offset in minutes for scheduled publishAt (requires private status)")
+                    help="Min random offset in minutes before public release (YouTube schedules the upload privately)")
     ap.add_argument("--publish-jitter-max-min", type=int, default=0,
-                    help="Max random offset in minutes for scheduled publishAt (0 disables publishAt)")
+                    help="Max random offset in minutes before public release (0 disables scheduling)")
     ap.add_argument("--comment-delay-min-sec", type=int, default=0,
                     help="Min random delay in seconds before posting first_comment")
     ap.add_argument("--comment-delay-max-sec", type=int, default=0,
@@ -126,6 +126,12 @@ def main() -> int:
     delay_min = max(0, args.comment_delay_min_sec)
     delay_max = max(delay_min, args.comment_delay_max_sec)
     comment_delay_sec = random.randint(delay_min, delay_max) if (first_comment and delay_max > 0) else 0
+    # A video with publishAt remains private until that timestamp. Do not try
+    # to post its first comment while comments are disabled on private videos.
+    if first_comment and publish_at:
+        publish_dt_for_comment = dt.datetime.fromisoformat(publish_at.replace("Z", "+00:00"))
+        seconds_until_public = max(0, int((publish_dt_for_comment - dt.datetime.now(dt.timezone.utc)).total_seconds()))
+        comment_delay_sec += seconds_until_public
 
     if args.dry_run:
         print(json.dumps({
