@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from scripts.generate_community_posts import build_community_schedule
-from scripts.generate_episode import build_fallback_hook, build_story_fallback, valid_opening_hook
+from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, build_story_fallback, sanitize_signs, valid_opening_hook
 
 
 class OpeningHookTests(unittest.TestCase):
@@ -21,6 +21,25 @@ class OpeningHookTests(unittest.TestCase):
         weird = build_story_fallback({"weird_rule": "Every echo costs a coin"}, cast, "weird_rules")
         self.assertTrue(physics.startswith(build_fallback_hook(cast, "physics")))
         self.assertTrue(weird.startswith(build_fallback_hook(cast, "weird_rules")))
+
+
+
+class StoryQualityPromptTests(unittest.TestCase):
+    def test_both_tracks_require_character_attachment_and_story_worlds(self):
+        brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
+        topic = {"id": "wr-test-01", "title": "The Borrowed Door", "tone": "mystery"}
+        for track in ("physics", "weird_rules"):
+            prompt = build_prompt(topic, brand, "", track=track)
+            self.assertIn("VIEWER ATTACHMENT & CHARACTER CONTINUITY", prompt)
+            self.assertIn("VISUAL WORLD & ART-DIRECTION CONTRACT", prompt)
+            self.assertIn("No blank white/grey floor", prompt)
+            self.assertIn('"show_board": bool', prompt)
+
+    def test_signage_is_disabled_unless_story_explicitly_requests_it(self):
+        fallback = build_default_signs({"id": "wr-test-01", "title": "A Door"}, track="weird_rules")
+        self.assertFalse(fallback["show_board"])
+        self.assertFalse(sanitize_signs({"board_title": "RANDOM TEXT"}, fallback)["show_board"])
+        self.assertTrue(sanitize_signs({"show_board": True, "board_title": "EXIT"}, fallback)["show_board"])
 
 
 class CommunityScheduleTests(unittest.TestCase):
