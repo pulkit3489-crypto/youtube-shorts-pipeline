@@ -43,7 +43,7 @@ jobs:
           python-version: "3.12"
 
       - name: Python syntax validation
-        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py
+        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py
 
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
