@@ -85,6 +85,26 @@ class StoryQualityPromptTests(unittest.TestCase):
             self.assertIn("No blank white/grey floor", prompt)
             self.assertIn('"show_board": bool', prompt)
 
+    def test_reference_visual_language_is_assigned_to_the_correct_track(self):
+        brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
+        topic = {"id": "wr-test-01", "title": "The Borrowed Door", "tone": "mystery"}
+        physics = build_prompt(topic, brand, "", track="physics")
+        weird = build_prompt(topic, brand, "", track="weird_rules")
+        self.assertIn("MASTER ANIMATED SHORTS DIRECTION", physics)
+        self.assertNotIn("DARK MINIMAL CINEMATIC DIRECTION", physics)
+        self.assertIn("DARK MINIMAL CINEMATIC DIRECTION", weird)
+        self.assertNotIn("MASTER ANIMATED SHORTS DIRECTION", weird)
+
+    def test_story_environment_uses_the_active_track_set_and_live_sky(self):
+        root = Path(__file__).resolve().parents[1]
+        world = (root / "episodes/ep01-golf-dimples/src/world.tsx").read_text(encoding="utf-8")
+        scene = (root / "episodes/ep01-golf-dimples/src/Scene.tsx").read_text(encoding="utf-8")
+        self.assertIn("if (readWorldProps().track === 'weird_rules') return n <= 2 ? GOLF_POS : TUNNEL_POS;", world)
+        self.assertGreaterEqual(world.count("const base = sceneBaseForShot(t);"), 2)
+        self.assertIn("useBackdropPlates", scene)
+        self.assertIn("const useBackdrop = Boolean(backdropTexture);", scene)
+        self.assertIn("!hasAuthoredBackground", scene)
+
     def test_signage_is_disabled_unless_story_explicitly_requests_it(self):
         fallback = build_default_signs({"id": "wr-test-01", "title": "A Door"}, track="weird_rules")
         self.assertFalse(fallback["show_board"])
