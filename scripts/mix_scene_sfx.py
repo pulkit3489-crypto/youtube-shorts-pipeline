@@ -161,8 +161,14 @@ def main() -> int:
     ).stdout.strip()
     duration = float(duration_raw)
     events = build_events(episode, duration, words if isinstance(words, list) else [])
-    mix_effects(base, output, events)
-    print(f"Scene foley: {len(events)} restrained procedural cues over {duration:.2f}s.")
+    try:
+        mix_effects(base, output, events)
+    except Exception as exc:
+        # Optional foley must never prevent a finished episode from rendering or publishing.
+        shutil.copy2(base, output)
+        print(f"WARN: Scene foley mix failed ({type(exc).__name__}: {exc}); preserving the clean voice/music mix.")
+    else:
+        print(f"Scene foley: {len(events)} restrained procedural cues over {duration:.2f}s.")
     return 0
 
 
