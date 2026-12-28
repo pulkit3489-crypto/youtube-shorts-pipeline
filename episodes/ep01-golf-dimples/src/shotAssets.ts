@@ -57,7 +57,7 @@ export type ShotAnimation = {
   }>;
 };
 
-type EpisodeInput = { shots?: Array<{ asset_specifications?: AssetSpecifications; animation?: ShotAnimation; asset_count?: number }> };
+type EpisodeInput = { shots?: Array<{ camera?: string; asset_specifications?: AssetSpecifications; animation?: ShotAnimation; asset_count?: number }> };
 
 export const getShotAnimation = (t: number): ShotAnimation | undefined => {
   const props = getInputProps() as EpisodeInput;
