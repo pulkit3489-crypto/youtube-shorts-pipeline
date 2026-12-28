@@ -795,14 +795,36 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
             "camera": camera, "kiggy_mood": ["shock", "curiosity", "focus", "determination", "delight"][idx - 1],
             "npc_reactions": "Readable, individually timed reaction; no frozen crowd.",
             "asset_count": 1 + len(chars) + 1,
-            "animation": {"beats": [{
-                "time": timing, "subject_asset_id": f"hero-{prop_id}",
-                "start_pose": "resting or pre-action pose", "end_pose": "clear final pose after action",
-                "movement": action, "duration_and_easing": "anticipation 15%, fast action 55%, controlled settle 30%; ease-in-out",
-                "secondary_motion": "subtle follow-through in straps, chain links, loose parts and character limbs where applicable",
-                "physics_and_contact": "show contact, compression, rebound, friction or fluid response; no teleporting parts",
-                "camera_sync": camera, "sound_cue": sfx,
-            }]},
+            "animation": {"beats": [
+                {
+                    "time": "opening third of shot", "subject_asset_id": "character-hero",
+                    "start_pose": "neutral anticipation", "end_pose": "weight shifts toward the action",
+                    "movement": "Kiggy turns to inspect the mechanism and prepares the next action",
+                    "duration_and_easing": "slow anticipation over the first third; smooth ease-in",
+                    "secondary_motion": "head and hands settle after the turn; feet stay grounded",
+                    "physics_and_contact": "preserve balance and contact with the floor",
+                    "camera_sync": "begin with the authored camera move, keep the subject readable",
+                    "sound_cue": "quiet cloth rustle and a light mechanical tick"
+                },
+                {
+                    "time": "middle third of shot", "subject_asset_id": f"hero-{prop_id}",
+                    "start_pose": "pre-action pose", "end_pose": "decisive action pose",
+                    "movement": action, "duration_and_easing": "quick readable action with ease-in, fast central movement and controlled ease-out",
+                    "secondary_motion": "subtle follow-through in straps, chain links, loose parts and character limbs where applicable",
+                    "physics_and_contact": "show contact, compression, rebound, friction or fluid response; no teleporting parts",
+                    "camera_sync": camera, "sound_cue": sfx
+                },
+                {
+                    "time": "final third of shot", "subject_asset_id": "character-hero",
+                    "start_pose": "action completed", "end_pose": "clear reaction and held payoff pose",
+                    "movement": "Kiggy points out the result while the rival recoils or reacts and the prop settles",
+                    "duration_and_easing": "follow-through then a short stable hold; ease-out",
+                    "secondary_motion": "loose pieces and clothing finish settling; no perpetual idle wobble",
+                    "physics_and_contact": "all moving pieces come to rest with believable damping",
+                    "camera_sync": "finish on a readable reaction angle",
+                    "sound_cue": "short payoff accent followed by a clean reaction beat"
+                }
+            ]},
             "sound_design": {"ambience": f"subtle {setting} room tone", "foley": [sfx], "impact_sfx": [sfx], "music_change": "build tension into a short payoff accent"},
             "asset_specifications": {"background": base_bg, "characters": chars, "objects": [obj]},
         })
@@ -828,7 +850,12 @@ def enrich_shots_with_fallback(
         shot.setdefault("xray_or_cue", base["xray_or_cue"])
         shot.setdefault("kiggy_mood", base["kiggy_mood"])
         shot.setdefault("npc_reactions", base["npc_reactions"])
-        shot.setdefault("animation", base["animation"])
+        animation = shot.get("animation")
+        authored_beats = animation.get("beats") if isinstance(animation, dict) else None
+        if not isinstance(authored_beats, list):
+            shot["animation"] = base["animation"]
+        elif len(authored_beats) < 2:
+            shot["animation"] = {"beats": authored_beats + base["animation"]["beats"][len(authored_beats):]}
         shot.setdefault("sound_design", base["sound_design"])
         spec = shot.get("asset_specifications")
         if not isinstance(spec, dict):
@@ -962,6 +989,9 @@ For every element visibly appearing in each scene — every character, prop/obje
 - Environment: describe foreground, midground and far background as separate buildable layers; name architecture, terrain, plants, machinery, sky, atmosphere and environmental motion. Specify surface materials and texture detail for each important layer, not just a color palette.
 - Animation style: use a coherent polished stylized Roblox-like 3D look with readable silhouettes, real depth, bevels, physically based lighting and expressive character posing. Do not turn assets into flat cardboard cut-outs, painted rectangles, photorealistic people, or unrelated art styles.
 - Never invent a prop that contradicts the narration. If narration mentions a physical feature or action, the corresponding feature must be modeled and visible in the correct shot.
+- Produce exactly five renderer-aligned shots. Inside each shot, provide two or three distinct timed animation beats so the story still changes visually every 2-3 seconds without creating unsupported extra scene slots.
+- The first object in each shot's objects array must be the primary hero prop used by the renderer; list every additional visible prop after it. Count the background, each character and each distinct object in asset_count.
+- Use valid six-digit hexadecimal strings (#RRGGBB) for every dominant_colors entry so the generated palette can drive real 3D set materials.
 Inside EVERY object in the "shots" array, include:
 "asset_specifications": {{
   "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str], "architecture_and_landmarks": [str], "environmental_motion": [str]}},
@@ -996,7 +1026,7 @@ Return STRICT JSON with keys:
 - Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
 - Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
 
-- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_count": int, "animation": {{"beats": [{{"time": str, "subject_asset_id": str, "start_pose": str, "end_pose": str, "movement": str, "duration_and_easing": str, "secondary_motion": str, "physics_and_contact": str, "camera_sync": str, "sound_cue": str}}]}}, "sound_design": {{"ambience": str, "foley": [str], "impact_sfx": [str], "music_change": str}}, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
+- "shots": array of exactly 5 objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_count": int, "animation": {{"beats": [{{"time": str, "subject_asset_id": str, "start_pose": str, "end_pose": str, "movement": str, "duration_and_easing": str, "secondary_motion": str, "physics_and_contact": str, "camera_sync": str, "sound_cue": str}}]}}, "sound_design": {{"ambience": str, "foley": [str], "impact_sfx": [str], "music_change": str}}, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list clearly stating this is an imagined fictional Weird Rules scenario separate from Real Physics topics
 - "ro_studio_lua_notes": concise scene & camera spec
 """
@@ -1078,6 +1108,9 @@ For every element visibly appearing in each scene — every character, prop/obje
 - Environment: describe foreground, midground and far background as separate buildable layers; name architecture, terrain, plants, machinery, sky, atmosphere and environmental motion. Specify surface materials and texture detail for each important layer, not just a color palette.
 - Animation style: use a coherent polished stylized Roblox-like 3D look with readable silhouettes, real depth, bevels, physically based lighting and expressive character posing. Do not turn assets into flat cardboard cut-outs, painted rectangles, photorealistic people, or unrelated art styles.
 - Never invent a prop that contradicts the narration. If narration mentions a physical feature or action, the corresponding feature must be modeled and visible in the correct shot.
+- Produce exactly five renderer-aligned shots. Inside each shot, provide two or three distinct timed animation beats so the story still changes visually every 2-3 seconds without creating unsupported extra scene slots.
+- The first object in each shot's objects array must be the primary hero prop used by the renderer; list every additional visible prop after it. Count the background, each character and each distinct object in asset_count.
+- Use valid six-digit hexadecimal strings (#RRGGBB) for every dominant_colors entry so the generated palette can drive real 3D set materials.
 Inside EVERY object in the "shots" array, include:
 "asset_specifications": {{
   "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str], "architecture_and_landmarks": [str], "environmental_motion": [str]}},
@@ -1114,7 +1147,7 @@ Return STRICT JSON with keys:
 - Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
 - Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
 
-- "shots": array of 5+ objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_count": int, "animation": {{"beats": [{{"time": str, "subject_asset_id": str, "start_pose": str, "end_pose": str, "movement": str, "duration_and_easing": str, "secondary_motion": str, "physics_and_contact": str, "camera_sync": str, "sound_cue": str}}]}}, "sound_design": {{"ambience": str, "foley": [str], "impact_sfx": [str], "music_change": str}}, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
+- "shots": array of exactly 5 objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_count": int, "animation": {{"beats": [{{"time": str, "subject_asset_id": str, "start_pose": str, "end_pose": str, "movement": str, "duration_and_easing": str, "secondary_motion": str, "physics_and_contact": str, "camera_sync": str, "sound_cue": str}}]}}, "sound_design": {{"ambience": str, "foley": [str], "impact_sfx": [str], "music_change": str}}, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
 - "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
 - "ro_studio_lua_notes": concise scene & camera spec
 """
@@ -1347,6 +1380,9 @@ For every element visibly appearing in each scene — every character, prop/obje
 - Environment: describe foreground, midground and far background as separate buildable layers; name architecture, terrain, plants, machinery, sky, atmosphere and environmental motion. Specify surface materials and texture detail for each important layer, not just a color palette.
 - Animation style: use a coherent polished stylized Roblox-like 3D look with readable silhouettes, real depth, bevels, physically based lighting and expressive character posing. Do not turn assets into flat cardboard cut-outs, painted rectangles, photorealistic people, or unrelated art styles.
 - Never invent a prop that contradicts the narration. If narration mentions a physical feature or action, the corresponding feature must be modeled and visible in the correct shot.
+- Produce exactly five renderer-aligned shots. Inside each shot, provide two or three distinct timed animation beats so the story still changes visually every 2-3 seconds without creating unsupported extra scene slots.
+- The first object in each shot's objects array must be the primary hero prop used by the renderer; list every additional visible prop after it. Count the background, each character and each distinct object in asset_count.
+- Use valid six-digit hexadecimal strings (#RRGGBB) for every dominant_colors entry so the generated palette can drive real 3D set materials.
 Inside EVERY object in the "shots" array, include:
 "asset_specifications": {{
   "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str], "architecture_and_landmarks": [str], "environmental_motion": [str]}},
@@ -1447,6 +1483,9 @@ For every element visibly appearing in each scene — every character, prop/obje
 - Environment: describe foreground, midground and far background as separate buildable layers; name architecture, terrain, plants, machinery, sky, atmosphere and environmental motion. Specify surface materials and texture detail for each important layer, not just a color palette.
 - Animation style: use a coherent polished stylized Roblox-like 3D look with readable silhouettes, real depth, bevels, physically based lighting and expressive character posing. Do not turn assets into flat cardboard cut-outs, painted rectangles, photorealistic people, or unrelated art styles.
 - Never invent a prop that contradicts the narration. If narration mentions a physical feature or action, the corresponding feature must be modeled and visible in the correct shot.
+- Produce exactly five renderer-aligned shots. Inside each shot, provide two or three distinct timed animation beats so the story still changes visually every 2-3 seconds without creating unsupported extra scene slots.
+- The first object in each shot's objects array must be the primary hero prop used by the renderer; list every additional visible prop after it. Count the background, each character and each distinct object in asset_count.
+- Use valid six-digit hexadecimal strings (#RRGGBB) for every dominant_colors entry so the generated palette can drive real 3D set materials.
 Inside EVERY object in the "shots" array, include:
 "asset_specifications": {{
   "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str], "architecture_and_landmarks": [str], "environmental_motion": [str]}},
