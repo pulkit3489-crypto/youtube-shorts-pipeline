@@ -5,7 +5,8 @@ import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import * as THREE from 'three';
 import { TextureLoader } from 'three';
 import { Scene } from './Scene';
-import { FPS, camAt, clamp, shotStart } from './cues';
+import { FPS, clamp, shotStart } from './cues';
+import { cameraAt } from './shotAssets';
 import words from './words.json';
 
 const inter = loadInter('normal', { weights: ['700', '900'] });
@@ -34,7 +35,7 @@ const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t
 // white comic speed lines when the camera moves fast
 const SpeedLines: React.FC<{ t: number }> = ({ t }) => {
   if (shotStart(t) !== shotStart(t + 1 / FPS) || shotStart(t) !== shotStart(t - 1 / FPS)) return null;
-  const a = camAt(t), b = camAt(t + 1 / FPS);
+  const a = cameraAt(t), b = cameraAt(t + 1 / FPS);
   const v = Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1], b.p[2] - a.p[2]) * FPS;
   const o = clamp((v - 8) / 6) * 0.4;
   if (o <= 0.01) return null;
