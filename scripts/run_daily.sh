@@ -80,12 +80,22 @@ if [[ -z "$SCRIPT_TEXT" ]]; then
 else
   echo "    Using full generated story ($(echo "$SCRIPT_TEXT" | wc -w | tr -d ' ') words, mood=$MUSIC_MOOD)."
 fi
+# Preserve the directed-only silence marker separately; plain narration remains the source of spoken words.
+python3 -c "
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+d = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+Path(sys.argv[2]).write_text(str(d.get('narration_directed') or ''), encoding='utf-8')
+" "$BUILD_DIR/episode.json" "$BUILD_DIR/narration_directed.txt"
+
 MIX_WAV="$EP_DIR/public/mix.wav"
 if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
   --text "$SCRIPT_TEXT" \
   --voice "$TTS_VOICE" \
   --rate="$TTS_RATE" \
   --pitch="$TTS_PITCH" \
+  --directed-text-file "$BUILD_DIR/narration_directed.txt" \
   --mood="$MUSIC_MOOD" \
   --out-wav "$MIX_WAV" \
   --out-words "$EP_DIR/src/words.json"; then
