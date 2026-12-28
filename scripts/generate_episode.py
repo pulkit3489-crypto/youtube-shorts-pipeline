@@ -706,6 +706,105 @@ def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") 
     )
 
 
+def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, backdrop: str) -> list[dict]:
+    """Five render-ready fallback shots so API outages never produce an asset-less Short."""
+    prop_id = str(scene_assets.get("heroProp") or "generic_beam")
+    prop_catalog = {
+        "dented_golf_ball": ("golf ball", "a regulation-size white urethane golf ball with a spherical silhouette, precisely spaced recessed dimples, a smooth control sample beside a rough dimpled sample, clean molded seam and subtle scuffs", "cast urethane polymer", "microscopic dimples, shallow mould seam, tiny abrasion marks and soft satin highlights"),
+        "wooden_f1_plank": ("F1 skid plank", "a long low rectangular composite plank with chamfered edges, countersunk fasteners, a steel wear plate and visible layered cross-section", "Jabroc laminated beechwood and brushed steel", "directional wood grain, compressed fibres, scrape grooves, exposed fasteners and metallic abrasion"),
+        "heavy_anchor_chain": ("anchor chain", "a heavy fluke anchor connected to individually articulated oval steel chain links, with visible shank, crown, flukes and joining shackles", "forged steel with marine oxidation", "brushed wear on link crowns, dark recesses, rust freckles, forged seams and salt staining"),
+        "round_plane_window": ("aircraft cabin window", "a thick rounded-rectangle aircraft window assembly with a layered pressure pane, recessed frame, gasket, fasteners and curved fuselage panel", "painted aluminium, laminated acrylic and rubber seal", "brushed aluminium, paint chips around screws, subtle glass reflections, gasket compression and stress crazing"),
+        "tuned_mass_damper": ("tuned mass damper", "a miniature skyscraper cutaway with steel guide rails, cross-braces, suspension rods and a heavy spherical counterweight hanging on a defined pivot", "structural steel, polished alloy and glass", "brushed metal, bolted joints, glass reflections, tiny weld seams and edge wear"),
+        "brass_pocket_watch": ("pocket watch", "a round hinged pocket watch with a stepped brass case, crown, bow ring, glass crystal, dial, twelve indices and two separate hands", "polished brass, enamel dial, glass crystal and denim", "fine radial machining, tarnish in grooves, hairline crystal scratches, fabric weave and visible stitching"),
+        "rumble_strip_block": ("road rumble strip", "a section of asphalt shoulder with raised transverse ribs, painted safety edge and a rubber tyre with tread blocks", "asphalt aggregate, thermoplastic paint and vulcanised rubber", "exposed aggregate, tar seams, chipped paint, tyre mould lines and fine tread sipes"),
+        "aircraft_wing_rib": ("aircraft wing rib", "a tapered aluminium airfoil rib with web, upper and lower flanges, lightening holes, rolled edges and rivet rows", "aircraft-grade aluminium alloy", "brushed machining lines, rivet heads, deburred hole edges, shallow scratches and stress marks"),
+        "striped_lighthouse_model": ("lighthouse", "a tapered masonry tower with alternating painted bands, a glazed lantern room, metal gallery rail and rotating beacon assembly", "painted masonry, cast iron and glass", "rough mineral render, chipped stripe edges, oxidised rail joints, glass glare and salt weathering"),
+        "stone_stair_wedge": ("spiral stone stair", "a central newel column with individually cut wedge-shaped treads climbing in a defined clockwise or counter-clockwise helix", "cut limestone", "layered mineral grain, chipped nosings, fine branching fractures, pitted pores and dusty joints"),
+        "earth_pin_plug": ("electrical plug", "a moulded plug body with strain-relief cable entry, three separately sized metal pins, recessed pin shoulders and a defined earth-pin length", "moulded polymer and plated brass", "matte plastic grain, mould parting line, pin machining marks and small edge scuffs"),
+        "ship_bulbous_bow": ("ship bow", "a scale cargo-ship bow with upper hull, red anti-fouling lower hull, waterline, flared shoulders and a distinct underwater bulbous bow", "painted marine steel and seawater", "weld seams, salt streaks, paint scuffs, waterline staining and glossy moving highlights"),
+        "train_coned_wheel": ("railway wheelset", "two tapered steel wheel profiles fixed to a common axle, with wheel flanges, rail heads and visible contact patches", "forged steel", "lathe machining rings, polished contact bands, grease near bearings and small rust flecks"),
+        "bridge_expansion_comb": ("bridge expansion joint", "two reinforced concrete deck ends with interlocking steel finger plates, anchor bolts, a visible movement gap and support bearings", "reinforced concrete and stainless steel", "aggregate pores, hairline concrete cracks, exposed bolt heads, brushed plate grain and rubber seal compression"),
+        "wavy_brick_wall": ("crinkle-crankle brick wall", "a one-brick-thick serpentine wall with alternating curved bays, staggered mortar joints, visible brick faces and a continuous footing", "fired clay brick and lime mortar", "individual brick pores, chipped corners, uneven mortar squeeze-out, soot variation and fine hairline cracks"),
+    }
+    name, geometry, material, micro = prop_catalog.get(
+        prop_id, ("mechanical hero prop", "a topic-specific engineered object with a readable silhouette, bevelled edges, joints, fasteners and a visible working mechanism", "painted steel and machined alloy", "brushed grain, small scratches, edge wear, fasteners and surface relief")
+    )
+    setting = backdrop.replace("_", " ")
+    authority, rival, crowd = cast[0], cast[1], cast[2]
+    base_bg = {
+        "description": f"A purpose-built {setting} set with a readable horizon and a clear stage for the {name}; it must feel like a real miniature 3D location, not a flat painted backdrop.",
+        "dominant_colors": ["#263B4D", "#D4A76A", "#6E8790"],
+        "style": "stylized Roblox-like 3D diorama with strong depth separation, bevelled geometry and physically based lighting",
+        "materials_and_textures": ["weathered architectural surfaces", "fine ground aggregate", "painted metal trims", "soft atmospheric haze"],
+        "lighting": "one motivated warm key from upper camera-left, cool environmental fill and a narrow rim light; shadows fall consistently to camera-right",
+        "depth_layers_and_details": ["foreground framing prop with visible parallax", "midground stage and hero prop", "far architecture with atmospheric perspective and readable silhouettes"],
+        "architecture_and_landmarks": [f"recognisable {setting} architecture, scale references and topic-relevant practical structures"],
+        "environmental_motion": ["subtle wind response in foliage or hanging elements where present", "slow ambient dust drift; no random motion on rigid structures"],
+    }
+    character = lambda item, role: {
+        "asset_id": f"character-{str(item.get('role') or role).lower()}",
+        "name_or_role": str(item.get("name") or role),
+        "appearance_and_proportions": "Use the existing approved stylized blocky Roblox-like body proportions; preserve the locked Kiggy master design exactly when the role is Kiggy.",
+        "clothing_and_colors": f"{item.get('outfit', 'topic-appropriate outfit')} with coat {item.get('coat', '#48566A')}, trousers {item.get('trousers', '#30343D')} and accent {item.get('accent', '#C99B52')}; keep all NPC colours distinct from Kiggy.",
+        "style": "polished stylized 3D toy character, not photorealistic",
+        "surface_texture": "matte molded-plastic skin, subtle roughness, clean fabric weave and visible seams on clothing",
+        "pose_and_expression": "clear readable silhouette, expressive eyebrows and hands; pose is specified per shot animation beat",
+        "screen_position": "vertical safe area, full head and hands visible, never cover the hero prop",
+        "rig_and_animation": "root, torso, head, shoulder, elbow, wrist, hip, knee and ankle pivots; anticipation, action, follow-through and settle; feet maintain ground contact",
+    }
+    shot_templates = [
+        ("Hook: show the impossible result immediately", "extreme close-up from low front-left, camera at prop height; fast controlled push-in ending on the key defect", "hero prop jolts into frame, Kiggy recoils half a step, rival points at the flaw", "0.0-2.0s", "sharp impact, short whoosh, crowd gasp"),
+        ("Show the conventional attempt failing", "side-on medium two-shot at waist height; lateral tracking move from rival to the failing mechanism", "rival applies force, the weak part bends or slips, loose pieces vibrate and settle", "2.0-4.0s", "mechanical strain, creak, clatter"),
+        ("Reveal the hidden mechanism", "bird's-eye macro insert, camera directly above the mechanism; slow 20-degree orbit and rack-focus-style attention shift", "Kiggy exposes the working feature; moving parts separate visibly and the internal geometry is readable", "4.0-6.5s", "low reveal swell, precise clicks"),
+        ("Run the decisive stress test", "worm's-eye low angle from the test side; short dolly-in with a clean cut to the contact point", "the mechanism compresses, flexes or redirects force; particles and secondary motion follow the contact", "6.5-9.0s", "rising tension, impact transient, debris or air rush"),
+        ("Payoff and reaction", "wide three-quarter rear orbit rising to eye level; smooth pull-back reveals the complete set and character reactions", "the successful prop settles; Kiggy celebrates, rival reacts, authority changes expression", "9.0-12.0s", "release hit, warm musical resolve, crowd reaction"),
+    ]
+    shots = []
+    for idx, (visual, camera, action, timing, sfx) in enumerate(shot_templates, start=1):
+        chars = [character({"role": "hero", "name": "Kiggy"}, "Kiggy")]
+        if idx in (1, 2, 4, 5):
+            chars.append(character(rival, "Rival"))
+        if idx in (2, 5):
+            chars.append(character(authority, "Authority"))
+        if idx == 5:
+            chars.append(character(crowd, "Crowd"))
+        obj = {
+            "asset_id": f"hero-{prop_id}",
+            "name": name,
+            "asset_type": "hero_mechanism",
+            "shape_and_details": geometry,
+            "geometry_and_construction": "Model as connected bevelled 3D subassemblies with real thickness, visible joints, attachment points and a readable front/back orientation. Avoid a single flat box or decal.",
+            "colors": ["#D5D9DE", "#66717E", "#C78A4C"],
+            "style": "high-detail stylized Roblox-like 3D hero prop",
+            "materials_and_textures": [material],
+            "surface_microdetail": micro,
+            "wear_and_damage": "Wear is localized to contact edges and high-stress zones; show fine scratches, chips and dirt only where physically plausible.",
+            "optics_and_reflections": "Use broad soft reflections from the key light and a restrained cool rim; transparent surfaces must show a real scene reflection and visible depth.",
+            "interaction_mechanics": "All moving parts have explicit pivots, clear contact surfaces and visible constraints; preserve the correct direction of force and attachment.",
+            "scale_and_position": "Hero prop is approximately 0.5-1.2 m relative to Kiggy; keep it large enough to read in vertical 9:16 and do not crop the critical mechanism.",
+            "condition_or_motion": action,
+            "animation": action,
+        }
+        shots.append({
+            "shot": idx, "timestamp": timing, "visual": f"{visual}. {action}.",
+            "xray_or_cue": text(topic.get("hidden_mechanism") or topic.get("weird_rule") or topic.get("looks_wrong")),
+            "camera": camera, "kiggy_mood": ["shock", "curiosity", "focus", "determination", "delight"][idx - 1],
+            "npc_reactions": "Readable, individually timed reaction; no frozen crowd.",
+            "asset_count": 1 + len(chars) + 1,
+            "animation": {"beats": [{
+                "time": timing, "subject_asset_id": f"hero-{prop_id}",
+                "start_pose": "resting or pre-action pose", "end_pose": "clear final pose after action",
+                "movement": action, "duration_and_easing": "anticipation 15%, fast action 55%, controlled settle 30%; ease-in-out",
+                "secondary_motion": "subtle follow-through in straps, chain links, loose parts and character limbs where applicable",
+                "physics_and_contact": "show contact, compression, rebound, friction or fluid response; no teleporting parts",
+                "camera_sync": camera, "sound_cue": sfx,
+            }]},
+            "sound_design": {"ambience": f"subtle {setting} room tone", "foley": [sfx], "impact_sfx": [sfx], "music_change": "build tension into a short payoff accent"},
+            "asset_specifications": {"background": base_bg, "characters": chars, "objects": [obj]},
+        })
+    return shots
+
+
 def build_prompt(
     topic: dict,
     brand: dict,
