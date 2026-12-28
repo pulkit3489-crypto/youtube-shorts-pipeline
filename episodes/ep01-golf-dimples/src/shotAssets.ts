@@ -1,5 +1,5 @@
 import { getInputProps } from 'remotion';
-import { camAt, shotNo } from './cues';
+import { camAt, shotNo, type V3 } from './cues';
 
 export type AssetSpecifications = {
   background?: {
