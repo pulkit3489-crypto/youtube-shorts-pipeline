@@ -21,6 +21,8 @@ on:
       - "brand.json"
       - "episodes/ep01-golf-dimples/**"
       - ".github/workflows/kiggy-preview-only.yml"
+      - "scripts/agnes_video_pilot.py"
+      - "AGNES_VIDEO_PILOT.md"
 
 permissions:
   contents: read
