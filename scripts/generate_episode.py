@@ -266,6 +266,7 @@ def build_default_signs(topic: dict, rival_name: str = "RIVAL", track: str = "ph
         s4_sub = "REAL PHYSICS"
         s3_sub = "FAILS TEST"
     return {
+        "show_board": False,  # In-world signage is opt-in; never add a board by default.
         "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
         "board_sub": title_clean,
         "s3_title": f"{rival_name.upper()}'S WAY"[:14],
@@ -297,6 +298,8 @@ def sanitize_signs(raw_signs: object, fallback: dict) -> dict:
     out = {}
     for k, mx in limits.items():
         out[k] = _short_upper(str(raw_signs.get(k) or ""), mx, fallback[k])
+    # Only show physical signage when the generated story explicitly needs it.
+    out["show_board"] = raw_signs.get("show_board") is True
     return out
 
 
@@ -989,6 +992,24 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 - Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
 - Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
 
+# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
+- Make viewers care about a person, not only a clever mechanism. Give Kiggy one clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the choice in this episode.
+- Let the audience see the cost through a specific relationship: a friend, rival, family member, witness, teammate, or community member must have a distinct stake and react in a way that changes the situation. Avoid generic crowd reactions.
+- Keep Kiggy recognisably curious, kind-hearted, inventive and imperfect. Let him make a believable mistake, notice a small overlooked detail, and choose a solution that reveals character. Do not make him magically correct in every scene.
+- Build an emotional progression (for example confidence → doubt → pressure → choice → relief/regret/wonder). Show it through face, posture, hands, eye-line and timing, not narration alone.
+- Give recurring characters consistent motivations and memorable behaviour when they return. Do not force a recurring NPC into every story if it weakens the premise.
+- End with a small emotional after-effect or memorable character beat, not only an explanation of how the trick works. The final moment should make viewers want to see Kiggy again.
+- Keep the story understandable to a viewer who has never seen the channel. Avoid lore dumps, manipulative melodrama, random tragedy, and engagement bait.
+
+# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
+- Every shot must have a concrete, story-specific location. Describe a complete place, not a colour gradient or generic stage: foreground occluders, usable midground set, far-background landmarks, ground plane, ceiling/sky where visible, and atmospheric depth.
+- The environment must visibly change when the story moves to a new location or the action demands it. Do not reuse a generic town/lab/workshop set merely because it is available.
+- Describe what the camera can actually see from its chosen angle. Place major landmarks and environmental layers inside the 9:16 frame; never put all scenery behind the camera or hidden behind characters.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. In-world text/signage is forbidden unless a physical sign is essential to the plot; set show_board=true only in that case and specify its exact real-world placement and purpose.
+- Use grounded contact shadows, ambient occlusion cues, material variation, bevels, edge wear, reflections where appropriate, and foreground/midground/background separation. Keep the ground material and colour appropriate to the actual location.
+- Environmental motion must be specific and subtle (wind direction and response, moving water, rotating machinery, drifting dust, flickering practical lights, passing vehicles); do not animate everything at once.
+- Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
@@ -1010,7 +1031,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Loose Shadow 🕯️")
@@ -1025,16 +1046,16 @@ Return STRICT JSON with keys:
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
   {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
   (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
-  {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
+- "signs": object with "show_board": bool (default false; true ONLY when a physical sign is essential to the plot), plus short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+  {{"show_board": bool, "board_title": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
 # FAST, FILMIC PACING + FULL CAMERA COVERAGE (MANDATORY)
 - Keep the opening conflict immediate. After the hook, introduce a meaningful visual/story change every 2-3 seconds: new action, reaction, reveal, prop interaction, consequence, or location detail. Remove repeated explanations and filler; keep narration punchy and easy to follow.
 - The narrator should sound energetic, clear, confident, and conversational. Use short-to-medium sentences, active verbs, varied sentence lengths, and intentional brief pauses only before a reveal or impact. Do not cram words so tightly that comprehension suffers.
 - Every shot's "camera" field must specify BOTH framing and angle, plus movement and subject. Rotate deliberately across the sequence; do not repeat the same front-facing eye-level shot.
 - Use a broad cinematic vocabulary where motivated by the action: extreme wide/establishing, wide, full-body, medium, medium-close, close-up, extreme close-up/macro; eye-level, high-angle, bird's-eye/top-down, overhead, low-angle, worm's-eye/floor-level; left and right profile, three-quarter front, three-quarter rear, rear/behind-the-character, over-the-shoulder, POV/subjective, reverse angle, two-shot, insert/detail, Dutch tilt, tracking side-on, orbit/arc, crane up/down, tilt up/down, pan left/right, dolly/push-in/pull-out, rack-focus-style attention shift, and controlled whip-pan only for a motivated transition.
-- Treat camera direction as visual storytelling, not a checklist: use overhead for layout/mechanism, macro for tiny prop details, low angle for scale/power, over-shoulder/POV for discovery, profile/tracking for movement, reverse angle for reactions, and wide shots to re-establish geography. Never force an angle that hides the hero prop or makes the action unreadable.
-- Within a single shot, describe one smooth primary camera move; avoid simultaneous chaotic spins, random shake, or motion-sickness-inducing movement. Use fast cuts only on clear action/reaction beats; hold long enough to read the visual.
+- Treat camera direction as visual storytelling, not a checklist: use elevated three-quarter angles for layout, macro only when the mechanism fills the frame, low angle for scale, over-shoulder/POV for discovery, profile for movement, reverse for reactions, and wide shots to re-establish geography. Avoid vertical 90-degree top-down views unless the layout itself is the subject; keep faces, hero props and environmental depth readable.
+- Within a single shot, specify ONE camera angle/framing and one smooth primary move. Do not write a sequence of different angles (for example, 'overhead then macro') inside one shot; use a new shot for a new angle. Avoid chaotic spins, random shake, or motion sickness. Keep the hero prop, faces and location readable throughout.
 - Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
 - Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
 
@@ -1115,6 +1136,22 @@ Before returning, verify that exactly one primary structure is clearly driving t
 - Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
 - Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
 
+# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
+- Give Kiggy a clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the episode; the clever mechanism alone is not the emotional story.
+- Give at least one other character a specific personal stake. Their reaction or decision must change what Kiggy can do; avoid interchangeable crowd reactions.
+- Let Kiggy be curious, kind-hearted, inventive and imperfect. Show a believable mistake, a clue he notices, and a choice that reveals character.
+- Build an emotional progression (confidence → doubt → pressure → choice → relief, regret or wonder) through facial expression, posture, hands, eye-line and timing.
+- End with a small character after-effect that makes viewers want to see Kiggy again, not only a technical explanation.
+- Keep each episode accessible to first-time viewers. No lore dump, forced melodrama, or engagement bait.
+
+# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
+- Every shot needs a concrete story-specific place, not a generic stage: foreground framing, usable midground set, far-background landmarks, a grounded floor, and visible sky/ceiling where appropriate.
+- Describe the actual camera-visible view. Keep landmarks inside the 9:16 frame and preserve foreground/midground/background separation.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. Set signs.show_board=true only when a physical sign is essential to the plot; otherwise false.
+- Match ground colour/material to the location. Use contact shadows, ambient occlusion, bevels, localized wear, believable reflections and atmospheric perspective.
+- Animate only motivated environmental elements: wind response, moving water, rotating machinery, drifting dust, practical lights or passing vehicles. Avoid random perpetual motion.
+- Each shot needs one dominant visual idea and one readable action. Do not add clutter or props that do not support story, character or mood.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
@@ -1136,7 +1173,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
@@ -1151,8 +1188,8 @@ Return STRICT JSON with keys:
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
   {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
   (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": object with short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
-  {{"board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
+- "signs": object with "show_board": bool (default false; true ONLY when a physical sign is essential to the plot), plus short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+  {{"show_board": bool, "board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
 - "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
   {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
@@ -1408,7 +1445,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON with keys:
 - "title": compelling YouTube long-form title (max 85 chars)
@@ -1490,6 +1527,22 @@ RULES:
 - Keep dialogue natural and punchy so every supporting character sounds distinct from Kiggy.
 - End with the chapter's turn/cliffhanger (except final chapter {num_chapters}, which delivers the earned climax and crisp hard-stop closer).
 
+# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
+- Give Kiggy a clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the episode; the clever mechanism alone is not the emotional story.
+- Give at least one other character a specific personal stake. Their reaction or decision must change what Kiggy can do; avoid interchangeable crowd reactions.
+- Let Kiggy be curious, kind-hearted, inventive and imperfect. Show a believable mistake, a clue he notices, and a choice that reveals character.
+- Build an emotional progression (confidence → doubt → pressure → choice → relief, regret or wonder) through facial expression, posture, hands, eye-line and timing.
+- End with a small character after-effect that makes viewers want to see Kiggy again, not only a technical explanation.
+- Keep each episode accessible to first-time viewers. No lore dump, forced melodrama, or engagement bait.
+
+# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
+- Every shot needs a concrete story-specific place, not a generic stage: foreground framing, usable midground set, far-background landmarks, a grounded floor, and visible sky/ceiling where appropriate.
+- Describe the actual camera-visible view. Keep landmarks inside the 9:16 frame and preserve foreground/midground/background separation.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. Set signs.show_board=true only when a physical sign is essential to the plot; otherwise false.
+- Match ground colour/material to the location. Use contact shadows, ambient occlusion, bevels, localized wear, believable reflections and atmospheric perspective.
+- Animate only motivated environmental elements: wind response, moving water, rotating machinery, drifting dust, practical lights or passing vehicles. Avoid random perpetual motion.
+- Each shot needs one dominant visual idea and one readable action. Do not add clutter or props that do not support story, character or mood.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
@@ -1511,7 +1564,7 @@ Inside EVERY object in the "shots" array, include:
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions and outfit consistent in every shot; no leaf and no cap. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain a coherent stylized Roblox-like 3D/2.5D animated look, not photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
 
 Return STRICT JSON:
 - "title": str

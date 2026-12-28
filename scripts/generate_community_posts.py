@@ -8,12 +8,12 @@ from pathlib import Path
 
 ROUTINES = {
     "daily-short": {
-        "schedule_utc": ["0 0 * * *", "0 8 * * *", "0 16 * * *"],
+        "schedule_utc": ["0 0 * * *", "0 12 * * *"],
         "release_anchor": "YouTube video publishAt, randomized within the upload jitter window",
         "publish_jitter_minutes": [12, 28],
     },
     "weekly-longform": {
-        "schedule_utc": ["0 4 * * 2,3"],
+        "schedule_utc": ["0 4 * * 2,5"],
         "release_anchor": "The final YouTube video publish time selected by the channel owner",
         "publish_jitter_minutes": None,
     },

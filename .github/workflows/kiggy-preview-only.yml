@@ -43,7 +43,10 @@ jobs:
           python-version: "3.12"
 
       - name: Python syntax validation
-        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py
+        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py
+
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -71,6 +74,7 @@ jobs:
           cat > preview-output/props.json <<'JSON'
           {
             "episodeId": "asset-camera-qa",
+            "track": "weird_rules",
             "rotationSlot": 4,
             "npcCast": [
               {"role":"authority","name":"Inspector","outfit":"suit","coat":"#34445B","trousers":"#202B39","accent":"#D6B36A"},
@@ -118,6 +122,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: kiggy-preview-only
-          path: episodes/ep01-golf-dimples/preview-output/kiggy-preview.png
+          path: episodes/ep01-golf-dimples/preview-output/
           if-no-files-found: warn
           retention-days: 7

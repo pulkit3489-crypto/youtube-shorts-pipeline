@@ -3,19 +3,19 @@
 ## 1. Series Concept: *Looks Stupid. Works.*
 - **Format:** Vertical YouTube Shorts (`1080×1920`, `30 fps`, 40–65 s full episodes; 12–16 s trial reels).
 - **Hook Rule:** Frame 1 shows the strange physical act already in motion. One sentence, under 20 words, finished within 2–6 s. No greeting, no intro, no "did you know".
-- **Connected World Continuity:** Every episode takes place in the same recurring universe hosted by **Pip**. At the end of each episode, Pip places the episode's hero object on his warm lamp-lit **Workshop Trophy Shelf** — right beside the previous episode's prop — and plants a small visual teaser for the *next* episode.
+- **Connected World Continuity:** Every episode takes place in the same recurring universe hosted by **Kiggy**. The story location changes to fit the episode, while Kiggy's personality and visual identity remain consistent. When it suits the ending, Kiggy returns the hero object to the warm lamp-lit **Workshop Trophy Shelf**, where previous episode props create visual continuity and a subtle teaser can hint at the next story.
 
 ## 2. Recurring Protagonist Card (`brand.json` → `host`)
 | Field | Value |
 |---|---|
-| **Name** | **Pip** |
-| **Role** | Curious tester / accidental test dummy who mocks "stupid-looking" engineering until physics proves him wrong |
-| **Head Shape** | `wide bean`, tilted `3°`, flat off-white `#FCF9F4`, soft lilac shade away from strongest light |
-| **Hero Marker (never changes)** | **Burnt-amber knit beanie (`#E06D22`) with twin brass inventor goggles (`#D9A438` / `#6CCCE6` lenses)** + **mustard-amber scarf (`#F0A830`)** |
-| **Costume** | Deep teal explorer jacket (`#1D4E5F`), dark trousers (`#232B34`), leather crossbody strap with brass buckle, bellows pockets with ochre stitching, tiny red pencil, utility belt |
+| **Name** | **Kiggy** |
+| **Role** | Curious, kind-hearted and inventive recurring hero who investigates unusual rules and counterintuitive real-world physics |
+| **Head Shape** | Preserve the approved master character image's exact head, face, hair and headwear proportions |
+| **Hero Marker (never changes)** | Approved master image: dark green varsity jacket with cream sleeves, white kiwi-logo T-shirt, dark trousers and green/white shoes; preserve the exact master hair/headwear, with no leaf |
+| **Costume** | Preserve the approved master outfit; do not invent new accessories or alter colours between shots |
 | **Line Style** | Locked `#160C0E` near-black warm brown, bottom-heavy outline, painted at 2× resolution |
-| **Default Expression** | `smug` (tapered brow, flat-topped half-oval eye, slight off-center leaf smirk) |
-| **Signature Expression** | `shock` (ring eyes with tiny dots + tiny `o` mouth when the hidden mechanism clicks) |
+| **Default Expression** | Curious, friendly and expressive; preserve the master face design |
+| **Signature Expression** | Readable surprise/realisation through the same master face, without changing facial identity |
 
 ## 3. Connected Pipeline Analysis: Ro-Studio vs. `master-animated-shorts`
 

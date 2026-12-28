@@ -80,12 +80,22 @@ if [[ -z "$SCRIPT_TEXT" ]]; then
 else
   echo "    Using full generated story ($(echo "$SCRIPT_TEXT" | wc -w | tr -d ' ') words, mood=$MUSIC_MOOD)."
 fi
+# Preserve the directed-only silence marker separately; plain narration remains the source of spoken words.
+python3 -c "
+import json, sys
+from pathlib import Path
+p = Path(sys.argv[1])
+d = json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}
+Path(sys.argv[2]).write_text(str(d.get('narration_directed') or ''), encoding='utf-8')
+" "$BUILD_DIR/episode.json" "$BUILD_DIR/narration_directed.txt"
+
 MIX_WAV="$EP_DIR/public/mix.wav"
 if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
   --text "$SCRIPT_TEXT" \
   --voice "$TTS_VOICE" \
   --rate="$TTS_RATE" \
   --pitch="$TTS_PITCH" \
+  --directed-text-file "$BUILD_DIR/narration_directed.txt" \
   --mood="$MUSIC_MOOD" \
   --out-wav "$MIX_WAV" \
   --out-words "$EP_DIR/src/words.json"; then
@@ -93,6 +103,17 @@ if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
 else
   echo "WARN: Edge TTS failed; falling back to placeholder timings (noAudio)."
   node "$EP_DIR/tools/make_words.mjs"
+fi
+
+# Add low-level, deterministic foley from the script's per-shot sound design.
+if [[ -s "$MIX_WAV" && -s "$EP_DIR/src/words.json" ]]; then
+  SFX_MIX="$EP_DIR/public/mix_with_scene_sfx.wav"
+  python3 -u "$ROOT_DIR/scripts/mix_scene_sfx.py" \
+    --episode-json "$BUILD_DIR/episode.json" \
+    --words-json "$EP_DIR/src/words.json" \
+    --input "$MIX_WAV" \
+    --output "$SFX_MIX"
+  mv "$SFX_MIX" "$MIX_WAV"
 fi
 
 echo "==> [3/5] Building SRT closed captions from synced words.json"
@@ -116,6 +137,8 @@ if p.exists():
         props['signs'] = d['signs']
     if d.get('backdrop'):
         props['backdrop'] = d['backdrop']
+    if d.get('track'):
+        props['track'] = d['track']
     if d.get('scene_assets'):
         props['sceneAssets'] = d['scene_assets']
     if isinstance(d.get('shots'), list):
@@ -132,10 +155,10 @@ print(json.dumps(props))
 " "$BUILD_DIR/episode.json" "$([[ -s "$MIX_WAV" ]] && echo 0 || echo 1)")"
 echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
-  RENDER_SCALE="${RENDER_SCALE:-0.75}"
+  RENDER_SCALE="${RENDER_SCALE:-1.0}"
   (
     cd "$EP_DIR"
-    # Default scale=0.75 (810x1440); native 30fps motion is preserved through final 1080x1920 encode. Set RENDER_SCALE=1.0 for native render resolution.
+    # Default is native 1080x1920 rendering; lower scale is an explicit emergency override only.
     echo "    Rendering Remotion at scale=$RENDER_SCALE (crf=17, antialias=true)"
     npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale="$RENDER_SCALE" --crf=17 --audio-bitrate=192k --props="$PROPS_JSON"
   )
@@ -158,7 +181,7 @@ else
 fi
 
 echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
-# Daily schedule has three slots (00:00, 08:00, 16:00 UTC); upload publishAt adds randomized jitter.
+# Daily schedule has two slots (00:00 and 12:00 UTC); upload publishAt adds randomized jitter.
 PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
 PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
 COMMENT_DELAY_MIN_SEC="${COMMENT_DELAY_MIN_SEC:-180}"

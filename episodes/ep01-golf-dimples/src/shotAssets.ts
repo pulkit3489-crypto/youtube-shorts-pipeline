@@ -57,20 +57,20 @@ export type ShotAnimation = {
   }>;
 };
 
-type EpisodeInput = { shots?: Array<{ asset_specifications?: AssetSpecifications; animation?: ShotAnimation; asset_count?: number }> };
+type EpisodeInput = { shots?: Array<{ camera?: string; asset_specifications?: AssetSpecifications; animation?: ShotAnimation; asset_count?: number }> };
 
 export const getShotAnimation = (t: number): ShotAnimation | undefined => {
   const props = getInputProps() as EpisodeInput;
   const shots = Array.isArray(props.shots) ? props.shots : [];
-  const index = Math.max(0, Math.min(shots.length - 1, shotNo(t) - 1));
-  return shots[index]?.animation;
+  const index = shotNo(t) - 1;
+  return index >= 0 && index < shots.length ? shots[index]?.animation : undefined;
 };
 
 export const getShotAssetSpecifications = (t: number): AssetSpecifications | undefined => {
   const props = getInputProps() as EpisodeInput;
   const shots = Array.isArray(props.shots) ? props.shots : [];
-  const index = Math.max(0, Math.min(shots.length - 1, shotNo(t) - 1));
-  return shots[index]?.asset_specifications;
+  const index = shotNo(t) - 1;
+  return index >= 0 && index < shots.length ? shots[index]?.asset_specifications : undefined;
 };
 
 const assetText = (spec?: AssetSpecifications) =>
@@ -125,3 +125,29 @@ export const getBackdropGradientColors = (spec?: AssetSpecifications): [string, 
   if (colors.length === 0) return undefined;
   return [colors[0], colors[1] ?? colors[0], colors[2] ?? colors[1] ?? colors[0]];
 };
+
+
+export const inferBackdropModeFromAssets = (
+  spec?: AssetSpecifications,
+  fallback = 'town',
+): string => {
+  const text = [
+    spec?.background?.description,
+    spec?.background?.style,
+    ...(spec?.background?.architecture_and_landmarks ?? []),
+    ...(spec?.background?.depth_layers_and_details ?? []),
+  ].filter(Boolean).join(' ').toLowerCase();
+  const rules: Array<[RegExp, string]> = [
+    [/harbor|harbour|dock|pier|shipyard|coast|marina/, 'harbor'],
+    [/forest|woodland|dense trees|pine grove|jungle|orchard|parkland/, 'forest'],
+    [/airport|airfield|runway|hangar|terminal|aircraft/, 'airport'],
+    [/castle|medieval|fortress|stone keep/, 'castle'],
+    [/race track|racetrack|circuit|grand prix|pit lane/, 'track'],
+    [/highway|motorway|expressway|overpass|road bridge/, 'highway'],
+    [/school|classroom|office|shop|store|restaurant|cafe|library|theater|theatre|cinema|station|factory|warehouse|building|street|market|hospital|hallway|platform|skyscraper|city centre|city center|downtown|urban skyline|tower district/, 'city'],
+    [/village|town square|suburban street|residential street|market street/, 'town'],
+  ];
+  return rules.find(([pattern]) => pattern.test(text))?.[1] ?? fallback;
+};
+
+

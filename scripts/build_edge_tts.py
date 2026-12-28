@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 import edge_tts
+from audio_timing import parse_directed_segments
 
 
 def norm(tok: str) -> str:
@@ -183,15 +184,26 @@ def _mood_bed_filter(mood: str, total: float) -> tuple[str, list[str]]:
     return segs, ["[b1]", "[b2]", "[b3]"]
 
 
-def build_mix_wav(mp3_path: Path, out_wav: Path, duration: float, mood: str = "curious", pad_tail: float = 0.85) -> None:
+def build_mix_wav(mp3_path: Path, out_wav: Path, duration: float, mood: str = "curious", pad_tail: float = 0.85, pause_intervals: list[tuple[float, float]] | None = None) -> None:
     total = round(duration + pad_tail, 3)
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     bed_segs, bed_labels = _mood_bed_filter(mood, total)
     inputs_count = 1 + len(bed_labels)
+    duck_filters = ""
+    mix_labels = []
+    for index, label in enumerate(bed_labels):
+        if pause_intervals:
+            silence_expr = "+".join(
+                f"between(t,{start:.3f},{end:.3f})" for start, end in pause_intervals
+            )
+            duck_filters += f"{label}volume='if({silence_expr},0,1)'[duck{index}];"
+            mix_labels.append(f"[duck{index}]")
+        else:
+            mix_labels.append(label)
     fc = (
         f"[0:a]aresample=48000,apad=pad_dur={pad_tail}[vox];"
-        f"{bed_segs}"
-        f"[vox]{''.join(bed_labels)}amix=inputs={inputs_count}:duration=first:normalize=0,"
+        f"{bed_segs}{duck_filters}"
+        f"[vox]{''.join(mix_labels)}amix=inputs={inputs_count}:duration=first:normalize=0,"
         f"loudnorm=I=-14:TP=-1.5:LRA=7[out]"
     )
     subprocess.run([
@@ -236,12 +248,30 @@ def split_text_chunks(text: str, max_words: int = 850) -> list[str]:
     return chunks or [text]
 
 
+
+
+def concat_audio_parts(parts: list[Path], output: Path) -> None:
+    if not parts:
+        raise ValueError("No audio parts to concatenate.")
+    list_file = output.with_suffix(".concat.txt")
+    list_file.write_text(
+        "\n".join(f"file '{part.as_posix()}'" for part in parts),
+        encoding="utf-8",
+    )
+    subprocess.run([
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "concat", "-safe", "0", "-i", str(list_file),
+        "-c", "copy", str(output),
+    ], check=True)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--text", help="Exact narration text")
     ap.add_argument("--text-file", help="Path to UTF-8 file containing narration text (preferred for 1-hour drafts)")
-    ap.add_argument("--voice", default="en-US-DavisNeural")
-    ap.add_argument("--rate", default="+20%")
+    ap.add_argument("--directed-text-file", help="Optional directed narration file; inserts its exact 0.4s silence beat when words match plain narration")
+    ap.add_argument("--voice", default="en-US-AndrewNeural")
+    ap.add_argument("--rate", default="+12%")
     ap.add_argument("--pitch", default="+0Hz")
     ap.add_argument("--mood", default="curious", choices=list(MOOD_CHOICES), help="Procedural background music mood")
     ap.add_argument("--out-wav", required=True)
@@ -255,41 +285,82 @@ def main() -> int:
     else:
         raise SystemExit("Provide --text or --text-file.")
 
-    chunks = split_text_chunks(full_text, max_words=850)
+    directed_segments = []
+    if args.directed_text_file:
+        directed_path = Path(args.directed_text_file)
+        if directed_path.is_file():
+            directed_segments = parse_directed_segments(
+                directed_path.read_text(encoding="utf-8"),
+                full_text,
+            )
+        if not directed_segments:
+            print("WARN: Directed narration did not match plain narration or lacked exactly one 0.4s pause; using continuous voiceover.")
+
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
-        if len(chunks) == 1:
-            mp3 = td_path / "voice.mp3"
-            events = asyncio.run(synthesize(chunks[0], args.voice, args.rate, args.pitch, mp3))
-            dur = ffprobe_duration(mp3)
-            aligned = align_words(chunks[0].split(), events, dur)
-        else:
-            part_mp3s: list[Path] = []
-            aligned: list[dict] = []
+        aligned: list[dict] = []
+        pause_intervals: list[tuple[float, float]] = []
+
+        if directed_segments:
+            audio_parts: list[Path] = []
             offset = 0.0
-            for idx, chunk_text in enumerate(chunks, start=1):
-                part = td_path / f"part_{idx:02d}.mp3"
-                events = asyncio.run(synthesize(chunk_text, args.voice, args.rate, args.pitch, part))
-                part_dur = ffprobe_duration(part)
-                part_words = align_words(chunk_text.split(), events, part_dur)
-                for w in part_words:
-                    aligned.append({"w": w["w"], "s": round(w["s"] + offset, 3), "e": round(w["e"] + offset, 3)})
-                part_mp3s.append(part)
-                offset += part_dur
-                print(f"    TTS chunk {idx}/{len(chunks)}: {len(part_words)} words, {part_dur:.1f}s")
-            list_file = td_path / "concat.txt"
-            list_file.write_text("\n".join(f"file '{p.as_posix()}'" for p in part_mp3s), encoding="utf-8")
-            mp3 = td_path / "voice.mp3"
-            subprocess.run([
-                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-                "-f", "concat", "-safe", "0", "-i", str(list_file),
-                "-c", "copy", str(mp3),
-            ], check=True)
-            dur = ffprobe_duration(mp3)
+            for segment_index, (segment_text, pause_after) in enumerate(directed_segments, start=1):
+                for chunk_index, chunk_text in enumerate(split_text_chunks(segment_text, max_words=850), start=1):
+                    mp3_part = td_path / f"segment_{segment_index:02d}_{chunk_index:02d}.mp3"
+                    wav_part = td_path / f"segment_{segment_index:02d}_{chunk_index:02d}.wav"
+                    events = asyncio.run(synthesize(chunk_text, args.voice, args.rate, args.pitch, mp3_part))
+                    subprocess.run([
+                        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-i", str(mp3_part), "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+                        str(wav_part),
+                    ], check=True)
+                    part_dur = ffprobe_duration(wav_part)
+                    part_words = align_words(chunk_text.split(), events, part_dur)
+                    for word in part_words:
+                        aligned.append({"w": word["w"], "s": round(word["s"] + offset, 3), "e": round(word["e"] + offset, 3)})
+                    audio_parts.append(wav_part)
+                    offset += part_dur
+                if pause_after > 0:
+                    silence = td_path / f"pause_{segment_index:02d}.wav"
+                    subprocess.run([
+                        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+                        "-t", f"{pause_after:.3f}", "-c:a", "pcm_s16le", str(silence),
+                    ], check=True)
+                    pause_intervals.append((round(offset, 3), round(offset + pause_after, 3)))
+                    audio_parts.append(silence)
+                    offset += pause_after
+            voice_source = td_path / "voice_with_pause.wav"
+            concat_audio_parts(audio_parts, voice_source)
+            dur = ffprobe_duration(voice_source)
+        else:
+            chunks = split_text_chunks(full_text, max_words=850)
+            if len(chunks) == 1:
+                voice_source = td_path / "voice.mp3"
+                events = asyncio.run(synthesize(chunks[0], args.voice, args.rate, args.pitch, voice_source))
+                dur = ffprobe_duration(voice_source)
+                aligned = align_words(chunks[0].split(), events, dur)
+            else:
+                part_mp3s: list[Path] = []
+                offset = 0.0
+                for idx, chunk_text in enumerate(chunks, start=1):
+                    part = td_path / f"part_{idx:02d}.mp3"
+                    events = asyncio.run(synthesize(chunk_text, args.voice, args.rate, args.pitch, part))
+                    part_dur = ffprobe_duration(part)
+                    part_words = align_words(chunk_text.split(), events, part_dur)
+                    for word in part_words:
+                        aligned.append({"w": word["w"], "s": round(word["s"] + offset, 3), "e": round(word["e"] + offset, 3)})
+                    part_mp3s.append(part)
+                    offset += part_dur
+                    print(f"    TTS chunk {idx}/{len(chunks)}: {len(part_words)} words, {part_dur:.1f}s")
+                voice_source = td_path / "voice.mp3"
+                concat_audio_parts(part_mp3s, voice_source)
+                dur = ffprobe_duration(voice_source)
 
         Path(args.out_words).write_text(json.dumps(aligned), encoding="utf-8")
-        build_mix_wav(mp3, Path(args.out_wav), dur, mood=args.mood)
-        print(f"Edge TTS OK: {len(aligned)} words, {dur:.2f}s voice ({len(chunks)} chunk(s)), mood={args.mood} -> {args.out_wav}")
+        build_mix_wav(voice_source, Path(args.out_wav), dur, mood=args.mood, pause_intervals=pause_intervals)
+        print(f"Edge TTS OK: {len(aligned)} words, {dur:.2f}s voice, mood={args.mood} -> {args.out_wav}")
+
     return 0
 
 

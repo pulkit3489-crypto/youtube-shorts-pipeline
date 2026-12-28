@@ -9,11 +9,12 @@ import type { Actor } from './cast';
 import { skyMaterial } from './nature';
 import { ct, glowTex, surfaceTex } from './tex2';
 import { EpisodeProp, StressTestFx, normalizePropId, type SceneAssets, type GroundStyle, type StressFx, type HeroPropId } from './episodeProps';
-import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets } from './shotAssets';
+import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets, inferBackdropModeFromAssets } from './shotAssets';
 
 export type FxLight = { pos: V3; col: string; i: number };
 
 type WorldSigns = {
+  show_board?: boolean;
   board_title?: string;
   board_sub?: string;
   s3_title?: string;
@@ -38,6 +39,7 @@ type ThemeSurfaces = {
 
 type WorldProps = {
   backdrop?: string;
+  track?: string;
   signs?: WorldSigns;
   theme?: { accent?: string; surfaces?: ThemeSurfaces };
   sceneAssets?: SceneAssets;
@@ -61,11 +63,12 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
   const assetSpec = getShotAssetSpecifications(t);
   const inferredProp = inferHeroPropFromAssets(assetSpec);
   const inferredGround = inferGroundStyleFromAssets(assetSpec);
-  const backdrop = wp.backdrop || 'town';
-  const heroProp: HeroPropId = normalizePropId(inferredProp || sa.heroProp, 'dented_golf_ball');
+  const backdrop = inferBackdropModeFromAssets(assetSpec, wp.backdrop || 'town');
+  const heroFallback = wp.track === 'weird_rules' ? 'generic_beam' : 'dented_golf_ball';
+  const heroProp: HeroPropId = normalizePropId(inferredProp || sa.heroProp, heroFallback);
   const nextProp: HeroPropId = normalizePropId(sa.nextProp, heroProp === 'dented_golf_ball' ? 'wooden_f1_plank' : 'dented_golf_ball');
   const previousProp: HeroPropId | null = sa.previousProp ? normalizePropId(sa.previousProp, 'dented_golf_ball') : null;
-  const groundFallback: GroundStyle = heroProp === 'dented_golf_ball'
+  const groundFallback: GroundStyle = wp.track !== 'weird_rules' && heroProp === 'dented_golf_ball'
     ? 'fairway'
     : (DEFAULT_GROUND_BY_BACKDROP[backdrop] || 'fairway');
   const validGrounds = new Set<GroundStyle>(['fairway', 'asphalt', 'dock', 'runway', 'plaza', 'cobble', 'street']);
@@ -86,6 +89,7 @@ const LAB_COLORS: Record<StressFx, { intake: string; rival: string; fix: string 
 
 export function fxLights(t: number): FxLight[] {
   const n = shotNo(t);
+  if (readWorldProps().track === 'weird_rules' && n < 5) return [];
   if (n === 3 || n === 4) {
     const { stressFx } = resolveSceneAssets(readWorldProps(), t);
     const lc = LAB_COLORS[stressFx];
@@ -324,6 +328,27 @@ const BackdropScenery: React.FC<{
   const roofA = palette[2] ?? '#B8533D';
   const roofB = palette[3] ?? '#485B73';
   switch (mode) {
+    case 'forest':
+      return (
+        <group>
+          {[-9, -6, -3, 0, 3, 6, 9].map((x, i) => {
+            const h = 3.6 + (i % 3) * 0.8;
+            return (
+              <group key={'forest-tree-' + i} position={[x, 0, -10 - (i % 2) * 2.2]} rotation={[0, 0, Math.sin(t * 1.1 + i) * 0.025]}>
+                <mesh position={[0, h * 0.42, 0]} castShadow><cylinderGeometry args={[0.16, 0.25, h * 0.84, 9]} /><meshStandardMaterial color="#68452F" roughness={0.96} /></mesh>
+                <mesh position={[0, h * 0.9, 0]} castShadow><coneGeometry args={[1.15 + (i % 2) * 0.16, 2.35, 9]} /><meshStandardMaterial color={i % 2 ? '#2E7044' : '#3C8650'} roughness={0.92} /></mesh>
+                <mesh position={[0, h * 1.14, 0.04]} castShadow><coneGeometry args={[0.82, 1.85, 9]} /><meshStandardMaterial color="#4B985A" roughness={0.92} /></mesh>
+              </group>
+            );
+          })}
+          {[-5.5, -1.8, 2.1, 5.4].map((x, i) => (
+            <mesh key={'forest-rock-' + i} position={[x, 0.22, -4.8 - (i % 2) * 0.7]} rotation={[0.1 * i, 0.3 * i, 0.08]} castShadow receiveShadow>
+              <dodecahedronGeometry args={[0.42 + (i % 2) * 0.12, 1]} />
+              <meshStandardMaterial color="#777A70" roughness={0.98} />
+            </mesh>
+          ))}
+        </group>
+      );
     case 'town':
       return (
         <group>
@@ -691,7 +716,9 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const board = useMemo(() => signTex('#232F2D', accent, bTitle, bSub, '#F7F3EA'), [accent, bTitle, bSub]);
   const isRevealed = t >= T.smashed;
   const hitGlow = clamp(1 - (t - T.smashed) / 0.25);
-  const groundTint = groundStyle === 'fairway' ? (surf.grassTint || '#FFFFFF') : '#FFFFFF';
+  const groundTint = groundStyle === 'fairway'
+    ? (surf.grassTint || '#6F9D4B')
+    : (surf.pad || padColorFor(groundStyle));
   const isGolfBall = heroProp === 'dented_golf_ball';
 
   return (
@@ -738,12 +765,14 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
           })}
         </group>
       )}
-      {/* Chalkboard raised cleanly above Kiggy & NPCs for S1/S2 */}
-      <group position={[0.42, 0, -2.15]} rotation={[0, -0.08, 0]}>
-        <mesh position={[-0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-        <mesh position={[0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-        <mesh position={[0, 3.18, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
-      </group>
+      {/* In-world board is rendered only when the story explicitly requires it. */}
+      {signs.show_board === true && (
+        <group position={[0.42, 0, -2.15]} rotation={[0, -0.08, 0]}>
+          <mesh position={[-0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
+          <mesh position={[0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
+          <mesh position={[0, 3.18, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
+        </group>
+      )}
       {/* Rich theme-matched background buildings/props */}
       <BackdropScenery mode={backdrop} accent={accent} t={t} spec={getShotAssetSpecifications(t)?.background} />
       {/* Dynamic foreground/midground framing props matched to groundStyle */}
@@ -799,11 +828,13 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
         <boxGeometry args={[4.4, 0.96, 1.35]} />
         <meshStandardMaterial color={surf.bench || '#2A2648'} roughness={0.3} metalness={0.25} />
       </mesh>
-      {/* Sign on back wall */}
-      <mesh position={[0.18, 2.52, -1.6]}>
-        <boxGeometry args={[1.65, 0.88, 0.06]} />
-        <meshStandardMaterial map={sign} roughness={0.55} />
-      </mesh>
+      {/* Optional story-critical lab signage only; never render generic labels by default. */}
+      {signs.show_board === true && (
+        <mesh position={[0.18, 2.52, -1.6]}>
+          <boxGeometry args={[1.65, 0.88, 0.06]} />
+          <meshStandardMaterial map={sign} roughness={0.55} />
+        </mesh>
+      )}
       {/* Dynamic emitter ring tinted to match stress test physics */}
       <group position={[-1.45, 1.32, -0.25]} rotation={[0, Math.PI / 2, 0]}>
         <mesh castShadow>
@@ -909,7 +940,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
             <EpisodeProp id={heroProp} variant="fix" scale={heroProp === 'dented_golf_ball' ? 0.96 : 0.56} mode="trophy" accent={accent} />
           </group>
         )}
-        <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
+        {signs.show_board === true && <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>}
       </group>
       {/* Next Episode Teaser Trophy (dynamic nextProp!) */}
       <group position={[0.92, 0.96, -0.42]}>
@@ -917,7 +948,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
         <group position={[0, 0.12, 0]}>
           <EpisodeProp id={nextProp} variant="fix" scale={nextProp === 'dented_golf_ball' ? 0.92 : 0.54} mode="trophy" accent={accent} />
         </group>
-        <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>
+        {signs.show_board === true && <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>}
       </group>
     </group>
   );
@@ -937,6 +968,44 @@ const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {
   }
 });
 
+
+const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
+  const wp = readWorldProps();
+  const surf = wp.theme?.surfaces ?? {};
+  const accent = wp.theme?.accent || '#8C5B32';
+  const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp, t);
+  const spec = getShotAssetSpecifications(t);
+  const n = shotNo(t);
+  const hasScriptedGenericHero = Boolean(spec?.objects?.length) && !inferHeroPropFromAssets(spec);
+  const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
+  const base = n <= 2 ? GOLF_POS : TUNNEL_POS;
+  const groundTint = groundStyle === 'fairway'
+    ? (surf.grassTint || '#6F9D4B')
+    : (surf.pad || padColorFor(groundStyle));
+
+  return (
+    <group position={base}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]} receiveShadow>
+        <planeGeometry args={[64, 48]} />
+        <meshStandardMaterial map={groundTex} color={groundTint} roughness={groundStyle === 'asphalt' ? 0.94 : 0.88} />
+      </mesh>
+      <BackdropScenery mode={backdrop} accent={accent} t={t} spec={spec?.background} />
+      {!hasScriptedGenericHero && (
+        <group position={[0, 0.18, -0.35]}>
+          <EpisodeProp
+            id={heroProp}
+            variant={n >= 4 ? 'fix' : 'rival'}
+            t={t}
+            scale={1.08}
+            mode="stage"
+            accent={accent}
+          />
+        </group>
+      )}
+    </group>
+  );
+};
+
 const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const spec = getShotAssetSpecifications(t)?.background;
   const description = [
@@ -950,8 +1019,8 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const wall = colors[0] ?? '#68798A';
   const trim = colors[1] ?? '#C6A477';
   const accent = colors[2] ?? '#557C70';
-  const urban = /building|tower|city|warehouse|factory|hangar|house|street|bridge|station/.test(description);
-  const foliage = /tree|forest|foliage|leaf|leaves|garden|park|woodland|bush/.test(description);
+  const urban = /building|tower|city|warehouse|factory|hangar|house|street|bridge|station|school|classroom|office|shop|store|restaurant|cafe|library|theater|theatre|cinema|market|hospital|hallway|platform|apartment|bedroom|kitchen|museum/.test(description);
+  const foliage = /tree|forest|foliage|leaf|leaves|garden|park|woodland|bush|plant|orchard|jungle|vine/.test(description);
   const rock = /rock|stone|cliff|boulder|mountain|rubble|canyon/.test(description);
   const glass = /glass|mirror|window|glazed|transparent/.test(description);
   const industrial = /machine|factory|industrial|pipe|pipeline|crane|steel|workshop|engine/.test(description);
@@ -1127,14 +1196,16 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
 };
 
 export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
-  const tod = todOf(shotNo(t));
+  const isWeirdRules = readWorldProps().track === 'weird_rules';
+  const n = shotNo(t);
+  const tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
   return (
     <>
       {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
       {tod === 'day' && !hideSky && <SunGlow t={t} cam={cam} />}
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
-      <GolfSet t={t} />
-      <WindTunnelSet t={t} />
+      {isWeirdRules ? <WeirdRulesSet t={t} /> : <GolfSet t={t} />}
+      {!isWeirdRules && <WindTunnelSet t={t} />}
       <WorkshopSet t={t} />
       <ScriptEnvironmentDetails t={t} />
       <ScriptPropExtras t={t} />
