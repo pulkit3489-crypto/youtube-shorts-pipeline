@@ -86,7 +86,7 @@ jobs:
           EDGE_TTS_VOICE: ${{ vars.EDGE_TTS_VOICE || '' }}
           EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '' }}
           EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
-          RENDER_SCALE: ${{ vars.RENDER_SCALE || '1.0' }}
+          RENDER_SCALE: '1.0'
           ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
           INPUT_TRACK: ${{ github.event.inputs.track || '' }}
