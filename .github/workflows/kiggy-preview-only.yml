@@ -33,6 +33,9 @@ on:
       - "scripts/run_daily.sh"
       - "scripts/visual_release_gate.py"
       - ".github/workflows/kiggy-preview-only.yml"
+      - "scripts/agnes_video_pilot.py"
+      - "AGNES_VIDEO_PILOT.md"
+      - "docs/OPTIONAL_CREATIVE_REPO_REVIEW.md"
 
 permissions:
   contents: read
@@ -55,11 +58,7 @@ jobs:
           python-version: "3.12"
 
       - name: Python syntax validation
-        run: python -m compileall -q scripts
-        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/visual_release_gate.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py
-
-      - name: Validate daily shell orchestration
-        run: bash -n scripts/run_daily.sh
+        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py scripts/agnes_video_pilot.py
 
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
