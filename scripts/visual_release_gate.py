@@ -102,7 +102,7 @@ def main() -> int:
         "set motion_review_required=true. Be conservative; if unsure REJECT. Return ONLY JSON with keys "
         "overall_score (number), category_scores (object with the six category names), hard_fail (boolean), "
         "motion_review_required (boolean), defects (array of short strings), decision (PASS or REJECT). "
-        "PASS only if overall_score >= 8, every category >= 7, and hard_fail is false.\\n\\nEPISODE BRIEF:\\n"
+        "PASS only if overall_score >= 8, every category >= 7, and hard_fail is false.\n\nEPISODE BRIEF:\n"
         + json.dumps(brief, ensure_ascii=False)[:14000]
     )
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
