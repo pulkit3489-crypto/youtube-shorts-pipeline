@@ -38,7 +38,7 @@ The current sample is 1080x1920 at 30fps. Use GitHub-hosted Linux runners for re
 
 - `manim/requirements.txt`: pinned optional Manim Community Edition dependency.
 - `manim/scenes/physics_insert.py`: portrait physics animation test scene.
-- `scripts/render_manim_asset.py`: wrapper that renders a selected scene and copies its MP4 to the requested output.
+- `scripts/render_manim_asset.py`: wrapper that renders a selected scene and copies its MP4 to the requested output.\n- `.github/workflows/manim-preview.yml`: manually triggered GitHub Actions smoke test that installs Manim, renders the sample and asserts 1080x1920 / 30fps.
 - `manim/README.md`: Windows setup, render, verification and Remotion hand-off steps.
 
 No Manim installation occurs in the normal scheduled job. No paid service is introduced. No external tool is allowed to publish directly to YouTube.
