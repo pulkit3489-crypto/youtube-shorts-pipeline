@@ -9,7 +9,7 @@ import type { Actor } from './cast';
 import { skyMaterial } from './nature';
 import { ct, glowTex, surfaceTex } from './tex2';
 import { EpisodeProp, StressTestFx, normalizePropId, type SceneAssets, type GroundStyle, type StressFx, type HeroPropId } from './episodeProps';
-import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets } from './shotAssets';
+import { getShotAssetSpecifications, inferHeroPropFromAssets, inferGroundStyleFromAssets, inferBackdropModeFromAssets } from './shotAssets';
 
 export type FxLight = { pos: V3; col: string; i: number };
 
@@ -62,7 +62,7 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
   const assetSpec = getShotAssetSpecifications(t);
   const inferredProp = inferHeroPropFromAssets(assetSpec);
   const inferredGround = inferGroundStyleFromAssets(assetSpec);
-  const backdrop = wp.backdrop || 'town';
+  const backdrop = inferBackdropModeFromAssets(assetSpec, wp.backdrop || 'town');
   const heroProp: HeroPropId = normalizePropId(inferredProp || sa.heroProp, 'dented_golf_ball');
   const nextProp: HeroPropId = normalizePropId(sa.nextProp, heroProp === 'dented_golf_ball' ? 'wooden_f1_plank' : 'dented_golf_ball');
   const previousProp: HeroPropId | null = sa.previousProp ? normalizePropId(sa.previousProp, 'dented_golf_ball') : null;
