@@ -664,6 +664,8 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const accent = wp.theme?.accent || '#8C5B32';
   const signs = wp.signs ?? {};
   const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp, t);
+  const shotSpec = getShotAssetSpecifications(t);
+  const hasScriptedGenericHero = Boolean(shotSpec?.objects?.length) && !inferHeroPropFromAssets(shotSpec);
   const isFlat = groundStyle !== 'fairway' && groundStyle !== 'street';
 
   const isHarbor = backdrop === 'harbor' || groundStyle === 'dock';
@@ -709,16 +711,18 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
           <meshStandardMaterial color="#343C4A" roughness={0.45} metalness={0.35} />
         </mesh>
       )}
-      <group position={[TEE_BALL_POS[0], isGolfBall ? 0 : 0.14, TEE_BALL_POS[2]]}>
-        <EpisodeProp
-          id={heroProp}
-          variant={isRevealed ? 'fix' : 'rival'}
-          t={t}
-          scale={isGolfBall ? 1 : 1.05}
-          mode="stage"
-          accent={accent}
-        />
-      </group>
+      {!hasScriptedGenericHero && (
+        <group position={[TEE_BALL_POS[0], isGolfBall ? 0 : 0.14, TEE_BALL_POS[2]]}>
+          <EpisodeProp
+            id={heroProp}
+            variant={isRevealed ? 'fix' : 'rival'}
+            t={t}
+            scale={isGolfBall ? 1 : 1.05}
+            mode="stage"
+            accent={accent}
+          />
+        </group>
+      )}
       {/* Impact / reveal flash lines right on T.smashed */}
       {t >= T.smashed && t < T.smashed + 0.25 && (
         <group position={[TEE_BALL_POS[0], isGolfBall ? TEE_BALL_POS[1] : 0.46, TEE_BALL_POS[2]]}>
@@ -755,6 +759,8 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
   const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#FFB347';
   const { heroProp, stressFx } = resolveSceneAssets(wp, t);
+  const shotSpec = getShotAssetSpecifications(t);
+  const hasScriptedGenericHero = Boolean(shotSpec?.objects?.length) && !inferHeroPropFromAssets(shotSpec);
   const lc = LAB_COLORS[stressFx];
   const n = shotNo(t);
   const isFix = n === 4;
@@ -821,16 +827,18 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
           <meshStandardMaterial color="#3A435C" roughness={0.38} metalness={0.55} />
         </mesh>
       )}
-      <group position={[0, isGolfBall ? 1.02 : 1.04, -0.25]}>
-        <EpisodeProp
-          id={heroProp}
-          variant={isFix ? 'fix' : 'rival'}
-          t={t}
-          scale={isGolfBall ? 1.28 : 1.24}
-          mode="lab"
-          accent={accent}
-        />
-      </group>
+      {!hasScriptedGenericHero && (
+        <group position={[0, isGolfBall ? 1.02 : 1.04, -0.25]}>
+          <EpisodeProp
+            id={heroProp}
+            variant={isFix ? 'fix' : 'rival'}
+            t={t}
+            scale={isGolfBall ? 1.28 : 1.24}
+            mode="lab"
+            accent={accent}
+          />
+        </group>
+      )}
       {/* Dynamic physics test visualizer (airflow / load / wave / electric / vibration / visibility) */}
       <StressTestFx fx={stressFx} isFix={isFix} t={t} />
     </group>
@@ -844,6 +852,8 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#E06D22';
   const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp, t);
+  const shotSpec = getShotAssetSpecifications(t);
+  const hasScriptedGenericHero = Boolean(shotSpec?.objects?.length) && !inferHeroPropFromAssets(shotSpec);
   const wood = useMemo(() => woodTex(), []);
   const epLabel = signs.ep_label || 'EP 01';
   const epSub = signs.ep_sub || 'NEW WIN';
@@ -894,9 +904,11 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
       {/* Current Episode Trophy (dynamic heroProp!) */}
       <group position={[0.18, 0.96, -0.42]}>
         <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.38, 0.12, 0.36]} /><meshStandardMaterial color="#1E1A22" roughness={0.4} /></mesh>
-        <group position={[0, 0.12, 0]}>
-          <EpisodeProp id={heroProp} variant="fix" scale={heroProp === 'dented_golf_ball' ? 0.96 : 0.56} mode="trophy" accent={accent} />
-        </group>
+        {!hasScriptedGenericHero && (
+          <group position={[0, 0.12, 0]}>
+            <EpisodeProp id={heroProp} variant="fix" scale={heroProp === 'dented_golf_ball' ? 0.96 : 0.56} mode="trophy" accent={accent} />
+          </group>
+        )}
         <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>
       </group>
       {/* Next Episode Teaser Trophy (dynamic nextProp!) */}
@@ -1019,12 +1031,14 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
 };
 
 const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
-  const objects = getShotAssetSpecifications(t)?.objects ?? [];
+  const spec = getShotAssetSpecifications(t);
+  const objects = spec?.objects ?? [];
   const n = shotNo(t);
   const base = n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
-  // The first object is the hero mechanism already rendered by EpisodeProp.
-  // Build every additional described prop as its own deterministic 3D object.
-  const extras = objects.slice(1, 7);
+  const customHero = objects.length > 0 && !inferHeroPropFromAssets(spec);
+  // Known hero props use their bespoke model; unknown ones are generated from
+  // the first object's physical description instead of showing a wrong fallback.
+  const extras = objects.slice(customHero ? 0 : 1, 7);
   return (
     <group position={base}>
       {extras.map((item, index) => {
@@ -1053,7 +1067,7 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
         const spin = /spin|rotate|wheel|gear/.test(words) ? t * 0.42 : 0;
         const swing = /swing|pendulum|hang|chain/.test(words) ? Math.sin(t * 1.45 + index) * 0.12 : 0;
         return (
-          <group key={item.asset_id || 'script-extra-' + index} position={[side * (1.35 + (index % 2) * 0.55), size * 0.6 + bob, z]} rotation={[0, spin, swing]}>
+          <group key={item.asset_id || 'script-extra-' + index} position={customHero && index === 0 ? [0.68, 0.58 + bob, -0.35] : [side * (1.35 + (index % 2) * 0.55), size * 0.6 + bob, z]} rotation={[0, spin, swing]}>
             {shape === 'sphere' ? (
               <mesh castShadow receiveShadow><sphereGeometry args={[size, 24, 18]} /><meshStandardMaterial map={map} bumpMap={stone || wood || rubber ? map : undefined} bumpScale={0.035} color={glass ? '#A7DDF2' : '#C4C9D0'} roughness={glass ? 0.12 : stone ? 0.94 : 0.62} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.74 : 1} /></mesh>
             ) : shape === 'torus' ? (
