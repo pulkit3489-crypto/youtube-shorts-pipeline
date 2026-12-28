@@ -4,6 +4,7 @@ from pathlib import Path
 
 from scripts.generate_community_posts import build_community_schedule
 from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, build_story_fallback, sanitize_signs, valid_opening_hook
+from scripts.build_edge_tts import parse_directed_segments
 
 
 class OpeningHookTests(unittest.TestCase):
@@ -22,6 +23,23 @@ class OpeningHookTests(unittest.TestCase):
         self.assertTrue(physics.startswith(build_fallback_hook(cast, "physics")))
         self.assertTrue(weird.startswith(build_fallback_hook(cast, "weird_rules")))
 
+
+
+
+class DirectedAudioTests(unittest.TestCase):
+    def test_exact_pause_is_inserted_without_changing_spoken_words(self):
+        plain = "Kiggy dropped the key. The old door finally opened."
+        directed = "[curious] Kiggy dropped the key. [pause 0.4s] [surprised] The old door finally opened."
+        self.assertEqual(
+            parse_directed_segments(directed, plain),
+            [("Kiggy dropped the key.", 0.4), ("The old door finally opened.", 0.0)],
+        )
+
+    def test_pause_is_rejected_if_words_differ_or_pause_is_not_exact(self):
+        plain = "Kiggy dropped the key. The door opened."
+        self.assertEqual(parse_directed_segments("[pause 0.4s] Kiggy dropped the key. The door opened.", plain), [])
+        self.assertEqual(parse_directed_segments("Kiggy dropped the key. [pause 0.3s] The door opened.", plain), [])
+        self.assertEqual(parse_directed_segments("Kiggy dropped the key. [pause 0.4s] The door opened again.", plain), [])
 
 
 class StoryQualityPromptTests(unittest.TestCase):
