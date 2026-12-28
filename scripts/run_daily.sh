@@ -9,6 +9,11 @@ EP_DIR="${EP_DIR:-$ROOT_DIR/episodes/ep01-golf-dimples}"
 BUILD_DIR="$ROOT_DIR/build/current_episode"
 RENDER_DIR="$ROOT_DIR/renders"
 PRIVACY="${YT_PRIVACY:-public}"
+ALLOW_AUTO_PUBLICATION="${ALLOW_AUTO_PUBLICATION:-false}"
+if [[ "$PRIVACY" == "public" && "$ALLOW_AUTO_PUBLICATION" != "true" ]]; then
+  echo "QUALITY HOLD: public auto-publishing is disabled until an owner enables ALLOW_AUTO_PUBLICATION=true; uploading as unlisted."
+  PRIVACY="unlisted"
+fi
 export PYTHONUNBUFFERED=1
 mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 
@@ -189,8 +194,18 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
     echo "Visual QC: NOT AUTOMATED — watch the complete MP4 before approving."
     echo "Do not approve if character identity, full-body motion, script/background match, camera framing, captions, audio sync, or 1080x1920 output is wrong."
   } > "$RENDER_DIR/VISUAL_REVIEW_REQUIRED.txt"
+  if ! python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
+    --video "$OUT_MP4" \
+    --episode-json "$BUILD_DIR/episode.json" \
+    --report "$BUILD_DIR/visual_qa_report.json"; then
+    if [[ ! -s "$BUILD_DIR/visual_qa_report.json" ]]; then
+      printf '{"passed":false,"reason":"Visual QA failed or quota/key unavailable; publishing blocked."}\n' > "$BUILD_DIR/visual_qa_report.json"
+    fi
+    exit 1
+  fi
 else
-  echo "    SKIP_RENDER=1 set; skipping render step."
+  echo "ERROR: SKIP_RENDER=1 is disabled for the publishing pipeline; refusing to upload a stale render." >&2
+  exit 1
 fi
 
 if [[ "${VISUAL_APPROVED:-0}" != "1" ]]; then
