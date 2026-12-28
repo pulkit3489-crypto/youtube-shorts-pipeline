@@ -1136,6 +1136,22 @@ Before returning, verify that exactly one primary structure is clearly driving t
 - Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
 - Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
 
+# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
+- Give Kiggy a clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the episode; the clever mechanism alone is not the emotional story.
+- Give at least one other character a specific personal stake. Their reaction or decision must change what Kiggy can do; avoid interchangeable crowd reactions.
+- Let Kiggy be curious, kind-hearted, inventive and imperfect. Show a believable mistake, a clue he notices, and a choice that reveals character.
+- Build an emotional progression (confidence → doubt → pressure → choice → relief, regret or wonder) through facial expression, posture, hands, eye-line and timing.
+- End with a small character after-effect that makes viewers want to see Kiggy again, not only a technical explanation.
+- Keep each episode accessible to first-time viewers. No lore dump, forced melodrama, or engagement bait.
+
+# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
+- Every shot needs a concrete story-specific place, not a generic stage: foreground framing, usable midground set, far-background landmarks, a grounded floor, and visible sky/ceiling where appropriate.
+- Describe the actual camera-visible view. Keep landmarks inside the 9:16 frame and preserve foreground/midground/background separation.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. Set signs.show_board=true only when a physical sign is essential to the plot; otherwise false.
+- Match ground colour/material to the location. Use contact shadows, ambient occlusion, bevels, localized wear, believable reflections and atmospheric perspective.
+- Animate only motivated environmental elements: wind response, moving water, rotating machinery, drifting dust, practical lights or passing vehicles. Avoid random perpetual motion.
+- Each shot needs one dominant visual idea and one readable action. Do not add clutter or props that do not support story, character or mood.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
 
