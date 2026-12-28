@@ -64,11 +64,52 @@ jobs:
         working-directory: episodes/ep01-golf-dimples
         run: npx remotion browser ensure
 
-      - name: Render one preview frame (no publishing)
+      - name: Render one preview frame with scripted 3D assets (no publishing)
         working-directory: episodes/ep01-golf-dimples
         run: |
           mkdir -p preview-output
-          npx remotion still src/index.ts Film preview-output/kiggy-preview.png --frame=0 --gl=swangle --log=error
+          cat > preview-output/props.json <<'JSON'
+          {
+            "episodeId": "asset-camera-qa",
+            "rotationSlot": 4,
+            "npcCast": [
+              {"role":"authority","name":"Inspector","outfit":"suit","coat":"#34445B","trousers":"#202B39","accent":"#D6B36A"},
+              {"role":"rival","name":"Builder","outfit":"overalls","coat":"#8C4545","trousers":"#30343A","accent":"#D5A05B"},
+              {"role":"crowd","name":"Witness","outfit":"apron","coat":"#4B6870","trousers":"#30343A","accent":"#D8C8A8"}
+            ],
+            "shots": [{
+              "shot": 1,
+              "camera": "bird's-eye overhead top-down view of the mirror door, then macro detail",
+              "asset_count": 5,
+              "animation": {"beats":[
+                {"time":"opening third","subject_asset_id":"mirror-door","start_pose":"closed","end_pose":"hand reaches handle","movement":"Kiggy reaches for the mirror door and prepares to open it","secondary_motion":"small body turn and hand follow-through"},
+                {"time":"middle third","subject_asset_id":"mirror-door","start_pose":"closed","end_pose":"open inward","movement":"Kiggy opens the mirror door inward on its right hinge, then points at the reflection","secondary_motion":"door swings with damped hinge motion"}
+              ]},
+              "asset_specifications": {
+                "background": {
+                  "description":"Industrial glass factory beside a rocky river with a tree-lined service road",
+                  "dominant_colors":["#34485B","#B9A27A","#4D7967","#D3E5E9"],
+                  "style":"polished stylized Roblox-like 3D miniature environment",
+                  "materials_and_textures":["weathered concrete","brushed steel","glass","wet stone"],
+                  "lighting":"warm upper-left key, cool glass reflections, soft contact shadows",
+                  "depth_layers_and_details":["foreground rock fragments","midground factory and river","far tree line and industrial tower"],
+                  "architecture_and_landmarks":["factory buildings","glass windows","steel pipes","river embankment"],
+                  "environmental_motion":["wind moving tree crowns","water ripples","slow dust motes"]
+                },
+                "characters":[
+                  {"asset_id":"kiggy","name_or_role":"Kiggy hero","appearance_and_proportions":"locked blocky Roblox-like hero proportions","clothing_and_colors":"preserve approved master outfit","style":"stylized 3D toy character","surface_texture":"matte molded plastic","pose_and_expression":"focused, curious expression","screen_position":"foreground left","rig_and_animation":"articulated shoulders, elbows, wrists, head and hips"},
+                  {"asset_id":"rival","name_or_role":"Rival builder","appearance_and_proportions":"blocky Roblox-like NPC","clothing_and_colors":"red work overalls with dark trousers","style":"stylized 3D toy character","surface_texture":"matte plastic and visible fabric weave","pose_and_expression":"surprised reaction","screen_position":"midground right","rig_and_animation":"clear arm and head reaction pivots"}
+                ],
+                "objects":[
+                  {"asset_id":"mirror-door","name":"Mirror door","asset_type":"hinged mirror door","shape_and_details":"full-height rectangular mirror door with a visible right-side hinge and a separate handle on the left","geometry_and_construction":"thick framed panel, glass inset, right-side hinge pivot, left-side handle, three hinge barrels and a visible jamb","colors":["#A8B9C5","#D8E3EA"],"style":"stylized detailed 3D prop","materials_and_textures":["mirror glass","brushed stainless steel"],"surface_microdetail":"subtle glass smudges, fine diagonal reflection streaks, brushed frame grain","wear_and_damage":"small scratches near handle and hinge edges","optics_and_reflections":"reflects the factory windows from camera-left with a cool tint and slight blur","interaction_mechanics":"hinges on the right and opens inward; left handle turns before the panel swings","scale_and_position":"hero-sized, foreground centre, fully visible","condition_or_motion":"closed, then swings inward","animation":"opens inward around right hinge with damped follow-through"},
+                  {"asset_id":"steel-gear","name":"Steel gear wheel","asset_type":"rotating gear","shape_and_details":"thick steel gear with a central axle and visible teeth","geometry_and_construction":"circular gear body with central bore and evenly spaced teeth","colors":["#AEB9C4"],"style":"stylized 3D mechanism","materials_and_textures":["brushed steel"],"surface_microdetail":"machining rings and fine scratches","wear_and_damage":"polished tooth contact edges","optics_and_reflections":"cool highlights from the upper-left key light","interaction_mechanics":"rotates around its central axle","scale_and_position":"small secondary prop on the right","condition_or_motion":"spins slowly","animation":"rotates clockwise with slight mechanical vibration"}
+                ]
+              }
+            }]
+          }
+          JSON
+          PROPS="$(cat preview-output/props.json)"
+          npx remotion still src/index.ts Film preview-output/kiggy-preview.png --frame=0 --gl=swangle --props="$PROPS" --log=error
 
       - name: Upload preview image
         if: always()
