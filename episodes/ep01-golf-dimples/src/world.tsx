@@ -328,6 +328,27 @@ const BackdropScenery: React.FC<{
   const roofA = palette[2] ?? '#B8533D';
   const roofB = palette[3] ?? '#485B73';
   switch (mode) {
+    case 'forest':
+      return (
+        <group>
+          {[-9, -6, -3, 0, 3, 6, 9].map((x, i) => {
+            const h = 3.6 + (i % 3) * 0.8;
+            return (
+              <group key={'forest-tree-' + i} position={[x, 0, -10 - (i % 2) * 2.2]} rotation={[0, 0, Math.sin(t * 1.1 + i) * 0.025]}>
+                <mesh position={[0, h * 0.42, 0]} castShadow><cylinderGeometry args={[0.16, 0.25, h * 0.84, 9]} /><meshStandardMaterial color="#68452F" roughness={0.96} /></mesh>
+                <mesh position={[0, h * 0.9, 0]} castShadow><coneGeometry args={[1.15 + (i % 2) * 0.16, 2.35, 9]} /><meshStandardMaterial color={i % 2 ? '#2E7044' : '#3C8650'} roughness={0.92} /></mesh>
+                <mesh position={[0, h * 1.14, 0.04]} castShadow><coneGeometry args={[0.82, 1.85, 9]} /><meshStandardMaterial color="#4B985A" roughness={0.92} /></mesh>
+              </group>
+            );
+          })}
+          {[-5.5, -1.8, 2.1, 5.4].map((x, i) => (
+            <mesh key={'forest-rock-' + i} position={[x, 0.22, -4.8 - (i % 2) * 0.7]} rotation={[0.1 * i, 0.3 * i, 0.08]} castShadow receiveShadow>
+              <dodecahedronGeometry args={[0.42 + (i % 2) * 0.12, 1]} />
+              <meshStandardMaterial color="#777A70" roughness={0.98} />
+            </mesh>
+          ))}
+        </group>
+      );
     case 'town':
       return (
         <group>
@@ -998,8 +1019,8 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const wall = colors[0] ?? '#68798A';
   const trim = colors[1] ?? '#C6A477';
   const accent = colors[2] ?? '#557C70';
-  const urban = /building|tower|city|warehouse|factory|hangar|house|street|bridge|station/.test(description);
-  const foliage = /tree|forest|foliage|leaf|leaves|garden|park|woodland|bush/.test(description);
+  const urban = /building|tower|city|warehouse|factory|hangar|house|street|bridge|station|school|classroom|office|shop|store|restaurant|cafe|library|theater|theatre|cinema|market|hospital|hallway|platform|apartment|bedroom|kitchen|museum/.test(description);
+  const foliage = /tree|forest|foliage|leaf|leaves|garden|park|woodland|bush|plant|orchard|jungle|vine/.test(description);
   const rock = /rock|stone|cliff|boulder|mountain|rubble|canyon/.test(description);
   const glass = /glass|mirror|window|glazed|transparent/.test(description);
   const industrial = /machine|factory|industrial|pipe|pipeline|crane|steel|workshop|engine/.test(description);
