@@ -16,6 +16,7 @@ on:
       - "docs/OPTIONAL_CREATIVE_REPO_REVIEW.md"
       - "references/skills/remotion-killer/**"
       - ".github/workflows/kiggy-preview-only.yml"
+      - ".github/workflows/manim-preview.yml"
   workflow_dispatch:
   pull_request:
     branches:
