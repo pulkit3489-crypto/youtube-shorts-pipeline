@@ -181,10 +181,15 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   echo "    Verified $OUT_MP4 (${MP4_BYTES} bytes, faststart enabled)."
   python3 -u "$ROOT_DIR/scripts/check_audio_lufs.py" "$OUT_MP4" || echo "WARN: audio mix outside -14 LUFS target."
   python3 -u "$ROOT_DIR/scripts/check_video_quality.py" "$OUT_MP4"
-  python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \\
-    --video "$OUT_MP4" \\
-    --episode-json "$BUILD_DIR/episode.json" \\
-    --report "$BUILD_DIR/visual_qa_report.json"
+  if ! python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
+    --video "$OUT_MP4" \
+    --episode-json "$BUILD_DIR/episode.json" \
+    --report "$BUILD_DIR/visual_qa_report.json"; then
+    if [[ ! -s "$BUILD_DIR/visual_qa_report.json" ]]; then
+      printf '{"passed":false,"reason":"Visual QA failed or quota/key unavailable; publishing blocked."}\n' > "$BUILD_DIR/visual_qa_report.json"
+    fi
+    exit 1
+  fi
 else
   echo "    SKIP_RENDER=1 set; skipping render step."
 fi
