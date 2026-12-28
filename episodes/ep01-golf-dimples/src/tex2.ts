@@ -57,6 +57,109 @@ export const plankTex = (key = 'plank', base = '#7A6248', w = 512, h = 128) => c
   blotches(g, r, w, h, 12, 'rgba(30,20,10,1)', 'rgba(200,180,150,1)', [20, 60], 0.2);
   g.fillStyle = 'rgba(20,12,6,0.7)'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3);
 });
+// Reusable physically-inspired material atlas for episode props and environments.
+// Generated locally with Canvas: no network calls, API credits, or downloaded stock plates.
+export type SurfaceKind = 'stone' | 'concrete' | 'metal' | 'paint' | 'rubber' | 'glass' | 'ceramic';
+export const surfaceTex = (kind: SurfaceKind) => ct('surface-' + kind, 512, 512, (g, r) => {
+  const bases: Record<SurfaceKind, string> = {
+    stone: '#77736B', concrete: '#777D82', metal: '#737A82',
+    paint: '#536C82', rubber: '#202328', glass: '#29465C', ceramic: '#D8D4C9',
+  };
+  g.fillStyle = bases[kind]; g.fillRect(0, 0, 512, 512);
+  if (kind === 'stone' || kind === 'concrete') {
+    blotches(g, r, 512, 512, kind === 'stone' ? 48 : 32, 'rgba(25,23,21,1)', 'rgba(210,205,194,1)', [8, 48], 0.28);
+    speckle(g, r, 512, 512, kind === 'stone' ? 7000 : 11000, ['#343536', '#B7B2A7', '#5B5C5A', '#D1C9B8'], 1, 4, 0.12, 0.38);
+    // Angular mineral fractures with branching hairline cracks and chipped edges.
+    for (let i = 0; i < (kind === 'stone' ? 22 : 12); i++) {
+      let x = r() * 512, y = r() * 512;
+      const steps = 5 + Math.floor(r() * 8);
+      g.strokeStyle = kind === 'stone' ? 'rgba(28,27,25,0.78)' : 'rgba(39,42,44,0.58)';
+      g.lineWidth = kind === 'stone' ? 1.5 + r() * 2.2 : 0.7 + r() * 1.1;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < steps; k++) { x += (r() - 0.5) * 42; y += 8 + r() * 22; g.lineTo(x, y); }
+      g.stroke();
+      if (kind === 'stone') {
+        g.strokeStyle = 'rgba(220,213,197,0.38)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x - 3, y - 2); g.lineTo(x + 4, y + 5); g.stroke();
+      }
+    }
+    if (kind === 'stone') {
+      // Pitted pores and a few larger mineral inclusions.
+      for (let i = 0; i < 180; i++) {
+        const x = r() * 512, y = r() * 512, q = 1 + r() * 4;
+        g.fillStyle = 'rgba(20,19,18,0.34)'; g.beginPath(); g.ellipse(x, y, q * 1.5, q, r() * 3, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(225,218,202,0.22)'; g.fillRect(x - q, y - q, q, 1);
+      }
+    }
+  } else if (kind === 'metal' || kind === 'paint') {
+    const grad = g.createLinearGradient(0, 0, 512, 0);
+    grad.addColorStop(0, kind === 'metal' ? '#343A42' : '#273B52');
+    grad.addColorStop(0.42, kind === 'metal' ? '#A5ADB5' : '#66819B');
+    grad.addColorStop(0.58, kind === 'metal' ? '#606A74' : '#49647F');
+    grad.addColorStop(1, kind === 'metal' ? '#30363D' : '#24384E');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 1800; i++) {
+      const y = r() * 512, x = r() * 512, len = 8 + r() * 110;
+      g.strokeStyle = r() < 0.5 ? 'rgba(245,248,255,0.16)' : 'rgba(12,16,22,0.22)';
+      g.lineWidth = 0.4 + r() * 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(Math.min(512, x + len), y + (r() - 0.5) * 2); g.stroke();
+    }
+    // Panel seams, fasteners, edge wear and oxidation spots.
+    for (const y of [24, 256, 488]) {
+      g.strokeStyle = 'rgba(12,16,20,0.52)'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+      for (let x = 18; x < 512; x += 42) {
+        g.fillStyle = '#252B32'; g.beginPath(); g.arc(x, y + 8, 4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(245,248,255,0.55)'; g.beginPath(); g.arc(x - 1.2, y + 6.5, 1.5, 0, Math.PI * 2); g.fill();
+      }
+    }
+    if (kind === 'paint') {
+      for (let i = 0; i < 170; i++) {
+        const x = r() * 512, y = r() * 512, q = 2 + r() * 9;
+        g.fillStyle = 'rgba(24,29,34,0.72)'; g.beginPath(); g.ellipse(x, y, q, q * (0.35 + r() * 0.6), r() * 3, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(224,185,124,0.4)'; g.lineWidth = 1; g.stroke();
+      }
+      blotches(g, r, 512, 512, 20, 'rgba(115,61,35,1)', 'rgba(194,128,76,1)', [8, 28], 0.18);
+    }
+  } else if (kind === 'rubber') {
+    blotches(g, r, 512, 512, 34, 'rgba(0,0,0,1)', 'rgba(95,100,105,1)', [12, 42], 0.28);
+    speckle(g, r, 512, 512, 15000, ['#0B0D10', '#454A50', '#282D33'], 1, 3, 0.2, 0.48);
+    g.save(); g.translate(-80, -40); g.rotate(-0.48);
+    for (let x = 0; x < 700; x += 36) {
+      g.fillStyle = 'rgba(7,9,12,0.72)'; g.fillRect(x, 0, 11, 720);
+      g.fillStyle = 'rgba(105,111,118,0.2)'; g.fillRect(x + 12, 0, 2, 720);
+    }
+    g.restore();
+  } else if (kind === 'glass') {
+    const grad = g.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#172B40'); grad.addColorStop(0.42, '#47728A');
+    grad.addColorStop(0.58, '#1D3A53'); grad.addColorStop(1, '#101E30');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+    g.save(); g.translate(256, 256); g.rotate(-0.55);
+    for (let i = -3; i <= 3; i++) {
+      g.fillStyle = i % 2 ? 'rgba(195,235,255,0.09)' : 'rgba(235,248,255,0.19)';
+      g.fillRect(i * 112 - 20, -430, 22 + (i % 3) * 10, 860);
+    }
+    g.restore();
+    for (let i = 0; i < 80; i++) {
+      const x = r() * 512, y = r() * 512;
+      g.fillStyle = 'rgba(230,245,255,0.08)'; g.beginPath(); g.arc(x, y, 2 + r() * 8, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(220,244,255,0.4)'; g.lineWidth = 2;
+    g.strokeRect(8, 8, 496, 496);
+  } else {
+    // Glazed ceramic: fine crazing, soft glaze reflections and tiny imperfections.
+    const grad = g.createLinearGradient(0, 0, 512, 512);
+    grad.addColorStop(0, '#A9A69F'); grad.addColorStop(0.45, '#F1EDE2'); grad.addColorStop(1, '#B9B5AC');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 70; i++) {
+      let x = r() * 512, y = r() * 512;
+      g.strokeStyle = 'rgba(95,91,84,0.28)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 5; k++) { x += (r() - 0.5) * 24; y += 5 + r() * 16; g.lineTo(x, y); }
+      g.stroke();
+    }
+    speckle(g, r, 512, 512, 2400, ['#8B877F', '#FFFFFF'], 1, 2, 0.05, 0.15);
+  }
+}, { repeat: [1, 1] });
+
 // trench mud: dark wet clay, chalk flecks, boot prints
 export const mudTex = () => ct('mud', 1024, 1024, (g, r) => {
   g.fillStyle = '#4A3A2C'; g.fillRect(0, 0, 1024, 1024);
