@@ -37,12 +37,12 @@
   },
   "voice": {
     "provider": "Edge TTS",
-    "voice_name": "en-US-DavisNeural",
-    "voice_id": "en-US-DavisNeural",
-    "rate": "+20%",
+    "voice_name": "en-US-AndrewNeural",
+    "voice_id": "en-US-AndrewNeural",
+    "rate": "+12%",
     "pitch": "+0Hz",
     "accent": "American",
-    "persona": "crisp, punchy, fast-paced male storyteller for curious facts and physics shorts",
+    "persona": "warm, crisp, energetic and conversational storyteller; clear diction with room for emotional beats",
     "language": "English",
     "commercial_use_confirmed": false
   },
