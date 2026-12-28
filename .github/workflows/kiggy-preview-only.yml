@@ -109,7 +109,9 @@ jobs:
           }
           JSON
           PROPS="$(cat preview-output/props.json)"
-          npx remotion still src/index.ts Film preview-output/kiggy-preview.png --frame=0 --gl=swangle --props="$PROPS" --log=error
+          for FRAME in 0 60 120 180 300; do
+            npx remotion still src/index.ts Film "preview-output/kiggy-frame-${FRAME}.png" --frame="${FRAME}" --gl=swangle --props="$PROPS" --log=error
+          done
 
       - name: Upload preview image
         if: always()
