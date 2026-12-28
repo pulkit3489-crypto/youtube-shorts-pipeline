@@ -93,7 +93,7 @@ jobs:
                   "materials_and_textures":["weathered concrete","brushed steel","glass","wet stone"],
                   "lighting":"warm upper-left key, cool glass reflections, soft contact shadows",
                   "depth_layers_and_details":["foreground rock fragments","midground factory and river","far tree line and industrial tower"],
-                  "architecture_and_landmarks":["factory buildings","glass windows","steel pipes","river embankment"],
+                  "architecture_and_landmarks":["factory buildings","glass windows","steel-frame loading bay","river embankment"],
                   "environmental_motion":["wind moving tree crowns","water ripples","slow dust motes"]
                 },
                 "characters":[
@@ -102,7 +102,7 @@ jobs:
                 ],
                 "objects":[
                   {"asset_id":"mirror-door","name":"Mirror door","asset_type":"hinged mirror door","shape_and_details":"full-height rectangular mirror door with a visible right-side hinge and a separate handle on the left","geometry_and_construction":"thick framed panel, glass inset, right-side hinge pivot, left-side handle, three hinge barrels and a visible jamb","colors":["#A8B9C5","#D8E3EA"],"style":"stylized detailed 3D prop","materials_and_textures":["mirror glass","brushed stainless steel"],"surface_microdetail":"subtle glass smudges, fine diagonal reflection streaks, brushed frame grain","wear_and_damage":"small scratches near handle and hinge edges","optics_and_reflections":"reflects the factory windows from camera-left with a cool tint and slight blur","interaction_mechanics":"hinges on the right and opens inward; left handle turns before the panel swings","scale_and_position":"hero-sized, foreground centre, fully visible","condition_or_motion":"closed, then swings inward","animation":"opens inward around right hinge with damped follow-through"},
-                  {"asset_id":"steel-gear","name":"Steel gear wheel","asset_type":"rotating gear","shape_and_details":"thick steel gear with a central axle and visible teeth","geometry_and_construction":"circular gear body with central bore and evenly spaced teeth","colors":["#AEB9C4"],"style":"stylized 3D mechanism","materials_and_textures":["brushed steel"],"surface_microdetail":"machining rings and fine scratches","wear_and_damage":"polished tooth contact edges","optics_and_reflections":"cool highlights from the upper-left key light","interaction_mechanics":"rotates around its central axle","scale_and_position":"small secondary prop on the right","condition_or_motion":"spins slowly","animation":"rotates clockwise with slight mechanical vibration"}
+                  {"asset_id":"ceramic-vase","name":"Ceramic vase","asset_type":"decorative ceramic vessel","shape_and_details":"tall cylindrical ceramic vase with a narrow neck, rounded shoulder and flared rim","geometry_and_construction":"hollow vessel with a thickened lip and stable circular base","colors":["#B9A27A"],"style":"stylized 3D prop","materials_and_textures":["glazed ceramic"],"surface_microdetail":"fine glaze crazing, subtle speckle and soft reflected highlights","wear_and_damage":"small glaze scuffs around the base","optics_and_reflections":"soft broad highlights from camera-left","interaction_mechanics":"static object resting on a shelf","scale_and_position":"small secondary prop on the right","condition_or_motion":"static","animation":"static; no motion"}
                 ]
               }
             }]
