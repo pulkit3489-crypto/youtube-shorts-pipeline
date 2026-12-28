@@ -191,7 +191,8 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
     exit 1
   fi
 else
-  echo "    SKIP_RENDER=1 set; skipping render step."
+  echo "ERROR: SKIP_RENDER=1 is disabled for the publishing pipeline; refusing to upload a stale render." >&2
+  exit 1
 fi
 
 echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
