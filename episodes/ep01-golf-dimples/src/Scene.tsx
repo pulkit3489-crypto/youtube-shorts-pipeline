@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getInputProps } from 'remotion';
-import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
+import { V3, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
 import { charTexture, setFrame, setLook, CW, CH, PX, OY as CANVAS_OY, FEET } from './draw';
