@@ -1038,7 +1038,7 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
   const customHero = objects.length > 0 && !inferHeroPropFromAssets(spec);
   // Known hero props use their bespoke model; unknown ones are generated from
   // the first object's physical description instead of showing a wrong fallback.
-  const extras = objects.slice(customHero ? 0 : 1, 7);
+  const extras = objects.slice(customHero ? 0 : 1, 11);
   return (
     <group position={base}>
       {extras.map((item, index) => {
