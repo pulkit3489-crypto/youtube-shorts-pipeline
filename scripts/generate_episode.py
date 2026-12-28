@@ -266,7 +266,8 @@ def build_default_signs(topic: dict, rival_name: str = "RIVAL", track: str = "ph
         s4_sub = "REAL PHYSICS"
         s3_sub = "FAILS TEST"
     return {
-        "show_board": False,  # In-world signage is opt-in; never add a board by default.\n        "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
+        "show_board": False,  # In-world signage is opt-in; never add a board by default.
+        "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
         "board_sub": title_clean,
         "s3_title": f"{rival_name.upper()}'S WAY"[:14],
         "s3_sub": s3_sub,
