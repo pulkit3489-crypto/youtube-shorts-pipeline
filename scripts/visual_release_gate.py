@@ -5,7 +5,7 @@ import argparse, base64, json, os, re, subprocess, sys, tempfile, urllib.error, 
 from pathlib import Path
 
 MIN_SCORE = 8.0
-MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.5-flash")
+MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-flash-latest")
 
 def command(args: list[str]) -> str:
     result = subprocess.run(args, check=True, capture_output=True, text=True)
