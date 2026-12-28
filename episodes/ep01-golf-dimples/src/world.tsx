@@ -310,15 +310,27 @@ const StreetLamp: React.FC<{ x: number; z: number }> = ({ x, z }) => (
   </group>
 );
 
-const BackdropScenery: React.FC<{ mode: string; accent: string; t: number }> = ({ mode, accent, t }) => {
+const BackdropScenery: React.FC<{
+  mode: string;
+  accent: string;
+  t: number;
+  spec?: { dominant_colors?: string[]; architecture_and_landmarks?: string[]; depth_layers_and_details?: string[]; environmental_motion?: string[] };
+}> = ({ mode, accent, t, spec }) => {
+  // The prompt's per-shot palette now drives actual set dressing, instead of
+  // being trapped in metadata or used only by the sky gradient.
+  const palette = (spec?.dominant_colors ?? []).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim())).map((v) => v.trim());
+  const wallA = palette[0] ?? '#E6D5BE';
+  const wallB = palette[1] ?? '#D3DFE8';
+  const roofA = palette[2] ?? '#B8533D';
+  const roofB = palette[3] ?? '#485B73';
   switch (mode) {
     case 'town':
       return (
         <group>
-          <House x={-4.4} z={-11.2} w={2.8} h={2.3} wall="#E6D5BE" roof="#B8533D" rotY={0.22} />
-          <House x={-0.9} z={-14.5} w={3.1} h={2.8} wall="#D3DFE8" roof="#485B73" rotY={-0.08} />
-          <House x={4.3} z={-10.8} w={2.7} h={2.4} wall="#E8CFAF" roof="#8F433B" rotY={-0.25} />
-          <House x={8.4} z={-15.2} w={3.4} h={3.0} wall="#DFDBD1" roof="#634B3E" rotY={-0.18} />
+          <House x={-4.4} z={-11.2} w={2.8} h={2.3} wall={wallA} roof={roofA} rotY={0.22} />
+          <House x={-0.9} z={-14.5} w={3.1} h={2.8} wall={wallB} roof={roofB} rotY={-0.08} />
+          <House x={4.3} z={-10.8} w={2.7} h={2.4} wall={wallA} roof={roofA} rotY={-0.25} />
+          <House x={8.4} z={-15.2} w={3.4} h={3.0} wall={wallB} roof={roofB} rotY={-0.18} />
           {/* Wooden picket fence across mid-background */}
           <mesh position={[0, 0.56, -6.2]} castShadow><boxGeometry args={[12.5, 0.09, 0.08]} /><meshStandardMaterial color="#D9CFC1" roughness={0.85} /></mesh>
           <mesh position={[0, 0.3, -6.2]} castShadow><boxGeometry args={[12.5, 0.09, 0.08]} /><meshStandardMaterial color="#D9CFC1" roughness={0.85} /></mesh>
@@ -333,7 +345,7 @@ const BackdropScenery: React.FC<{ mode: string; accent: string; t: number }> = (
       return (
         <group>
           {/* Bridge deck & suspension towers in background */}
-          <mesh position={[0, 1.4, -12.5]} castShadow><boxGeometry args={[22, 0.45, 2.4]} /><meshStandardMaterial color="#596270" roughness={0.78} /></mesh>
+          <mesh position={[0, 1.4, -12.5]} castShadow><boxGeometry args={[22, 0.45, 2.4]} /><meshStandardMaterial color={wallB} roughness={0.78} /></mesh>
           <mesh position={[0, 1.65, -12.5]}><boxGeometry args={[22, 0.08, 0.25]} /><meshStandardMaterial color="#E8B949" roughness={0.6} /></mesh>
           {[-5.5, 5.5].map((tx) => (
             <group key={tx} position={[tx, 0, -12.5]}>
@@ -729,7 +741,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
         <mesh position={[0, 3.18, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
       </group>
       {/* Rich theme-matched background buildings/props */}
-      <BackdropScenery mode={backdrop} accent={accent} t={t} />
+      <BackdropScenery mode={backdrop} accent={accent} t={t} spec={getShotAssetSpecifications(t)?.background} />
       {/* Dynamic foreground/midground framing props matched to groundStyle */}
       <StageFraming style={groundStyle} accent={accent} />
     </group>
