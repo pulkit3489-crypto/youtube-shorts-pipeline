@@ -132,10 +132,10 @@ print(json.dumps(props))
 " "$BUILD_DIR/episode.json" "$([[ -s "$MIX_WAV" ]] && echo 0 || echo 1)")"
 echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
-  RENDER_SCALE="${RENDER_SCALE:-0.75}"
+  RENDER_SCALE="${RENDER_SCALE:-1.0}"
   (
     cd "$EP_DIR"
-    # Default scale=0.75 (810x1440); native 30fps motion is preserved through final 1080x1920 encode. Set RENDER_SCALE=1.0 for native render resolution.
+    # Default is native 1080x1920 rendering; lower scale is an explicit emergency override only.
     echo "    Rendering Remotion at scale=$RENDER_SCALE (crf=17, antialias=true)"
     npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale="$RENDER_SCALE" --crf=17 --audio-bitrate=192k --props="$PROPS_JSON"
   )
@@ -158,7 +158,7 @@ else
 fi
 
 echo "==> [5/5] Uploading to YouTube Data API v3 (privacy=$PRIVACY)"
-# Daily schedule has three slots (00:00, 08:00, 16:00 UTC); upload publishAt adds randomized jitter.
+# Daily schedule has two slots (00:00 and 12:00 UTC); upload publishAt adds randomized jitter.
 PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
 PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
 COMMENT_DELAY_MIN_SEC="${COMMENT_DELAY_MIN_SEC:-180}"
