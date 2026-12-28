@@ -53,7 +53,7 @@ const Face: React.FC<{ spec: CharSpec }> = ({ spec }) => {
 
 export const Actor3D: React.FC<Props> = ({ actor, cameraPosition }) => {
   const s = actor.spec;
-  const isHero = s.outfit === 'pip' || s.outfit === 'kiggy';
+  const isHero = s.outfit === 'pip' || (s.outfit as string) === 'kiggy';
   const yaw = Math.atan2(cameraPosition[0] - actor.pos[0], cameraPosition[2] - actor.pos[2]);
   const headY = 1.64 + (s.headDY ?? 0) / 220;
   const torsoY = 0.94 + (s.bodyY ?? 0) / 220;
