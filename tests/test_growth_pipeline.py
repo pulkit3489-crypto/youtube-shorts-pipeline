@@ -5,6 +5,7 @@ from pathlib import Path
 from scripts.generate_community_posts import build_community_schedule
 from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, build_story_fallback, sanitize_signs, valid_opening_hook
 from scripts.audio_timing import parse_directed_segments
+from scripts.mix_scene_sfx import build_events
 
 
 class OpeningHookTests(unittest.TestCase):
@@ -24,6 +25,37 @@ class OpeningHookTests(unittest.TestCase):
         self.assertTrue(weird.startswith(build_fallback_hook(cast, "weird_rules")))
 
 
+
+
+
+class SceneFoleyTests(unittest.TestCase):
+    def test_script_cues_create_restrained_events_and_respect_silence(self):
+        episode = {
+            "shots": [{
+                "timestamp": "0.0-1.2s",
+                "sound_design": {
+                    "foley": ["wooden hinge creak"],
+                    "impact_sfx": ["heavy metal impact"],
+                },
+            }]
+        }
+        words = [
+            {"w": "Kiggy", "s": 0.0, "e": 0.2},
+            {"w": "opens", "s": 0.6, "e": 0.8},
+        ]
+        events = build_events(episode, 1.2, words)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["kind"], "metal")
+        self.assertGreater(events[0]["time"], 0.8)
+
+    def test_unrecognised_cues_do_not_create_random_sounds(self):
+        episode = {
+            "shots": [{
+                "timestamp": "0-2s",
+                "sound_design": {"foley": ["quiet room tone"], "impact_sfx": []},
+            }]
+        }
+        self.assertEqual(build_events(episode, 2.0, []), [])
 
 
 class DirectedAudioTests(unittest.TestCase):
