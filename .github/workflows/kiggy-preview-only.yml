@@ -12,6 +12,7 @@ on:
       - "scripts/generate_scene_assets.py"
       - "scripts/run_daily.sh"
       - "scripts/visual_release_gate.py"
+      - "docs/VIDEO_QUALITY_GATE.md"
       - "references/skills/remotion-killer/**"
       - ".github/workflows/kiggy-preview-only.yml"
   workflow_dispatch:
