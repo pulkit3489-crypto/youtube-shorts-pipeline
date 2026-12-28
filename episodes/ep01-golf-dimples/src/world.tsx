@@ -1062,13 +1062,44 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
           : /far background|distant|background/.test(String(item.scale_and_position || '').toLowerCase()) ? -7.0
           : -1.15 - (index % 3) * 0.7;
         const size = /large|giant|massive|oversized/.test(words) ? 0.72 : /tiny|small|miniature/.test(words) ? 0.28 : 0.44;
-        const animated = /spin|rotate|swing|pendulum|sway|roll|drift|float|move|open|close/.test(String(item.animation || item.condition_or_motion || '').toLowerCase());
+        const animationText = String(item.animation || item.condition_or_motion || '').toLowerCase();
+        const door = /door|gate|hatch|mirror panel|opening panel/.test(words);
+        const hingeRight = /right hinge|hinge on the right/.test(words);
+        const handleRight = /right handle|handle on the right/.test(words) ? true : /left handle|handle on the left/.test(words) ? false : !hingeRight;
+        const opensInward = /inward|inside/.test(words);
+        const doorAngle = door && /open|swing|rotate/.test(animationText) ? Math.sin(t * 1.2 + index) * 0.42 * (opensInward ? -1 : 1) : 0;
+        const animated = /spin|rotate|swing|pendulum|sway|roll|drift|float|move|open|close/.test(animationText);
         const bob = animated ? Math.sin(t * 1.8 + index * 1.3) * 0.045 : 0;
-        const spin = /spin|rotate|wheel|gear/.test(words) ? t * 0.42 : 0;
-        const swing = /swing|pendulum|hang|chain/.test(words) ? Math.sin(t * 1.45 + index) * 0.12 : 0;
+        const spin = /spin|rotate|wheel|gear/.test(words) && !door ? t * 0.42 : 0;
+        const swing = /swing|pendulum|hang|chain/.test(words) && !door ? Math.sin(t * 1.45 + index) * 0.12 : 0;
         return (
           <group key={item.asset_id || 'script-extra-' + index} position={customHero && index === 0 ? [0.68, 0.58 + bob, -0.35] : [side * (1.35 + (index % 2) * 0.55), size * 0.6 + bob, z]} rotation={[0, spin, swing]}>
-            {shape === 'sphere' ? (
+            {door ? (
+              <group>
+                {/* Framed door/panel with a real hinge pivot and a separate handle. */}
+                <mesh position={[0, 0, -size * 0.12]}><boxGeometry args={[size * 2.0, size * 2.72, size * 0.18]} /><meshStandardMaterial map={metalMap} color="#8B96A4" metalness={0.62} roughness={0.42} /></mesh>
+                <group position={[hingeRight ? size * 0.88 : -size * 0.88, 0, 0]} rotation={[0, doorAngle, 0]}>
+                  <mesh position={[hingeRight ? -size * 0.88 : size * 0.88, 0, 0]} castShadow receiveShadow>
+                    <boxGeometry args={[size * 1.76, size * 2.5, size * 0.13]} />
+                    <meshStandardMaterial map={map} bumpMap={glass || stone || wood || metal ? map : undefined} bumpScale={glass ? 0.002 : 0.035} color={glass ? "#A7DDF2" : "#B5BEC9"} roughness={glass ? 0.12 : stone ? 0.94 : 0.5} metalness={metal ? 0.62 : 0.08} transparent={glass} opacity={glass ? 0.76 : 1} />
+                  </mesh>
+                  <mesh position={[handleRight ? size * 0.42 : -size * 0.42, 0, size * 0.12]} castShadow>
+                    <sphereGeometry args={[size * 0.085, 12, 10]} />
+                    <meshStandardMaterial map={metalMap} color="#E0C58A" metalness={0.86} roughness={0.22} />
+                  </mesh>
+                  <mesh position={[handleRight ? size * 0.42 : -size * 0.42, 0, size * 0.2]} rotation={[Math.PI / 2, 0, 0]}>
+                    <cylinderGeometry args={[size * 0.035, size * 0.035, size * 0.18, 10]} />
+                    <meshStandardMaterial map={metalMap} color="#D2B57C" metalness={0.84} roughness={0.24} />
+                  </mesh>
+                  {[-0.82, 0, 0.82].map((y) => (
+                    <mesh key={y} position={[0, y * size, size * 0.1]}>
+                      <cylinderGeometry args={[size * 0.065, size * 0.065, size * 0.18, 10]} />
+                      <meshStandardMaterial map={metalMap} color="#697583" metalness={0.82} roughness={0.34} />
+                    </mesh>
+                  ))}
+                </group>
+              </group>
+            ) : shape === 'sphere' ? (
               <mesh castShadow receiveShadow><sphereGeometry args={[size, 24, 18]} /><meshStandardMaterial map={map} bumpMap={stone || wood || rubber ? map : undefined} bumpScale={0.035} color={glass ? '#A7DDF2' : '#C4C9D0'} roughness={glass ? 0.12 : stone ? 0.94 : 0.62} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.74 : 1} /></mesh>
             ) : shape === 'torus' ? (
               <mesh castShadow><torusGeometry args={[size * 0.72, size * 0.18, 12, 24]} /><meshStandardMaterial map={map} bumpMap={metal || rubber ? map : undefined} bumpScale={0.02} color="#AEB8C4" roughness={rubber ? 0.92 : 0.4} metalness={metal ? 0.78 : 0.04} /></mesh>
