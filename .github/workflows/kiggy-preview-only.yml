@@ -10,9 +10,16 @@ on:
       - "episodes/ep01-golf-dimples/**"
       - "scripts/generate_episode.py"
       - "scripts/generate_scene_assets.py"
+      - "scripts/**"
+      - "docs/**"
+      - ".github/workflows/**"
       - "scripts/run_daily.sh"
+      - "scripts/visual_release_gate.py"
+      - "docs/VIDEO_QUALITY_GATE.md"
+      - "docs/OPTIONAL_CREATIVE_REPO_REVIEW.md"
       - "references/skills/remotion-killer/**"
       - ".github/workflows/kiggy-preview-only.yml"
+      - ".github/workflows/manim-preview.yml"
   workflow_dispatch:
   pull_request:
     branches:
@@ -20,6 +27,11 @@ on:
     paths:
       - "brand.json"
       - "episodes/ep01-golf-dimples/**"
+      - "scripts/**"
+      - "docs/**"
+      - ".github/workflows/**"
+      - "scripts/run_daily.sh"
+      - "scripts/visual_release_gate.py"
       - ".github/workflows/kiggy-preview-only.yml"
       - "scripts/agnes_video_pilot.py"
       - "AGNES_VIDEO_PILOT.md"

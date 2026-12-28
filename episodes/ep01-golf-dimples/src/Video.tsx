@@ -13,20 +13,41 @@ const inter = loadInter('normal', { weights: ['700', '900'] });
 // one word at a time, just below the middle
 const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t, stroke = '#000', accent = '#fff' }) => {
   const W = words as { w: string; s: number; e: number }[];
-  let i = -1;
-  for (let k = 0; k < W.length; k++) { if (W[k].s <= t + 0.02) i = k; else break; }
-  if (i < 0) return null;
-  const nextS = i + 1 < W.length ? W[i + 1].s : W[i].e + 0.3;
-  if (t > Math.min(W[i].e + 0.35, nextS)) return null;
-  const pop = Math.min(1, (t - W[i].s + 0.02) / 0.07);
-  const textColor = i % 5 === 0 ? accent : '#fff';
+  // Group narration into short readable phrases. End a group at punctuation or four words.
+  const groups: { start: number; end: number; words: string[]; index: number }[] = [];
+  let current: string[] = [];
+  let groupStart = 0;
+  let groupEnd = 0;
+  for (let k = 0; k < W.length; k++) {
+    if (current.length === 0) groupStart = W[k].s;
+    current.push(W[k].w.replace(/["“”]/g, '').replace(/[.,!?:;]+$/, ''));
+    groupEnd = W[k].e;
+    const punctuation = /[.!?]["”']?$/.test(W[k].w);
+    if (current.length >= 4 || punctuation || k === W.length - 1) {
+      groups.push({ start: groupStart, end: groupEnd + 0.08, words: current, index: groups.length });
+      current = [];
+    }
+  }
+  let active = -1;
+  for (let k = 0; k < groups.length; k++) {
+    if (groups[k].start <= t + 0.02) active = k;
+    else break;
+  }
+  if (active < 0) return null;
+  const group = groups[active];
+  const nextStart = active + 1 < groups.length ? groups[active + 1].start : group.end + 0.2;
+  if (t > Math.min(group.end, nextStart)) return null;
+  const pop = Math.min(1, (t - group.start + 0.02) / 0.08);
+  const textColor = group.index % 4 === 0 ? accent : '#fff';
   return (
-    <div style={{ position: 'absolute', left: 40, right: 40, top: 1150, textAlign: 'center' }}>
+    <div style={{ position: 'absolute', left: 64, right: 64, top: 1120, textAlign: 'center' }}>
       <span style={{
-        display: 'inline-block', transform: `scale(${0.82 + 0.18 * pop})`,
-        fontFamily: inter.fontFamily, fontWeight: 900, fontSize: 66, lineHeight: 1.1, color: textColor,
-        WebkitTextStroke: `11px ${stroke}`, paintOrder: 'stroke fill', textShadow: '0 4px 12px rgba(0,0,0,0.45)',
-      }}>{W[i].w.replace(/["“”]/g, '').replace(/[.,!?:;]+$/, '')}</span>
+        display: 'inline-block', transform: 'scale(' + (0.94 + 0.06 * pop) + ')',
+        maxWidth: 950, fontFamily: inter.fontFamily, fontWeight: 900,
+        fontSize: 62, lineHeight: 1.12, color: textColor,
+        WebkitTextStroke: '9px ' + stroke, paintOrder: 'stroke fill',
+        textShadow: '0 4px 12px rgba(0,0,0,0.5)',
+      }}>{group.words.join(' ')}</span>
     </div>
   );
 };
