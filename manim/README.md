@@ -41,6 +41,13 @@ The official Manim Windows guide recommends an isolated environment and document
 Visual C++ Build Tools if a dependency wheel needs compilation:
 https://docs.manim.community/en/stable/installation/windows.html
 
+## Test Manim on GitHub Actions (no local installation)
+
+After this branch is merged, open **Actions → Optional Manim Asset Smoke Test → Run workflow**.
+The workflow installs Manim only for that manual run, renders the sample and verifies that the MP4
+is exactly 1080x1920 at 30fps. It uploads the sample as a seven-day artifact. This does not run
+during normal scheduled Shorts publishing.
+
 ## Render the included test scene
 
 ```powershell
