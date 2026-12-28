@@ -266,7 +266,7 @@ def build_default_signs(topic: dict, rival_name: str = "RIVAL", track: str = "ph
         s4_sub = "REAL PHYSICS"
         s3_sub = "FAILS TEST"
     return {
-        "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
+        "show_board": False,  # In-world signage is opt-in; never add a board by default.\n        "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
         "board_sub": title_clean,
         "s3_title": f"{rival_name.upper()}'S WAY"[:14],
         "s3_sub": s3_sub,
@@ -988,6 +988,24 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 - Build procedural geometry, material textures, parallax layers and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
 - Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
 - Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
+
+# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
+- Make viewers care about a person, not only a clever mechanism. Give Kiggy one clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the choice in this episode.
+- Let the audience see the cost through a specific relationship: a friend, rival, family member, witness, teammate, or community member must have a distinct stake and react in a way that changes the situation. Avoid generic crowd reactions.
+- Keep Kiggy recognisably curious, kind-hearted, inventive and imperfect. Let him make a believable mistake, notice a small overlooked detail, and choose a solution that reveals character. Do not make him magically correct in every scene.
+- Build an emotional progression (for example confidence → doubt → pressure → choice → relief/regret/wonder). Show it through face, posture, hands, eye-line and timing, not narration alone.
+- Give recurring characters consistent motivations and memorable behaviour when they return. Do not force a recurring NPC into every story if it weakens the premise.
+- End with a small emotional after-effect or memorable character beat, not only an explanation of how the trick works. The final moment should make viewers want to see Kiggy again.
+- Keep the story understandable to a viewer who has never seen the channel. Avoid lore dumps, manipulative melodrama, random tragedy, and engagement bait.
+
+# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
+- Every shot must have a concrete, story-specific location. Describe a complete place, not a colour gradient or generic stage: foreground occluders, usable midground set, far-background landmarks, ground plane, ceiling/sky where visible, and atmospheric depth.
+- The environment must visibly change when the story moves to a new location or the action demands it. Do not reuse a generic town/lab/workshop set merely because it is available.
+- Describe what the camera can actually see from its chosen angle. Place major landmarks and environmental layers inside the 9:16 frame; never put all scenery behind the camera or hidden behind characters.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. In-world text/signage is forbidden unless a physical sign is essential to the plot; set show_board=true only in that case and specify its exact real-world placement and purpose.
+- Use grounded contact shadows, ambient occlusion cues, material variation, bevels, edge wear, reflections where appropriate, and foreground/midground/background separation. Keep the ground material and colour appropriate to the actual location.
+- Environmental motion must be specific and subtle (wind direction and response, moving water, rotating machinery, drifting dust, flickering practical lights, passing vehicles); do not animate everything at once.
+- Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
 
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
