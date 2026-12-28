@@ -49,7 +49,7 @@ export HOOK_BACKDROP REVEAL_BACKDROP
 
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
-TTS_RATE="${EDGE_TTS_RATE:-+8%}"
+TTS_RATE="${EDGE_TTS_RATE:-+12%}"
 TTS_PITCH="${EDGE_TTS_PITCH:-+0Hz}"
 EP01_TEXT="He smashed twenty dents into a brand-new golf ball. Everyone laughed. Why ruin a smooth ball? You see, smooth balls drag a giant pocket of slow air behind them. Dents trap air close, shrinking the drag. Ugly ball. Way longer flight."
 # Use full generated story & mood from episode.json when available (>= 25 words, non-placeholder)
