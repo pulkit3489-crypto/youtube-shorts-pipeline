@@ -14,7 +14,7 @@ Why this choice:
 
 `scripts/agnes_video_pilot.py` generates **one scene clip only** from:
 - the existing `episode.json` shot instructions;
-- a user-supplied Kiggy master reference image;
+- a user-supplied Kiggy front-view master reference image and optional back-view reference image;
 - the Agnes reference-video mode.
 
 It writes the clip under `build/agnes-pilot/`, checks that the output container is portrait, and stops. It does not touch the production renderer, publishing workflow, captions, narration, or upload schedule.
@@ -42,7 +42,7 @@ AGNES_API_KEY="$AGNES_API_KEY" python scripts/agnes_video_pilot.py \
   --shot 1 --seconds 5
 ```
 
-The script makes one image-hosting call and one video-generation task, then polls that task. If interrupted, the upstream task may still be running; check its status before submitting again.
+The script makes one image-hosting call per supplied reference image and one video-generation task, then polls that task. If interrupted, the upstream task may still be running; check its status before submitting again.
 
 ## Important limitations
 
