@@ -24,7 +24,7 @@ const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTim
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }, [gl, scene]);
   scene.environmentIntensity = 0.15;
-  const c = camAt(t);
+  const c = cameraAt(t);
   const cam = camera as THREE.PerspectiveCamera;
   cam.position.set(...c.p); cam.up.set(0, 1, 0); cam.lookAt(...c.l); cam.rotateZ(c.r);
   cam.near = c.near; cam.far = 6000; cam.fov = c.f; cam.updateProjectionMatrix();
