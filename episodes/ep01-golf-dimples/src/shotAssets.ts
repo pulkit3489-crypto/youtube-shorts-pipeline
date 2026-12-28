@@ -139,11 +139,12 @@ export const inferBackdropModeFromAssets = (
   ].filter(Boolean).join(' ').toLowerCase();
   const rules: Array<[RegExp, string]> = [
     [/harbor|harbour|dock|pier|shipyard|coast|marina/, 'harbor'],
+    [/forest|woodland|dense trees|pine grove|jungle|orchard|parkland/, 'forest'],
     [/airport|airfield|runway|hangar|terminal|aircraft/, 'airport'],
     [/castle|medieval|fortress|stone keep/, 'castle'],
     [/race track|racetrack|circuit|grand prix|pit lane/, 'track'],
     [/highway|motorway|expressway|overpass|road bridge/, 'highway'],
-    [/skyscraper|city centre|city center|downtown|urban skyline|tower district/, 'city'],
+    [/school|classroom|office|shop|store|restaurant|cafe|library|theater|theatre|cinema|station|factory|warehouse|building|street|market|hospital|hallway|platform|skyscraper|city centre|city center|downtown|urban skyline|tower district/, 'city'],
     [/village|town square|suburban street|residential street|market street/, 'town'],
   ];
   return rules.find(([pattern]) => pattern.test(text))?.[1] ?? fallback;
