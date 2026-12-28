@@ -4,7 +4,7 @@ import { getInputProps } from 'remotion';
 import { CharSpec, Hat, Prop, FEET, PX } from './draw';
 import { KIGGY } from './chars';
 import { getShotAssetSpecifications, getShotAnimation } from './shotAssets';
-import { T, V3, shotNo, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
+import { T, V3, shotNo, cutOf, clamp, lerp, GOLF_POS, TUNNEL_POS, SHOP_POS } from './cues';
 
 export type Actor = {
   id: string;
@@ -432,13 +432,18 @@ export function castAt(t: number, _cam: V3): Actor[] {
 
   // Let the generated shot-by-shot animation brief add a deterministic acting accent
   // on top of the hand-authored performance. The same frame always yields the same pose.
-  const beat = getShotAnimation(t)?.beats?.[0];
-  if (beat) {
+  const authoredBeats = getShotAnimation(t)?.beats ?? [];
+  if (authoredBeats.length > 0) {
+    const shotStart = cutOf(n);
+    const shotEnd = cutOf(n + 1);
+    const shotDuration = Math.max(0.1, shotEnd - shotStart);
+    const shotProgress = clamp((t - shotStart) / shotDuration);
+    const beatIndex = Math.min(authoredBeats.length - 1, Math.floor(shotProgress * authoredBeats.length));
+    const beat = authoredBeats[beatIndex];
+    const beatStart = shotStart + (beatIndex / authoredBeats.length) * shotDuration;
+    const beatEnd = shotStart + ((beatIndex + 1) / authoredBeats.length) * shotDuration;
     const action = [beat.start_pose, beat.end_pose, beat.movement, beat.secondary_motion].filter(Boolean).join(' ').toLowerCase();
-    const range = String(beat.time || '').match(/(\d+(?:\.\d+)?)\s*(?:-|to|–)\s*(\d+(?:\.\d+)?)/i);
-    const start = range ? Number(range[1]) : 0;
-    const end = range ? Math.max(start + 0.1, Number(range[2])) : Math.max(0.1, T.longer);
-    const u = ease((t - start) / (end - start));
+    const u = ease((t - beatStart) / Math.max(0.1, beatEnd - beatStart));
     const pulse = Math.sin(Math.PI * u);
     for (const actor of out) {
       const spec = { ...actor.spec };
