@@ -4,7 +4,7 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { clamp } from './cues';
-import { ct } from './tex2';
+import { ct, surfaceTex } from './tex2';
 
 export type HeroPropId =
   | 'dented_golf_ball'
@@ -179,6 +179,12 @@ export const EpisodeProp: React.FC<{
   const wFace = useMemo(() => watchFaceTex(), []);
   const denim = useMemo(() => denimTex(), []);
   const jabroc = useMemo(() => woodPlankTex(), []);
+  const stoneSurface = useMemo(() => surfaceTex('stone'), []);
+  const concreteSurface = useMemo(() => surfaceTex('concrete'), []);
+  const metalSurface = useMemo(() => surfaceTex('metal'), []);
+  const paintedSurface = useMemo(() => surfaceTex('paint'), []);
+  const rubberSurface = useMemo(() => surfaceTex('rubber'), []);
+  const glassSurface = useMemo(() => surfaceTex('glass'), []);
   const sway = Math.sin(t * 2.4);
 
   let body: React.ReactNode = null;
@@ -278,9 +284,9 @@ export const EpisodeProp: React.FC<{
         <group>
           {/* Steel seabed anchor centered comfortably inside pedestal */}
           <group position={[0.16, 0.21, 0]} rotation={[0, 0, isFix ? 0.08 : -0.46]}>
-            <mesh castShadow><boxGeometry args={[0.065, 0.42, 0.065]} /><meshStandardMaterial color="#3E4959" roughness={0.42} metalness={0.72} /></mesh>
-            <mesh position={[0, 0.16, 0]} castShadow><boxGeometry args={[0.22, 0.045, 0.045]} /><meshStandardMaterial color="#4D5A6E" roughness={0.4} metalness={0.7} /></mesh>
-            <mesh position={[0, -0.14, 0]} rotation={[0, 0, Math.PI]} castShadow><torusGeometry args={[0.13, 0.032, 8, 18, Math.PI]} /><meshStandardMaterial color="#36404F" roughness={0.42} metalness={0.74} /></mesh>
+            <mesh castShadow><boxGeometry args={[0.065, 0.42, 0.065]} /><meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.018} color="#AAB4C2" roughness={0.38} metalness={0.82} /></mesh>
+            <mesh position={[0, 0.16, 0]} castShadow><boxGeometry args={[0.22, 0.045, 0.045]} /><meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.014} color="#AAB4C2" roughness={0.38} metalness={0.82} /></mesh>
+            <mesh position={[0, -0.14, 0]} rotation={[0, 0, Math.PI]} castShadow><torusGeometry args={[0.13, 0.032, 8, 18, Math.PI]} /><meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.014} color="#8997A9" roughness={0.4} metalness={0.82} /></mesh>
           </group>
           {/* Fix: heavy interlocked sagging catenary chain lying low; Rival: thin taut steep cable */}
           {isFix
@@ -311,7 +317,7 @@ export const EpisodeProp: React.FC<{
           {/* Curved aluminum fuselage wall frame */}
           <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.72, 0.56, 0.12]} />
-            <meshStandardMaterial color="#DFE4EC" roughness={0.35} metalness={0.55} />
+            <meshStandardMaterial map={paintedSurface} bumpMap={paintedSurface} bumpScale={0.008} color="#DFE4EC" roughness={0.38} metalness={0.55} />
           </mesh>
           {/* Airline accent stripe */}
           <mesh position={[0, 0.12, 0.064]}>
@@ -323,11 +329,11 @@ export const EpisodeProp: React.FC<{
             <group position={[0, 0.36, 0.065]}>
               <mesh rotation={[Math.PI / 2, 0, 0]} scale={[0.85, 1, 1.18]}>
                 <cylinderGeometry args={[0.17, 0.17, 0.04, 28]} />
-                <meshStandardMaterial color="#8F9BB0" roughness={0.3} metalness={0.65} />
+                <meshStandardMaterial map={glassSurface} bumpMap={glassSurface} bumpScale={0.0015} color="#A9D8F0" roughness={0.12} metalness={0.18} />
               </mesh>
               <mesh position={[0, 0, 0.012]} rotation={[Math.PI / 2, 0, 0]} scale={[0.76, 1, 1.08]}>
                 <cylinderGeometry args={[0.15, 0.15, 0.03, 28]} />
-                <meshBasicMaterial color="#75D2FF" />
+                <meshStandardMaterial map={glassSurface} color="#75D2FF" roughness={0.08} metalness={0.12} transparent opacity={0.78} />
               </mesh>
             </group>
           ) : (
@@ -335,11 +341,11 @@ export const EpisodeProp: React.FC<{
             <group position={[0, 0.36, 0.065]}>
               <mesh>
                 <boxGeometry args={[0.3, 0.34, 0.04]} />
-                <meshStandardMaterial color="#6D7788" roughness={0.35} metalness={0.6} />
+                <meshStandardMaterial map={glassSurface} bumpMap={glassSurface} bumpScale={0.001} color="#6D9AB8" roughness={0.14} metalness={0.22} />
               </mesh>
               <mesh position={[0, 0, 0.022]}>
                 <planeGeometry args={[0.24, 0.28]} />
-                <meshBasicMaterial color="#4A89B8" />
+                <meshStandardMaterial map={glassSurface} color="#4A89B8" roughness={0.1} metalness={0.18} transparent opacity={0.82} />
               </mesh>
               {[[-0.15, 0.17, -0.7], [0.15, 0.17, 0.7], [-0.15, -0.17, 0.7], [0.15, -0.17, -0.7]].map(([cx, cy, rz], i) => (
                 <mesh key={i} position={[cx * 1.12, cy * 1.12, 0.026]} rotation={[0, 0, rz]}>
@@ -368,7 +374,7 @@ export const EpisodeProp: React.FC<{
             {[-0.2, 0.2].map((px) => (
               <mesh key={px} position={[px, 0.32, 0]} castShadow>
                 <boxGeometry args={[0.055, 0.64, 0.22]} />
-                <meshStandardMaterial color="#587096" roughness={0.35} metalness={0.5} />
+                <meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.01} color="#7894B8" roughness={0.34} metalness={0.62} />
               </mesh>
             ))}
             <mesh position={[0, 0.64, 0]} castShadow>
@@ -399,7 +405,7 @@ export const EpisodeProp: React.FC<{
               /* Hollow empty skyscraper core swaying dangerously */
               <mesh position={[0, 0.32, 0]}>
                 <boxGeometry args={[0.32, 0.56, 0.08]} />
-                <meshStandardMaterial color="#9EC7F0" transparent opacity={0.28} roughness={0.2} />
+                <meshStandardMaterial map={glassSurface} color="#9EC7F0" transparent opacity={0.42} roughness={0.12} metalness={0.12} />
               </mesh>
             )}
           </group>
@@ -482,7 +488,7 @@ export const EpisodeProp: React.FC<{
           <group position={[isFix ? 0.06 * Math.sin(t * 9) : 0.1, 0.3 + (isFix ? Math.abs(Math.sin(t * 22)) * 0.028 : 0), 0.04]} rotation={[Math.PI / 2, 0, 0]}>
             <mesh castShadow>
               <cylinderGeometry args={[0.16, 0.16, 0.14, 22]} />
-              <meshStandardMaterial color="#1C1E22" roughness={0.9} />
+              <meshStandardMaterial map={rubberSurface} bumpMap={rubberSurface} bumpScale={0.025} color="#34383D" roughness={0.96} />
             </mesh>
             <mesh>
               <cylinderGeometry args={[0.085, 0.085, 0.15, 16]} />
@@ -499,15 +505,15 @@ export const EpisodeProp: React.FC<{
           {/* Tapered wing structural aluminum rib */}
           <mesh position={[0, 0.32, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.82, 0.32, 0.09]} />
-            <meshStandardMaterial color="#CFD6E0" roughness={0.32} metalness={0.72} />
+            <meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.01} color="#CFD6E0" roughness={0.3} metalness={0.78} />
           </mesh>
           <mesh position={[0, 0.49, 0]} castShadow>
             <boxGeometry args={[0.84, 0.04, 0.13]} />
-            <meshStandardMaterial color="#9BA6B8" roughness={0.3} metalness={0.78} />
+            <meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.008} color="#9BA6B8" roughness={0.3} metalness={0.82} />
           </mesh>
           <mesh position={[0, 0.15, 0]} castShadow>
             <boxGeometry args={[0.84, 0.04, 0.13]} />
-            <meshStandardMaterial color="#9BA6B8" roughness={0.3} metalness={0.78} />
+            <meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.008} color="#9BA6B8" roughness={0.3} metalness={0.82} />
           </mesh>
           {isFix ? (
             /* Flanged lightening holes punched cleanly through the rib */
@@ -540,7 +546,7 @@ export const EpisodeProp: React.FC<{
           {/* Rocky coastal plinth */}
           <mesh position={[0, 0.06, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[0.28, 0.34, 0.12, 12]} />
-            <meshStandardMaterial color="#6D6A63" roughness={0.92} />
+            <meshStandardMaterial map={stoneSurface} bumpMap={stoneSurface} bumpScale={0.055} color="#8B877F" roughness={0.94} />
           </mesh>
           {/* Stacked tapered lighthouse bands: bold red/white daymark stripes on fix vs plain gray on rival */}
           {[0, 1, 2, 3].map((i) => (
@@ -571,7 +577,7 @@ export const EpisodeProp: React.FC<{
           {/* Central stone newel column */}
           <mesh position={[0, 0.34, 0]} castShadow>
             <cylinderGeometry args={[0.08, 0.08, 0.68, 12]} />
-            <meshStandardMaterial color="#7C776E" roughness={0.92} />
+            <meshStandardMaterial map={stoneSurface} bumpMap={stoneSurface} bumpScale={0.06} color="#8A857A" roughness={0.96} />
           </mesh>
           {/* Ascending spiral wedge steps (clockwise on fix vs reverse on rival) */}
           {[0, 1, 2, 3, 4, 5, 6].map((i) => {
@@ -581,7 +587,7 @@ export const EpisodeProp: React.FC<{
               <group key={i} position={[0, y, 0]} rotation={[0, ang, 0]}>
                 <mesh position={[0.18, 0, 0]} castShadow receiveShadow>
                   <boxGeometry args={[0.26, 0.055, 0.14]} />
-                  <meshStandardMaterial color={i % 2 === 0 ? '#9E978B' : '#8A8377'} roughness={0.88} />
+                  <meshStandardMaterial map={stoneSurface} bumpMap={stoneSurface} bumpScale={0.045} color={i % 2 === 0 ? '#B3AA9A' : '#948C80'} roughness={0.94} />
                 </mesh>
               </group>
             );
@@ -642,17 +648,17 @@ export const EpisodeProp: React.FC<{
           {/* Cargo ship upper hull */}
           <mesh position={[-0.06, 0.34, 0]} castShadow>
             <boxGeometry args={[0.62, 0.3, 0.24]} />
-            <meshStandardMaterial color="#2C384B" roughness={0.55} />
+            <meshStandardMaterial map={paintedSurface} bumpMap={paintedSurface} bumpScale={0.008} color="#2C384B" roughness={0.52} metalness={0.25} />
           </mesh>
           {/* Red lower anti-fouling hull */}
           <mesh position={[-0.04, 0.16, 0]} castShadow>
             <boxGeometry args={[0.64, 0.16, 0.25]} />
-            <meshStandardMaterial color="#A63434" roughness={0.55} />
+            <meshStandardMaterial map={paintedSurface} bumpMap={paintedSurface} bumpScale={0.012} color="#A63434" roughness={0.58} metalness={0.18} />
           </mesh>
           {/* Tapered prow */}
           <mesh position={[0.28, 0.3, 0]} rotation={[0, 0, -0.35]} castShadow>
             <boxGeometry args={[0.18, 0.34, 0.14]} />
-            <meshStandardMaterial color="#2C384B" roughness={0.55} />
+            <meshStandardMaterial map={paintedSurface} bumpMap={paintedSurface} bumpScale={0.008} color="#2C384B" roughness={0.52} metalness={0.25} />
           </mesh>
           {/* Fix: protruding underwater bulbous potato nose */}
           {isFix && (
@@ -672,7 +678,7 @@ export const EpisodeProp: React.FC<{
           {[-0.24, 0.24].map((rz) => (
             <mesh key={rz} position={[0, 0.04, rz]} castShadow receiveShadow>
               <boxGeometry args={[0.76, 0.08, 0.055]} />
-              <meshStandardMaterial color="#6F7785" roughness={0.4} metalness={0.78} />
+              <meshStandardMaterial map={metalSurface} bumpMap={metalSurface} bumpScale={0.01} color="#9BA5B3" roughness={0.34} metalness={0.84} />
             </mesh>
           ))}
           {/* Solid axle */}
@@ -697,17 +703,17 @@ export const EpisodeProp: React.FC<{
           {/* Two road deck halves */}
           <mesh position={[-0.26, 0.2, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.38, 0.16, 0.42]} />
-            <meshStandardMaterial color="#586170" roughness={0.78} />
+            <meshStandardMaterial map={concreteSurface} bumpMap={concreteSurface} bumpScale={0.035} color="#89919D" roughness={0.92} />
           </mesh>
           <mesh position={[0.26, 0.2, 0]} castShadow receiveShadow>
             <boxGeometry args={[0.38, 0.16, 0.42]} />
-            <meshStandardMaterial color="#586170" roughness={0.78} />
+            <meshStandardMaterial map={concreteSurface} bumpMap={concreteSurface} bumpScale={0.035} color="#89919D" roughness={0.92} />
           </mesh>
           {/* Concrete support piers */}
           {[-0.3, 0.3].map((px) => (
             <mesh key={px} position={[px, 0.07, 0]} castShadow>
               <boxGeometry args={[0.16, 0.14, 0.34]} />
-              <meshStandardMaterial color="#8E949E" roughness={0.85} />
+              <meshStandardMaterial map={concreteSurface} bumpMap={concreteSurface} bumpScale={0.045} color="#A1A7AE" roughness={0.95} />
             </mesh>
           ))}
           {isFix ? (
