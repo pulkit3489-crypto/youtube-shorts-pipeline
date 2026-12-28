@@ -161,6 +161,28 @@ const camHash = (s: string) => {
   return Math.abs(h);
 };
 
+const getShotCameraText = (shot: number): string => {
+  const props = typeof getInputProps === 'function' ? (getInputProps() as { shots?: Array<{ camera?: string }> }) : {};
+  return String(props.shots?.[shot - 1]?.camera ?? '').toLowerCase();
+};
+
+// Map the director's natural-language shot list to the matching authored camera rig.
+// The rig remains deterministic; the script decides whether the scene is overhead,
+// profile, reverse, macro, Dutch, low-angle, wide or an orbiting reveal.
+const cameraRigIndex = (shot: number, fallback: number, count: number): number => {
+  const c = getShotCameraText(shot);
+  if (!c) return fallback % count;
+  if (/bird.?s.?eye|overhead|top.?down|top down|directly above|plan view/.test(c)) return Math.min(3, count - 1);
+  if (/dutch|canted|tilted horizon/.test(c)) return Math.min(2, count - 1);
+  if (/over.?the.?shoulder|reverse angle|reverse shot|behind the character|rear view|from behind/.test(c)) return Math.min(1, count - 1);
+  if (/side.?on|side profile|profile|tracking side|left profile|right profile/.test(c)) return Math.min(4, count - 1);
+  if (/macro|extreme close|close.?up|insert|detail shot|worm.?s.?eye|floor.?level|low.?angle/.test(c)) return 0;
+  if (/wide|establishing|high.?angle|crane up|crane down|pull.?back/.test(c)) return Math.min(3, count - 1);
+  if (/orbit|arc|three.?quarter|push.?in|dolly/.test(c)) return Math.min(4, count - 1);
+  if (/pov|subjective/.test(c)) return Math.min(1, count - 1);
+  return fallback % count;
+};
+
 const getCamVariant = (): number => {
   const props = typeof getInputProps === 'function' ? (getInputProps() as CamRigProps) : {};
   if (typeof props.rotationSlot === 'number' && Number.isFinite(props.rotationSlot)) {
@@ -248,11 +270,11 @@ const K = (): Key[] => {
   const end = (n: number) => cutOf(n + 1);
   const v = getCamVariant();
   // Prime offsets ensure every episode gets a unique combination of angles across S1–S5
-  const s1 = S1_RIGS[v % S1_RIGS.length];
-  const s2 = S2_RIGS[(v * 2 + 1) % S2_RIGS.length];
-  const s3 = S3_RIGS[(v * 3 + 2) % S3_RIGS.length];
-  const s4 = S4_RIGS[(v * 4 + 3) % S4_RIGS.length];
-  const s5 = S5_RIGS[(v * 2 + 4) % S5_RIGS.length];
+  const s1 = S1_RIGS[cameraRigIndex(1, v, S1_RIGS.length)];
+  const s2 = S2_RIGS[cameraRigIndex(2, v * 2 + 1, S2_RIGS.length)];
+  const s3 = S3_RIGS[cameraRigIndex(3, v * 3 + 2, S3_RIGS.length)];
+  const s4 = S4_RIGS[cameraRigIndex(4, v * 4 + 3, S4_RIGS.length)];
+  const s5 = S5_RIGS[cameraRigIndex(5, v * 2 + 4, S5_RIGS.length)];
 
   return [
     ...makeShot(GOLF_POS, c(1), T.smashed, end(1), s1),
