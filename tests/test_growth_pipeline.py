@@ -4,7 +4,7 @@ from pathlib import Path
 
 from scripts.generate_community_posts import build_community_schedule
 from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, build_story_fallback, sanitize_signs, valid_opening_hook
-from scripts.build_edge_tts import parse_directed_segments
+from scripts.audio_timing import parse_directed_segments
 
 
 class OpeningHookTests(unittest.TestCase):
