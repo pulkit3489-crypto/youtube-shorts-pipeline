@@ -1,125 +1,161 @@
 #!/usr/bin/env python3
-"""
-Generate episode-specific illustrated visual assets using Gemini Imagen API.
-Reuses the existing GEMINI_API_KEY secret (no new credentials required).
+"""Build a deterministic per-shot asset-generation plan from episode.json.
 
-Outputs (when GEMINI_API_KEY is available and generation succeeds):
-  - <out-dir>/assets/backdrop_hook.png    (9:16 stylized cartoon background for opening hook)
-  - <out-dir>/assets/backdrop_reveal.png  (9:16 stylized cartoon background for reveal)
-  - <out-dir>/assets/hero_prop.png        (1:1 hero object illustration)
-  - <out-dir>/generated_assets.json       (manifest of generated assets & prompts)
-
-Always exits 0 on missing key or transient API errors so the daily pipeline never breaks.
+This stage is intentionally local and free: it does not call paid image APIs.
+The Remotion/Three.js renderer consumes the same shot specifications to build
+procedural 3D props, textured materials, layered sets and animation.
 """
+from __future__ import annotations
+
 import argparse
-import base64
 import json
-import os
-import urllib.error
-import urllib.request
 from pathlib import Path
+from typing import Any
 
 STYLE_LOCK = (
-    "2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), "
-    "rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, "
-    "clean composition leaving open space in the center for foreground character and captions"
-)
-
-IMAGEN_ENDPOINT = (
-    "https://generativelanguage.googleapis.com/v1beta/models/"
-    "imagen-3.0-generate-002:predict"
+    "polished stylized Roblox-like 3D/2.5D animation; readable bevelled geometry; "
+    "physically based material response; detailed surface microtexture; cinematic depth; "
+    "soft contact shadows; coherent art direction; vertical 9:16 safe composition; "
+    "not photorealistic humans; never flat cardboard cut-outs"
 )
 
 
-def call_imagen(api_key: str, prompt: str, aspect_ratio: str = "9:16", timeout: int = 60) -> bytes | None:
-    payload = json.dumps({
-        "instances": [{"prompt": prompt}],
-        "parameters": {"sampleCount": 1, "aspectRatio": aspect_ratio},
-    }).encode("utf-8")
-    req = urllib.request.Request(
-        f"{IMAGEN_ENDPOINT}?key={api_key}",
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
+def text(value: Any) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, (list, tuple)):
+        return "; ".join(text(x) for x in value if text(x))
+    return str(value).strip()
+
+
+def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
+    visual = text(shot.get("visual"))
+    camera = text(shot.get("camera"))
+    animation = shot.get("animation") or {}
+    beats = animation.get("beats") or []
+    motion = " | ".join(
+        " ".join(filter(None, [
+            text(b.get("subject_asset_id")), text(b.get("movement")),
+            text(b.get("duration_and_easing")), text(b.get("secondary_motion")),
+            text(b.get("physics_and_contact")),
+        ]))
+        for b in beats if isinstance(b, dict)
     )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        preds = data.get("predictions") or []
-        if not preds:
-            return None
-        b64 = preds[0].get("bytesBase64Encoded")
-        return base64.b64decode(b64) if b64 else None
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="ignore")[:240]
-        print(f"WARN: Imagen HTTP {exc.code}: {body}", flush=True)
-        return None
-    except Exception as exc:
-        print(f"WARN: Imagen request failed ({type(exc).__name__}: {exc})", flush=True)
-        return None
+    if kind == "background":
+        fields = [
+            text(item.get("description")), text(item.get("style")),
+            text(item.get("architecture_and_landmarks")),
+            text(item.get("depth_layers_and_details")),
+            text(item.get("materials_and_textures")),
+            text(item.get("lighting")), text(item.get("environmental_motion")),
+        ]
+    elif kind == "character":
+        fields = [
+            text(item.get("name_or_role")), text(item.get("appearance_and_proportions")),
+            text(item.get("clothing_and_colors")), text(item.get("surface_texture")),
+            text(item.get("pose_and_expression")), text(item.get("screen_position")),
+            text(item.get("rig_and_animation")),
+        ]
+    else:
+        fields = [
+            text(item.get("name")), text(item.get("asset_type")),
+            text(item.get("shape_and_details")), text(item.get("geometry_and_construction")),
+            text(item.get("materials_and_textures")), text(item.get("surface_microdetail")),
+            text(item.get("wear_and_damage")), text(item.get("optics_and_reflections")),
+            text(item.get("interaction_mechanics")), text(item.get("scale_and_position")),
+            text(item.get("condition_or_motion")), text(item.get("animation")),
+        ]
+    return " ".join(filter(None, [
+        f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
+        f"Asset type: {kind}.", " ".join(fields),
+        f"Shot animation: {motion}.", STYLE_LOCK,
+    ]))
 
 
-def build_prompts(ep: dict) -> list[tuple[str, str, str]]:
-    title = str(ep.get("title") or "Surprising physics experiment").strip()
-    shots = ep.get("shots") or []
-    hook_visual = ""
-    reveal_visual = ""
-    if shots and isinstance(shots[0], dict):
-        hook_visual = str(shots[0].get("visual") or shots[0].get("action") or "").strip()
-    if len(shots) >= 3:
-        mid = shots[len(shots) // 2]
-        if isinstance(mid, dict):
-            reveal_visual = str(mid.get("visual") or mid.get("action") or "").strip()
-    hero = str((ep.get("scene_assets") or {}).get("heroProp") or ep.get("hero_prop") or title).strip()
-
-    hook_desc = hook_visual or f"Dramatic opening scene illustrating: {title}"
-    reveal_desc = reveal_visual or f"Cross-section x-ray mechanism reveal showing how it works: {title}"
-    return [
-        ("backdrop_hook.png", "9:16", f"{hook_desc}. {STYLE_LOCK}."),
-        ("backdrop_reveal.png", "9:16", f"{reveal_desc}. Cool indigo workshop lighting with glowing cyan and gold accents. {STYLE_LOCK}."),
-        ("hero_prop.png", "1:1", f"Clean centered illustration of {hero}, bold ink outline, dramatic rim light, solid dark indigo studio backdrop. {STYLE_LOCK}."),
-    ]
+def build_plan(ep: dict) -> dict:
+    title = text(ep.get("title")) or "Untitled episode"
+    shots = ep.get("shots") if isinstance(ep.get("shots"), list) else []
+    plan_shots = []
+    total_assets = 0
+    for index, shot in enumerate(shots, start=1):
+        if not isinstance(shot, dict):
+            continue
+        spec = shot.get("asset_specifications") or {}
+        bg = spec.get("background") if isinstance(spec.get("background"), dict) else {}
+        chars = spec.get("characters") if isinstance(spec.get("characters"), list) else []
+        objects = spec.get("objects") if isinstance(spec.get("objects"), list) else []
+        assets = []
+        if bg:
+            assets.append({
+                "asset_id": f"shot-{index:02d}-environment",
+                "kind": "background",
+                "name": text(bg.get("description"))[:120] or f"Shot {index} environment",
+                "prompt": asset_prompt("background", bg, shot, title),
+            })
+        for ci, char in enumerate(chars, start=1):
+            if not isinstance(char, dict):
+                continue
+            assets.append({
+                "asset_id": text(char.get("asset_id")) or f"shot-{index:02d}-character-{ci:02d}",
+                "kind": "character",
+                "name": text(char.get("name_or_role")) or f"Character {ci}",
+                "prompt": asset_prompt("character", char, shot, title),
+            })
+        for oi, obj in enumerate(objects, start=1):
+            if not isinstance(obj, dict):
+                continue
+            assets.append({
+                "asset_id": text(obj.get("asset_id")) or f"shot-{index:02d}-object-{oi:02d}",
+                "kind": "object",
+                "name": text(obj.get("name")) or f"Object {oi}",
+                "prompt": asset_prompt("object", obj, shot, title),
+            })
+        expected = shot.get("asset_count")
+        if not isinstance(expected, int) or expected < len(assets):
+            expected = len(assets)
+        total_assets += len(assets)
+        plan_shots.append({
+            "shot": shot.get("shot", index),
+            "timestamp": text(shot.get("timestamp")),
+            "visual": text(shot.get("visual")),
+            "camera": text(shot.get("camera")),
+            "asset_count_declared": expected,
+            "asset_count_planned": len(assets),
+            "animation": shot.get("animation") or {"beats": []},
+            "sound_design": shot.get("sound_design") or {},
+            "assets": assets,
+        })
+    return {
+        "episode_id": text(ep.get("id")),
+        "title": title,
+        "generation_mode": "local_procedural_3d",
+        "external_image_api_calls": 0,
+        "shot_count": len(plan_shots),
+        "total_assets_planned": total_assets,
+        "shots": plan_shots,
+    }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--episode-json", required=True, help="Path to episode.json")
-    ap.add_argument("--out-dir", required=True, help="Output directory for generated assets")
-    ap.add_argument("--dry-run", action="store_true", help="Write prompt manifest without calling API")
-    args = ap.parse_args()
-
-    ep_path = Path(args.episode_json)
-    out_dir = Path(args.out_dir)
-    assets_dir = out_dir / "assets"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-
-    ep = json.loads(ep_path.read_text(encoding="utf-8")) if ep_path.exists() else {}
-    prompts = build_prompts(ep)
-    manifest: dict = {"generated": [], "prompts": [], "status": "skipped"}
-
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if args.dry_run or not api_key:
-        reason = "dry-run" if args.dry_run else "GEMINI_API_KEY not set"
-        manifest["status"] = f"skipped ({reason})"
-        manifest["prompts"] = [{"file": f, "aspect": ar, "prompt": p} for f, ar, p in prompts]
-        (out_dir / "generated_assets.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-        print(f"INFO: Skipping Imagen asset generation ({reason}); wrote prompt manifest.", flush=True)
-        return 0
-
-    for filename, aspect, prompt in prompts:
-        manifest["prompts"].append({"file": filename, "aspect": aspect, "prompt": prompt})
-        img_bytes = call_imagen(api_key, prompt, aspect_ratio=aspect)
-        if img_bytes:
-            target = assets_dir / filename
-            target.write_bytes(img_bytes)
-            manifest["generated"].append(str(target))
-            print(f"    Generated {target} ({len(img_bytes)} bytes, {aspect})", flush=True)
-        else:
-            print(f"    Skipped {filename} (API returned no image).", flush=True)
-
-    manifest["status"] = "ok" if manifest["generated"] else "fallback"
-    (out_dir / "generated_assets.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"AI asset generation finished: {len(manifest['generated'])}/{len(prompts)} assets generated.", flush=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--episode-json", required=True)
+    parser.add_argument("--out-dir", required=True)
+    args = parser.parse_args()
+    episode_path = Path(args.episode_json)
+    output_dir = Path(args.out_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if not episode_path.exists():
+        raise SystemExit(f"Episode JSON not found: {episode_path}")
+    episode = json.loads(episode_path.read_text(encoding="utf-8"))
+    plan = build_plan(episode)
+    target = output_dir / "asset_generation_plan.json"
+    target.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(
+        f"Built local 3D asset plan: {plan['shot_count']} shots, "
+        f"{plan['total_assets_planned']} individually described assets; "
+        "zero external image API calls.",
+        flush=True,
+    )
     return 0
 
 
