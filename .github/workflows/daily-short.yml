@@ -6,6 +6,8 @@ on:
     # 00:00 UTC (05:30 IST) -> Real Physics | 12:00 UTC (17:30 IST) -> Weird Rules
     - cron: "0 0 * * *"
     - cron: "0 12 * * *"
+    # TEMPORARY one-day render for 2026-12-29 (08:30 IST); remove after it fires.
+    - cron: "0 3 29 12 *"
   workflow_dispatch:
     inputs:
       track:
@@ -93,7 +95,7 @@ jobs:
             export TRACK="$INPUT_TRACK"
           elif [[ "$SCHEDULE_CRON" == "0 12 * * *" ]]; then
             export TRACK="weird_rules"
-          elif [[ "$SCHEDULE_CRON" == "0 0 * * *" ]]; then
+          elif [[ "$SCHEDULE_CRON" == "0 0 * * *" || "$SCHEDULE_CRON" == "0 3 29 12 *" ]]; then
             export TRACK="physics"
           else
             export TRACK="auto"
