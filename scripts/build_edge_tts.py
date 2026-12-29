@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 import edge_tts
-from audio_timing import parse_directed_segments
+from audio_timing import fallback_directed_segments, parse_directed_segments
 
 
 def norm(tok: str) -> str:
@@ -294,7 +294,18 @@ def main() -> int:
                 full_text,
             )
         if not directed_segments:
-            print("WARN: Directed narration did not match plain narration or lacked exactly one 0.4s pause; using continuous voiceover.")
+            directed_segments = fallback_directed_segments(full_text)
+            if directed_segments:
+                print(
+                    "INFO: Directed narration did not match; inserted one exact 0.4s pause "
+                    "into the unchanged plain narration at a natural midpoint.",
+                    flush=True,
+                )
+            else:
+                print(
+                    "WARN: Narration is too short to split safely; using continuous voiceover.",
+                    flush=True,
+                )
 
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)

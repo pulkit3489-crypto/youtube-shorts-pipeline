@@ -4,7 +4,7 @@ from pathlib import Path
 
 from scripts.generate_community_posts import build_community_schedule
 from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, build_story_fallback, sanitize_signs, valid_opening_hook
-from scripts.audio_timing import parse_directed_segments
+from scripts.audio_timing import fallback_directed_segments, parse_directed_segments
 from scripts.mix_scene_sfx import build_events
 
 
@@ -72,6 +72,22 @@ class DirectedAudioTests(unittest.TestCase):
         self.assertEqual(parse_directed_segments("[pause 0.4s] Kiggy dropped the key. The door opened.", plain), [])
         self.assertEqual(parse_directed_segments("Kiggy dropped the key. [pause 0.3s] The door opened.", plain), [])
         self.assertEqual(parse_directed_segments("Kiggy dropped the key. [pause 0.4s] The door opened again.", plain), [])
+
+    def test_fallback_pause_preserves_exact_plain_narration_words(self):
+        plain = "Kiggy dropped the key. The old door finally opened."
+        segments = fallback_directed_segments(plain)
+        self.assertEqual(len(segments), 2)
+        self.assertEqual(segments[0][1], 0.4)
+        self.assertEqual(segments[1][1], 0.0)
+        self.assertEqual(" ".join(part for part, _ in segments), plain)
+
+    def test_fallback_pause_handles_single_sentence_without_losing_words(self):
+        plain = "Kiggy pulled the lever and the heavy gate finally moved."
+        segments = fallback_directed_segments(plain)
+        self.assertEqual(len(segments), 2)
+        self.assertEqual(segments[0][1], 0.4)
+        self.assertEqual(" ".join(part for part, _ in segments), plain)
+
 
 
 class StoryQualityPromptTests(unittest.TestCase):
