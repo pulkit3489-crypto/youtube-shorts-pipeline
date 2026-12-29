@@ -32,13 +32,19 @@ def main() -> int:
     print("Running ManimGL:", " ".join(command), flush=True)
     subprocess.run(command, check=True, cwd=output.parent)
 
-    media_root = output.parent / "media"
+    # ManimGL 1.7.2 writes videos under its configured media directory
+    # (the default is often build/manim/videos), not necessarily output.parent/media.
+    # Search the complete isolated output workspace for a newly created MP4.
     candidates = [
-        path for path in media_root.rglob("*.mp4")
-        if path.is_file() and path.stat().st_mtime >= started_at - 2
-    ] if media_root.exists() else []
+        path for path in output.parent.rglob("*.mp4")
+        if path.is_file()
+        and path.resolve() != output
+        and path.stat().st_mtime >= started_at - 2
+    ]
     if not candidates:
-        raise RuntimeError(f"ManimGL completed but no newly rendered MP4 was found under {media_root}")
+        raise RuntimeError(
+            f"ManimGL completed but no newly rendered MP4 was found under {output.parent}"
+        )
 
     candidates.sort(key=lambda path: path.stat().st_mtime, reverse=True)
     shutil.copy2(candidates[0], output)
