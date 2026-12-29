@@ -1,1 +1,2 @@
-manim==0.22.1
+# Original 3Blue1Brown ManimGL engine (not Manim Community Edition)
+manimgl==1.7.2
