@@ -125,7 +125,7 @@ class CommunityScheduleTests(unittest.TestCase):
             {"title": "A Strange Bridge", "track": "physics"},
             "daily-short",
         )
-        self.assertEqual(schedule["routine"]["schedule_utc"], ["0 0 * * *", "0 12 * * *"])
+        self.assertEqual(schedule["routine"]["schedule_utc"], ["0 4 * * *", "0 14 * * *"])
         self.assertEqual(schedule["routine"]["publish_jitter_minutes"], [12, 28])
         self.assertEqual([post["publish_after_release_minutes"] for post in schedule["posts"]], [0, 1440])
         self.assertEqual(len(schedule["posts"][1]["options"]), 4)
