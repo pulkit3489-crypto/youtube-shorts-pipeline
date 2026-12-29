@@ -1,9 +1,7 @@
 name: Delayed YouTube Comment Replies
 
 on:
-  schedule:
-    # Runs every 8 hours at :17 (3x/day ≈ ~90 min/mo; preserves 2,000 free min/mo for 2 Shorts/day + 2 weekly longform)
-    - cron: "17 */8 * * *"
+  # Paused: comment replies are manual-only until explicitly re-enabled.
   workflow_dispatch:
     inputs:
       dry_run:
