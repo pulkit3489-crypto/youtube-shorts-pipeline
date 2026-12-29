@@ -529,7 +529,7 @@ def _request_json_with_retry(
                         )
                     except ValueError:
                         retry_after = None
-        delay = min(60.0, retry_after if retry_after is not None else float(min(30, 2 ** attempt)))
+        delay = retry_after if retry_after is not None else float(min(30, 2 ** attempt))
         print(
             f"WARN: transient Gemini request failure ({type(last_error).__name__}); "
             f"retrying in {delay:.1f}s ({attempt + 1}/{retries - 1}).",
