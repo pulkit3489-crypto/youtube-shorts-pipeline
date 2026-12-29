@@ -3,9 +3,6 @@ name: Auto-merge Verified Safe Fixes
 on:
   # Disabled: PRs require deliberate manual review/merge.
   workflow_dispatch:
-  # pull_request:
-  #
-    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
   # check_suite:
   #   types: [completed]
 
