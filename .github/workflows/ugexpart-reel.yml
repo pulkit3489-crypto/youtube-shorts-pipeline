@@ -1,7 +1,9 @@
 name: UGEXPART Hindi 2D Reel (Manual)
 
 on:
+  # Archived: manual-only workflow retained for reference; not part of the active pipeline.
   workflow_dispatch:
+    # Disabled by design; archived legacy pipeline.
     inputs:
       film_json:
         description: "Path to film.json relative to repo root"

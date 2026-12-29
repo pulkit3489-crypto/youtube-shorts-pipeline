@@ -55,3 +55,7 @@
   - *GitHub Actions (`.github/workflows/daily-short.yml`)* — zero extra cloud setup; CPU-only runner (slower 3D renders).
   - *Google Cloud Run Jobs (`Dockerfile`) + Cloud Scheduler* — scalable, optional L4 GPU; requires a **standard billed GCP project** (not Starter Tier sandbox).
   - *Local / VPS cron* — runs `bash scripts/run_daily.sh`.
+
+
+## Canonical pipeline (current)
+`brand.json` is the source of truth: Wiggy Kiwi (`@wiggykiwi`), host Kiggy, Edge TTS `en-US-AndrewNeural`. Keep `voice.commercial_use_confirmed` false until licensing is confirmed; then change it to true. Canonical skills are `wiggy-kiwi-script-skill/` and `master-animated-shorts/`. Run tests from the repository root: `python3 -m unittest tests/test_growth_pipeline.py -v`.

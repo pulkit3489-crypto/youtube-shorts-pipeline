@@ -38,3 +38,7 @@
 | **S5 — Closer + Ep 02 Tease** | 10.4–12.7 s | "Ugly ball. Way longer flight." | Warm tungsten workshop lamp; Pip puts dented golf ball on trophy shelf beside wooden F1 plank labeled `NEXT`. |
 
 *(Note: Expand to ~45–60 s for full production YouTube Shorts using the 12-beat Type A table in `master-animated-shorts/SKILL.md`.)*
+
+
+## Canonical configuration
+`brand.json` is the single source of truth: channel **Wiggy Kiwi** (`@wiggykiwi`), host **Kiggy**, Edge TTS **en-US-AndrewNeural**. Keep `voice.commercial_use_confirmed` false until voice licensing is confirmed, then change it to true. Canonical skills: `wiggy-kiwi-script-skill/` + `master-animated-shorts/`.

@@ -6,8 +6,6 @@ on:
     # 00:00 UTC (05:30 IST) -> Real Physics | 12:00 UTC (17:30 IST) -> Weird Rules
     - cron: "0 0 * * *"
     - cron: "0 12 * * *"
-    # TEMPORARY one-day render for 2026-12-29 (08:30 IST); remove after it fires.
-    - cron: "0 3 29 12 *"
   workflow_dispatch:
     inputs:
       track:
@@ -27,8 +25,6 @@ concurrency:
 
 jobs:
   render-for-review:
-    # The temporary 2026-12-29 cron is allowed only for workflow run #21; it cannot recur next year.
-    if: github.event.schedule != '0 3 29 12 *' || github.run_number == 21
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -78,8 +74,6 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VISION_MODEL: ${{ vars.GEMINI_VISION_MODEL || 'gemini-flash-latest' }}
           ALLOW_AUTO_PUBLICATION: ${{ vars.ALLOW_AUTO_PUBLICATION || 'false' }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -97,9 +91,6 @@ jobs:
             export TRACK="$INPUT_TRACK"
           elif [[ "$SCHEDULE_CRON" == "0 12 * * *" ]]; then
             export TRACK="weird_rules"
-          elif [[ "$SCHEDULE_CRON" == "0 3 29 12 *" ]]; then
-            export TRACK="physics"
-            export EPISODE_ID="ep23-car-crumple-zone"
           elif [[ "$SCHEDULE_CRON" == "0 0 * * *" ]]; then
             export TRACK="physics"
           else
