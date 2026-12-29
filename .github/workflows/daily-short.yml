@@ -122,6 +122,7 @@ jobs:
           EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
           RENDER_SCALE: '1.0'
           VISUAL_APPROVED: '0'
+          AUTO_UPLOAD_PRIVATE_DRAFT: '1'
           REQUIRE_REAL_TTS: '1'
           ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
