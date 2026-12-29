@@ -1,6 +1,7 @@
 name: Optional Manim Asset Smoke Test
 
 on:
+  # Archived legacy workflow; intentionally has no automatic triggers.
   workflow_dispatch:
 
 permissions:
