@@ -29,3 +29,34 @@ def parse_directed_segments(directed_text: str, plain_text: str) -> list[tuple[s
     if plain_tokens != directed_tokens:
         return []
     return [(clean_parts[0], 0.4), (clean_parts[1], 0.0)]
+
+
+def fallback_directed_segments(plain_text: str) -> list[tuple[str, float]]:
+    """Create a deterministic 0.4s pause split without changing any narration words."""
+    text = re.sub(r"\s+", " ", (plain_text or "").strip())
+    if not text:
+        return []
+
+    # Prefer a sentence boundary nearest the midpoint to keep the pause natural.
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    if len(sentences) > 1:
+        total_words = len(text.split())
+        running = 0
+        candidates = []
+        for index in range(1, len(sentences)):
+            running += len(sentences[index - 1].split())
+            if running and running < total_words:
+                candidates.append((abs(total_words / 2 - running), index))
+        if candidates:
+            _, split_at = min(candidates)
+            left = " ".join(sentences[:split_at]).strip()
+            right = " ".join(sentences[split_at:]).strip()
+            if left and right:
+                return [(left, 0.4), (right, 0.0)]
+
+    # A single long sentence still gets an exact pause at the nearest word midpoint.
+    words = text.split()
+    if len(words) < 2:
+        return []
+    midpoint = max(1, min(len(words) - 1, len(words) // 2))
+    return [(" ".join(words[:midpoint]), 0.4), (" ".join(words[midpoint:]), 0.0)]
