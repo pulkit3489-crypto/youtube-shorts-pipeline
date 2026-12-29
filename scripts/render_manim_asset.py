@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import shutil
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -28,7 +27,9 @@ def main() -> int:
 
     output.parent.mkdir(parents=True, exist_ok=True)
     started_at = time.time()
-    command = [executable, str(scene_file), args.class_name, "-w"]
+    # ManimGL's CLI resolution option takes precedence over scene-level config.
+    # Force a vertical 9:16 frame so the MP4 is suitable for YouTube Shorts.
+    command = [executable, str(scene_file), args.class_name, "-w", "-r", "1080x1920"]
     print("Running ManimGL:", " ".join(command), flush=True)
     subprocess.run(command, check=True, cwd=output.parent)
 

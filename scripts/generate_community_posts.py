@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROUTINES = {
     "daily-short": {
-        "schedule_utc": ["0 0 * * *", "0 12 * * *"],
+        # 09:30 and 19:30 Asia/Kolkata, expressed in UTC for GitHub cron.
+        "schedule_utc": ["0 4 * * *", "0 14 * * *"],
         "release_anchor": "YouTube video publishAt, randomized within the upload jitter window",
         "publish_jitter_minutes": [12, 28],
     },
