@@ -27,6 +27,8 @@ concurrency:
 
 jobs:
   render-for-review:
+    # The temporary 2026-12-29 cron is allowed only for workflow run #21; it cannot recur next year.
+    if: github.event.schedule != '0 3 29 12 *' || github.run_number == 21
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
