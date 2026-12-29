@@ -1,0 +1,3 @@
+# Optional ManimGL (the original 3Blue1Brown engine: https://github.com/3b1b/manim)
+# Kept separate from requirements.txt so normal daily renders stay lightweight.
+manimgl==1.7.2
