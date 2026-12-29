@@ -158,7 +158,7 @@ class WorkflowScheduleTests(unittest.TestCase):
     def test_two_daily_short_slots_are_spaced_and_longform_slot_is_avoided(self):
         workflow = Path(".github/workflows/daily-short.yml").read_text(encoding="utf-8")
         cron_lines = re.findall(r'^\s+- cron: "([^"]+)"', workflow, flags=re.MULTILINE)
-        self.assertEqual(cron_lines[:2], ["0 0 * * *", "0 12 * * *"])
+        self.assertEqual(cron_lines[:2], ["0 4 * * *", "0 14 * * *"])
         self.assertEqual(cron_lines, ["0 0 * * *", "0 12 * * *"])
         self.assertNotIn("github.run_number == 21", workflow)
 
