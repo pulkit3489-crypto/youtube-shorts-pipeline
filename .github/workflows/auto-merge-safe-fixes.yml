@@ -19,6 +19,8 @@ jobs:
   merge:
     runs-on: ubuntu-latest
     steps:
+      - name: Check out repository for GitHub CLI context
+        uses: actions/checkout@v4
       - name: Find eligible PR and verify scope and checks
         env:
           GH_TOKEN: ${{ github.token }}
