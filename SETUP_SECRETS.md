@@ -39,3 +39,7 @@ Click **New repository secret** once for each item below:
 - **AI disclosure:** `containsSyntheticMedia: true` stays enabled by default.
 - **Testing-mode caveat:** while your Google Cloud OAuth app remains in **Testing** mode, refresh tokens expire every **7 days** and uploads may stay locked to `private` until app verification passes.
 - **Manual step:** YouTube Data API v3 cannot pin comments—pin your top-level comment manually in YouTube Studio if desired.
+
+
+## Voice configuration
+The active pipeline uses Edge TTS configured in `brand.json` as `en-US-AndrewNeural`; no ElevenLabs API key or voice ID is required. Keep `voice.commercial_use_confirmed` false until licensing is confirmed, then change it to true. Run `python3 -m unittest tests/test_growth_pipeline.py -v` from the repository root.
