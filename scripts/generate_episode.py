@@ -512,10 +512,27 @@ def _request_json_with_retry(
             last_error = exc
             if attempt == retries - 1:
                 raise
-        delay = min(8, 2 ** attempt)
+        retry_after = None
+        if isinstance(last_error, HTTPError):
+            raw_retry_after = last_error.headers.get("Retry-After") if last_error.headers else None
+            if raw_retry_after:
+                try:
+                    retry_after = max(0.0, float(raw_retry_after))
+                except (TypeError, ValueError):
+                    try:
+                        retry_date = dt.datetime.strptime(
+                            raw_retry_after, "%a, %d %b %Y %H:%M:%S %Z"
+                        ).replace(tzinfo=dt.timezone.utc)
+                        retry_after = max(
+                            0.0,
+                            (retry_date - dt.datetime.now(dt.timezone.utc)).total_seconds(),
+                        )
+                    except ValueError:
+                        retry_after = None
+        delay = min(60.0, retry_after if retry_after is not None else float(min(30, 2 ** attempt)))
         print(
             f"WARN: transient Gemini request failure ({type(last_error).__name__}); "
-            f"retrying in {delay}s ({attempt + 1}/{retries - 1}).",
+            f"retrying in {delay:.1f}s ({attempt + 1}/{retries - 1}).",
             file=sys.stderr,
         )
         time.sleep(delay)
@@ -615,9 +632,10 @@ def _post_gemini(
         data = _request_json_with_retry(
             req,
             timeout=timeout,
-            retries=2,
-            # Exclude 429 so per-model quota exhaustion switches immediately to the next model.
-            retryable_statuses={408, 409, 425, 500, 502, 503, 504},
+            retries=3,
+            # Retry 429 briefly (honouring Retry-After), then let call_gemini
+            # move to another available model if this model's quota is exhausted.
+            retryable_statuses={408, 409, 425, 429, 500, 502, 503, 504},
         )
         try:
             parts = data["candidates"][0]["content"]["parts"]
