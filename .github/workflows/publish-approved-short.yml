@@ -15,7 +15,7 @@ on:
       privacy:
         description: "YouTube visibility"
         required: true
-        default: public
+        default: private
         type: choice
         options: [private, unlisted, public]
 
