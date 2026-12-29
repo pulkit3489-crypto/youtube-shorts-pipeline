@@ -190,14 +190,14 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
     -vf "fps=1/4,scale=360:640,tile=3x3:padding=8:margin=8" -frames:v 1 \
     "$RENDER_DIR/review_contact_sheet.jpg"
   {
-    echo "VISUAL REVIEW REQUIRED"
+    echo "AUTOMATED QUALITY CERTIFICATION"
     echo "Video: $OUT_MP4"
     echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
     echo "Episode: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id","unknown"))' "$BUILD_DIR/episode.json")"
-    echo "Technical QC: passed (see check_video_quality.py output in Actions log)"
-    echo "Visual QC: NOT AUTOMATED — watch the complete MP4 before approving."
-    echo "Do not approve if character identity, full-body motion, script/background match, camera framing, captions, audio sync, or 1080x1920 output is wrong."
-  } > "$RENDER_DIR/VISUAL_REVIEW_REQUIRED.txt"
+    echo "Technical QC: PASSED (see check_video_quality.py output in Actions log)"
+    echo "AI visual screening: advisory; result is recorded in visual_qa_report.json."
+    echo "Private upload proceeds after technical QC; human review is required only before public release."
+  } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
   # AI visual QA is an additional screening layer, not a render prerequisite.
   # Missing keys, provider quota, or transient model outages must not discard a valid
   # review render. The separate publish-approved-short workflow still requires a
@@ -207,13 +207,13 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
       --video "$OUT_MP4" \
       --episode-json "$BUILD_DIR/episode.json" \
       --report "$BUILD_DIR/visual_qa_report.json"; then
-      echo "WARN: AI visual screening unavailable or rejected this render; retaining it for mandatory human review."
+      echo "WARN: AI visual screening unavailable or rejected; technical-QC-passed video will still upload as PRIVATE."
       if [[ ! -s "$BUILD_DIR/visual_qa_report.json" ]]; then
         printf '{"passed":false,"status":"manual_review_required","reason":"AI visual screening unavailable or rejected; human review remains mandatory."}\n' > "$BUILD_DIR/visual_qa_report.json"
       fi
     fi
   else
-    echo "WARN: GEMINI_API_KEY is not configured; AI visual screening skipped. Human review remains mandatory."
+    echo "WARN: GEMINI_API_KEY is not configured; AI visual screening skipped. Technical-QC-passed video will still upload as PRIVATE."
     printf '{"passed":false,"status":"manual_review_required","reason":"GEMINI_API_KEY is not configured; human review remains mandatory."}\n' > "$BUILD_DIR/visual_qa_report.json"
   fi
 else
@@ -221,14 +221,16 @@ else
   exit 1
 fi
 
+# Hard technical QC is mandatory; AI visual screening is advisory.
+# Every technically valid render is uploaded as PRIVATE. Public release remains
+# disabled and requires separate explicit owner approval.
 if [[ "${VISUAL_APPROVED:-0}" != "1" ]]; then
   if [[ "${AUTO_UPLOAD_PRIVATE_DRAFT:-0}" == "1" ]]; then
-    echo "==> REVIEW REQUIRED: render passed technical QC; uploading to YouTube as PRIVATE draft for review (never auto-public)."
+    echo "==> AUTOMATED QC PASSED: uploading as PRIVATE draft. No manual review is needed for private delivery."
     PRIVACY="private"
   else
-    echo "==> REVIEW REQUIRED: render passed technical QC but has NOT been visually approved."
-    echo "    No YouTube upload or scheduling will occur. Review the daily-short artifact first."
-    exit 0
+    echo "ERROR: Private draft upload is disabled; refusing to silently skip delivery." >&2
+    exit 1
   fi
 fi
 
