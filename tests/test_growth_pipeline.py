@@ -163,7 +163,7 @@ class WorkflowScheduleTests(unittest.TestCase):
         self.assertNotIn("github.run_number == 21", workflow)
 
         longform = Path(".github/workflows/weekly-longform.yml").read_text(encoding="utf-8")
-        self.assertIn('cron: "0 4 * * 2,5"', longform)
+        self.assertNotIn('cron: "0 4 * * 2,5"', longform)
 
 
 if __name__ == "__main__":
