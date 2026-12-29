@@ -1,0 +1,56 @@
+name: Auto-merge Verified Safe Fixes
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+  check_suite:
+    types: [completed]
+  workflow_run:
+    workflows: ["CI", "Tests", "Regression Tests"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: safe-fix-merge-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'agent-safe-fix') && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify PR scope and checks before enabling auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh pr view "$PR" --json state,isDraft,mergeable,reviewDecision,statusCheckRollup,labels,files > pr.json
+          python - <<'PY'
+          import json, sys
+          p=json.load(open('pr.json'))
+          if p.get('state') != 'OPEN' or p.get('isDraft'):
+              sys.exit('PR is not open and ready.')
+          if p.get('mergeable') != 'MERGEABLE':
+              sys.exit('PR is not mergeable.')
+          labels={x['name'] for x in p.get('labels',[])}
+          if 'agent-safe-fix' not in labels:
+              sys.exit('Missing agent-safe-fix label.')
+          forbidden=(' .github/workflows/publish-approved-short.yml',' .github/workflows/daily-short.yml')
+          files=[x['path'] for x in p.get('files',[])]
+          if any(x in files for x in forbidden):
+              sys.exit('Publishing or daily schedule workflow changes require manual review.')
+          checks=p.get('statusCheckRollup') or []
+          if not checks:
+              sys.exit('No CI checks found; refusing auto-merge.')
+          bad=[c for c in checks if c.get('conclusion') not in ('SUCCESS','SKIPPED','NEUTRAL')]
+          pending=[c for c in checks if c.get('status') != 'COMPLETED']
+          if bad or pending:
+              sys.exit('Checks are failing or pending; refusing auto-merge.')
+          print('Scope label and all reported checks passed.')
+          PY
+          gh pr merge "$PR" --squash --auto
