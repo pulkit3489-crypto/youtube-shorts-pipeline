@@ -1,0 +1,80 @@
+name: Pipeline Preflight Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - "automation/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-preflight-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: episodes/ep01-golf-dimples/package-lock.json
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt PyYAML
+
+      - name: Validate JSON, YAML, Python and shell syntax
+        run: |
+          python - <<'PY'
+          import ast, json
+          from pathlib import Path
+          import yaml
+          root = Path(".")
+          for path in root.rglob("*.json"):
+              json.loads(path.read_text(encoding="utf-8-sig"))
+          for path in list(root.rglob("*.yml")) + list(root.rglob("*.yaml")):
+              yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+          for path in root.rglob("*.py"):
+              ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
+          print("All JSON, YAML and Python files parsed successfully.")
+          PY
+          bash -n scripts/run_daily.sh
+
+      - name: Run unit tests
+        run: python3 -m unittest tests/test_growth_pipeline.py -v
+
+      - name: Validate episode dry-run output
+        run: |
+          python3 scripts/generate_episode.py --dry-run --out-dir /tmp/pretest_ep
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("/tmp/pretest_ep/episode.json")
+          assert p.is_file() and p.stat().st_size > 0
+          json.loads(p.read_text(encoding="utf-8"))
+          print("episode.json exists and contains valid JSON.")
+          PY
+
+      - name: Install Remotion dependencies
+        working-directory: episodes/ep01-golf-dimples
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript type check
+        working-directory: episodes/ep01-golf-dimples
+        run: npx tsc --noEmit
