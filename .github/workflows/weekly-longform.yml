@@ -1,9 +1,7 @@
 name: Weekly Long-Form Draft Pipeline (Tue & Fri)
 
 on:
-  schedule:
-    # Runs every Tuesday & Friday at 04:00 UTC (9:30 AM IST)
-    - cron: "0 4 * * 2,5"
+  # Paused: run manually only when long-form production is explicitly requested.
   workflow_dispatch:
     inputs:
       track:
