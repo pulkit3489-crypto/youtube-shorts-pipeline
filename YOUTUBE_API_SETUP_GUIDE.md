@@ -50,3 +50,7 @@ The scheduled routine builds up to three Shorts per day (**6,150 units/day** for
 2. Choose **GLB / GLTF** (recommended, single file with materials) or **OBJ** (medium tessellation to keep headless rendering fast).
 3. Put the exported file under `episodes/<episode>/public/models/<part>.glb`.
 4. Load it inside Three.js / React Three Fiber with `useLoader(GLTFLoader, staticFile('models/<part>.glb'))`, apply your scene palette/bump texture, and verify contact shadow & `audit.mjs`.
+
+
+## Active voice and tests
+Voice generation uses Edge TTS from `brand.json` (`en-US-AndrewNeural`); no ElevenLabs secrets are used. Keep `voice.commercial_use_confirmed` false until licensing is confirmed, then change it to true. Run `python3 -m unittest tests/test_growth_pipeline.py -v` from the repository root.
