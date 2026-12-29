@@ -1,0 +1,48 @@
+name: Optional ManimGL Asset Test
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'requirements-manim.txt'
+      - 'scripts/render_manim_asset.py'
+      - 'manim_assets/**'
+      - '.github/workflows/manim-asset-test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manim-asset-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render-smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install ManimGL system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libpango1.0-dev pkg-config libgl1-mesa-dev xvfb
+      - name: Install optional ManimGL package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-manim.txt
+      - name: Render sample scene (headless)
+        run: |
+          xvfb-run -a python scripts/render_manim_asset.py \
+            --scene manim_assets/scenes/physics_demo.py \
+            --class-name PhysicsDemo \
+            --output out/manim/physics_demo.mp4
+          test -s out/manim/physics_demo.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manimgl-smoke-test-mp4
+          path: out/manim/physics_demo.mp4
+          if-no-files-found: error
+          retention-days: 3
