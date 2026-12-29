@@ -5,9 +5,6 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
   check_suite:
     types: [completed]
-  workflow_run:
-    workflows: ["CI", "Tests", "Regression Tests"]
-    types: [completed]
 
 permissions:
   contents: write
@@ -15,21 +12,31 @@ permissions:
   checks: read
 
 concurrency:
-  group: safe-fix-merge-${{ github.event.pull_request.number || github.event.workflow_run.id || github.run_id }}
+  group: safe-fix-merge-${{ github.event.pull_request.number || github.event.check_suite.head_sha || github.run_id }}
   cancel-in-progress: false
 
 jobs:
   merge:
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'agent-safe-fix') && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
-      - name: Verify PR scope and checks before enabling auto-merge
+      - name: Find eligible PR and verify scope and checks
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_FROM_EVENT: ${{ github.event.pull_request.number || '' }}
+          HEAD_SHA: ${{ github.event.check_suite.head_sha || '' }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh pr view "$PR" --json state,isDraft,mergeable,reviewDecision,statusCheckRollup,labels,files > pr.json
+          PR="$PR_FROM_EVENT"
+          if [[ -z "$PR" && "$EVENT_NAME" == "check_suite" ]]; then
+            PR="$(gh api "repos/$REPOSITORY/commits/$HEAD_SHA/pulls" --jq '[.[] | select(.base.ref == "main" and .state == "open")][0].number // empty')"
+          fi
+          if [[ -z "$PR" ]]; then
+            echo "No associated open PR; nothing to do."
+            exit 0
+          fi
+          gh pr view "$PR" --json state,isDraft,mergeable,statusCheckRollup,labels,files > pr.json
           python - <<'PY'
           import json, sys
           p=json.load(open('pr.json'))
@@ -39,11 +46,11 @@ jobs:
               sys.exit('PR is not mergeable.')
           labels={x['name'] for x in p.get('labels',[])}
           if 'agent-safe-fix' not in labels:
-              sys.exit('Missing agent-safe-fix label.')
-          forbidden=(' .github/workflows/publish-approved-short.yml',' .github/workflows/daily-short.yml')
+              sys.exit('Missing agent-safe-fix label; refusing auto-merge.')
+          allowed=('scripts/', 'tests/')
           files=[x['path'] for x in p.get('files',[])]
-          if any(x in files for x in forbidden):
-              sys.exit('Publishing or daily schedule workflow changes require manual review.')
+          if not files or any(not x.startswith(allowed) for x in files):
+              sys.exit('PR touches files outside scripts/ or tests/; manual review required.')
           checks=p.get('statusCheckRollup') or []
           if not checks:
               sys.exit('No CI checks found; refusing auto-merge.')
@@ -51,6 +58,6 @@ jobs:
           pending=[c for c in checks if c.get('status') != 'COMPLETED']
           if bad or pending:
               sys.exit('Checks are failing or pending; refusing auto-merge.')
-          print('Scope label and all reported checks passed.')
+          print('Safe-fix label, allowed file scope and all reported checks passed.')
           PY
           gh pr merge "$PR" --squash --auto
