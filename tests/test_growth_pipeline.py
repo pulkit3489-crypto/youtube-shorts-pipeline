@@ -159,7 +159,7 @@ class WorkflowScheduleTests(unittest.TestCase):
         workflow = Path(".github/workflows/daily-short.yml").read_text(encoding="utf-8")
         cron_lines = re.findall(r'^\s+- cron: "([^"]+)"', workflow, flags=re.MULTILINE)
         self.assertEqual(cron_lines[:2], ["0 4 * * *", "0 14 * * *"])
-        self.assertEqual(cron_lines, ["0 0 * * *", "0 12 * * *"])
+        self.assertEqual(cron_lines, ["0 4 * * *", "0 14 * * *"])
         self.assertNotIn("github.run_number == 21", workflow)
 
         longform = Path(".github/workflows/weekly-longform.yml").read_text(encoding="utf-8")
