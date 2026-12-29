@@ -1,4 +1,4 @@
-name: Daily YouTube Short Render & Review
+name: Daily YouTube Short - Automated QC & Private Upload
 
 on:
   schedule:
@@ -24,7 +24,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render-for-review:
+  render-certify-private-upload:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -128,7 +128,7 @@ jobs:
           fi
           echo "YouTube upload credentials are present (values are not displayed)."
 
-      - name: Run daily render and prepare review artifact
+      - name: Render, run automated quality checks, and upload private draft
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_VISION_MODEL: ${{ vars.GEMINI_VISION_MODEL || 'gemini-flash-latest' }}
