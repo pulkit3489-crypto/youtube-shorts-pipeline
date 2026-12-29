@@ -106,6 +106,10 @@ if python3 -u "$ROOT_DIR/scripts/build_edge_tts.py" \
   --out-words "$EP_DIR/src/words.json"; then
   echo "    Built $MIX_WAV with Edge TTS ($TTS_VOICE, mood=$MUSIC_MOOD)."
 else
+  if [[ "${REQUIRE_REAL_TTS:-0}" == "1" ]]; then
+    echo "ERROR: Edge TTS failed and REQUIRE_REAL_TTS=1; refusing to render a placeholder/no-audio video." >&2
+    exit 1
+  fi
   echo "WARN: Edge TTS failed; falling back to placeholder timings (noAudio)."
   node "$EP_DIR/tools/make_words.mjs"
 fi
