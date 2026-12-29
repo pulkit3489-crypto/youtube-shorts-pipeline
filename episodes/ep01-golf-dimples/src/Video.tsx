@@ -8,7 +8,7 @@ import { Scene } from './Scene';
 import { FPS, camAt, clamp, shotStart } from './cues';
 import words from './words.json';
 
-const inter = loadInter('normal', { weights: ['700', '900'] });
+const inter = loadInter('normal', { weights: ['700', '900'], subsets: ['latin'] });
 
 // one word at a time, just below the middle
 const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t, stroke = '#000', accent = '#fff' }) => {
@@ -111,7 +111,10 @@ export const Video: React.FC = () => {
     return () => { cancelled = true; };
   }, [assetHandle]);
   useEffect(() => {
-    Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); });
+    const done = () => { setReady(true); continueRender(handle); };
+    const timer = setTimeout(done, 4000);
+    Promise.all([inter.waitUntilDone().catch(() => {}), document.fonts.ready]).then(() => { clearTimeout(timer); done(); });
+    return () => clearTimeout(timer);
   }, [handle]);
   const props = getInputProps() as {
     noCaptions?: boolean;

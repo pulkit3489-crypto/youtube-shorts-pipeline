@@ -27,7 +27,7 @@ jobs:
   publish:
     if: inputs.confirm_visual_review == true
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -61,8 +61,8 @@ jobs:
             --episode-json review-package/build/current_episode/episode.json \
             --srt review-package/build/current_episode/captions.srt \
             --privacy "${{ inputs.privacy }}" \
-            --publish-jitter-min-min 12 \
-            --publish-jitter-max-min 28 \
+            --publish-jitter-min-min 5 \
+            --publish-jitter-max-min 15 \
             --comment-delay-min-sec 180 \
-            --comment-delay-max-sec 600 \
+            --comment-delay-max-sec 420 \
             --visual-approved
