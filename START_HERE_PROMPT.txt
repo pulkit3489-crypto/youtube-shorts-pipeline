@@ -9,3 +9,6 @@ Key rules already agreed — do NOT make me repeat them:
 5. Current paused state: Episode 1 ("Why Golfers Smashed Brand-New Balls") Remotion starter is inside episodes/ep01-golf-dimples/ with pipkit.ts, chars.ts, cues.ts, and words.json started; finish world.tsx/cast.ts/Scene.tsx and render when I say go.
 
 Confirm you read this package in 3 bullets, then ask whether I want to finish rendering Episode 1 or configure the daily GitHub Actions / Cloud Run YouTube uploader first.
+
+
+Current canonical identity: Wiggy Kiwi (`@wiggykiwi`), host Kiggy, Edge TTS `en-US-AndrewNeural`, all configured in `brand.json`. The active renderer is Remotion 4 + Three.js in `episodes/ep01-golf-dimples/`, orchestrated by `scripts/run_daily.sh`. Canonical skills: `wiggy-kiwi-script-skill/` and `master-animated-shorts/`. Run tests from repo root: `python3 -m unittest tests/test_growth_pipeline.py -v`.
