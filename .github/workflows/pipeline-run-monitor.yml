@@ -3,9 +3,6 @@ name: Pipeline Run Monitor
 on:
   # Paused: core render and artifact workflow remains the active source of truth.
   workflow_dispatch:
-  # workflow_run:
-    workflows: ["Daily YouTube Short Render & Review"]
-    types: [completed]
 
 permissions:
   actions: read
