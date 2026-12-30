@@ -37,12 +37,15 @@ const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t
   const group = groups[active];
   const nextStart = active + 1 < groups.length ? groups[active + 1].start : group.end + 0.2;
   if (t > Math.min(group.end, nextStart)) return null;
-  const pop = Math.min(1, (t - group.start + 0.02) / 0.08);
+  const rawPop = clamp((t - group.start + 0.02) / 0.14);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const pop = 1 + c3 * Math.pow(rawPop - 1, 3) + c1 * Math.pow(rawPop - 1, 2);
   const textColor = group.index % 4 === 0 ? accent : '#fff';
   return (
     <div style={{ position: 'absolute', left: 64, right: 64, top: 1120, textAlign: 'center' }}>
       <span style={{
-        display: 'inline-block', transform: 'scale(' + (0.94 + 0.06 * pop) + ')',
+        display: 'inline-block', transform: 'scale(' + (0.90 + 0.10 * pop) + ')',
         maxWidth: 950, fontFamily: inter.fontFamily, fontWeight: 900,
         fontSize: 62, lineHeight: 1.12, color: textColor,
         WebkitTextStroke: '9px ' + stroke, paintOrder: 'stroke fill',
@@ -131,11 +134,35 @@ export const Video: React.FC = () => {
           <Scene t={t} frame={frame} backdrops={backdrops} />
         </ThreeCanvas>
       )}
+      {/* Cinematic finishing layers: soft vignette, drifting warm light leak, subtle film grain, brief cut flash */}
       <div style={{
         position: 'absolute', inset: 0, pointerEvents: 'none',
-        boxShadow: `inset 0 0 110px 8px ${bgHex}88`,
+        background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 56%, rgba(8,6,18,0.46) 100%)',
         borderTop: props.theme?.accent ? `6px solid ${accent}aa` : undefined,
       }} />
+      <div style={{
+        position: 'absolute', inset: 0, pointerEvents: 'none',
+        background: `radial-gradient(circle at ${14 + Math.sin(t * 0.45) * 6}% ${12 + Math.cos(t * 0.35) * 5}%, rgba(255,198,125,0.16) 0%, rgba(255,170,90,0) 44%)`,
+        mixBlendMode: 'screen',
+      }} />
+      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.038, mixBlendMode: 'overlay' }}>
+        <filter id={`fg-${Math.floor(frame) % 6}`}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves={2} seed={Math.floor(frame) % 6} stitchTiles="stitch" />
+        </filter>
+        <rect width={1080} height={1920} filter={`url(#fg-${Math.floor(frame) % 6})`} />
+      </svg>
+      {(() => {
+        const dtCut = t - shotStart(t);
+        if (t <= 0.05 || dtCut >= 0.12) return null;
+        const o = (1 - dtCut / 0.12) * 0.14;
+        return (
+          <div style={{
+            position: 'absolute', inset: 0, pointerEvents: 'none',
+            background: 'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,240,0.9) 50%, rgba(255,255,255,0) 100%)',
+            opacity: o,
+          }} />
+        );
+      })()}
       {!props.noCaptions && <Captions t={t} stroke={stroke} accent={accent} />}
       {!props.noAudio && <Audio src={staticFile('mix.wav')} />}
     </AbsoluteFill>
