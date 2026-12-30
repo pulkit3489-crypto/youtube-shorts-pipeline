@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Fail-closed visual release audit for a rendered Short."""
 from __future__ import annotations
-import argparse, base64, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
+import argparse, base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 MIN_SCORE = 8.0
-MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-flash-latest")
+MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-flash-latest").strip() or "gemini-flash-latest"
+FALLBACK_MODELS = (
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-flash-lite-latest",
+)
+RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 
 def command(args: list[str]) -> str:
     result = subprocess.run(args, check=True, capture_output=True, text=True)
@@ -33,21 +39,16 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
                 draw.text((x + 8, y + th + 7), f"Frame {i + 1} | {seconds:.1f}s", fill=(245, 245, 245))
     sheet.save(target, format="JPEG", quality=88, optimize=True)
 
-def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path) -> dict:
+def _gemini_audit_once(api_key: str, model: str, prompt: str, image_b64: str) -> dict:
     payload = {"contents": [{"parts": [
         {"text": prompt},
-        {"inline_data": {"mime_type": "image/jpeg",
-                         "data": base64.b64encode(image_path.read_bytes()).decode("ascii")}}
+        {"inline_data": {"mime_type": "image/jpeg", "data": image_b64}}
     ]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1, "maxOutputTokens": 1800}}
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
                                  headers={"Content-Type": "application/json"}, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=90) as response:
-            data = json.loads(response.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")[:800]
-        raise RuntimeError(f"Gemini visual audit HTTP {exc.code}: {body}") from exc
+    with urllib.request.urlopen(req, timeout=90) as response:
+        data = json.loads(response.read().decode("utf-8"))
     try:
         answer = data["candidates"][0]["content"]["parts"][0]["text"].strip()
     except (KeyError, IndexError, TypeError) as exc:
@@ -61,6 +62,40 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path) -> dic
     if not isinstance(result, dict):
         raise RuntimeError("Visual audit response was not a JSON object")
     return result
+
+def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path) -> tuple[dict, str]:
+    image_b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
+    candidates: list[str] = []
+    for candidate in (model, *FALLBACK_MODELS):
+        if candidate and candidate not in candidates:
+            candidates.append(candidate)
+    last_error: Exception | None = None
+    for candidate in candidates:
+        for attempt in range(2):
+            try:
+                return _gemini_audit_once(api_key, candidate, prompt, image_b64), candidate
+            except urllib.error.HTTPError as exc:
+                body = exc.read().decode("utf-8", errors="replace")[:800]
+                last_error = RuntimeError(f"Gemini visual audit HTTP {exc.code} ({candidate}): {body}")
+                if exc.code == 429 or exc.code == 404:
+                    print(f"WARN: Visual QA model '{candidate}' returned HTTP {exc.code}; switching model.", file=sys.stderr)
+                    break
+                if exc.code in RETRYABLE_STATUSES and attempt == 0:
+                    print(f"WARN: Visual QA model '{candidate}' returned HTTP {exc.code}; retrying in 4s.", file=sys.stderr)
+                    time.sleep(4)
+                    continue
+                if exc.code in RETRYABLE_STATUSES:
+                    print(f"WARN: Visual QA model '{candidate}' still failing (HTTP {exc.code}); switching model.", file=sys.stderr)
+                    break
+                raise last_error from exc
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, RuntimeError) as exc:
+                last_error = exc
+                if attempt == 0:
+                    print(f"WARN: Visual QA model '{candidate}' failed ({type(exc).__name__}); retrying in 2s.", file=sys.stderr)
+                    time.sleep(2)
+                    continue
+                print(f"WARN: Visual QA model '{candidate}' failed ({type(exc).__name__}); switching model.", file=sys.stderr)
+    raise RuntimeError(f"Gemini visual audit unavailable across models {candidates}: {last_error}")
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -118,7 +153,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
         contact = Path(tmp) / "contact-sheet.jpg"
         make_contact_sheet(video, duration, contact)
-        result = gemini_audit(key, MODEL, prompt, contact)
+        result, used_model = gemini_audit(key, MODEL, prompt, contact)
     scores = result.get("category_scores") or {}
     names = ("character_consistency", "background_quality", "composition",
              "scene_story_match", "caption_quality", "visual_polish")
@@ -129,7 +164,7 @@ def main() -> int:
         raise RuntimeError("Visual audit omitted required numeric scores") from exc
     passed = (str(result.get("decision", "")).upper() == "PASS"
               and result.get("hard_fail") is False and overall >= MIN_SCORE and min(vals) >= 7)
-    report = {"video": str(video), "duration_seconds": round(duration, 2), "model": MODEL,
+    report = {"video": str(video), "duration_seconds": round(duration, 2), "model": used_model,
               "threshold": {"overall": MIN_SCORE, "each_category": 7.0}, "passed": passed,
               "audit": result, "limitations": [
                   "Contact-sheet review cannot verify smooth motion, flicker, audio sync, or every frame.",
