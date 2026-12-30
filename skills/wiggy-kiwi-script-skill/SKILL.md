@@ -70,7 +70,7 @@ Mandatory beat sequence:
 - For characters: identify each character by name/role; specify appearance/proportions, clothing and exact color cues, stylized surface texture, pose/expression and screen position. Keep Kiggy's master-reference identity and outfit locked (no leaf, no cap); keep NPCs distinct.
 - For props/objects: specify shape, dimensions/relative scale, colors, material/texture, condition, placement and motion.
 - Use consistent descriptions for recurring assets across shots; record only genuine changes in pose, condition, lighting or placement. Avoid vague descriptions and don't omit small but story-relevant elements.
-- Keep the visual language cohesive: stylized Roblox-like 3D/2.5D animation, never photorealistic humans. These specifications are render guidance, not spoken narration.
+- Keep the visual language cohesive: expressive ink-outlined 2.5D `LitCard` characters (`draw.ts` + `rimcard.tsx` + `lightkit.tsx`) inside richly textured procedural 3D environments guided by `master-animated-shorts/references/nature/img/`, `LIGHT.md`, `ACTING.md`, `LOOK_MOTION.md`, and Google `three-live` parametric domain kits (`third_party/google-three-live/three-live/src/kit-*.ts`). Never blocky cube avatars or photorealistic humans. These specifications are render guidance, not spoken narration.
 - JSON shape per shot: `asset_specifications: { background: {...}, characters: [...], objects: [...] }`.
 
 ## 8. Voice, Captions & Channel Rules

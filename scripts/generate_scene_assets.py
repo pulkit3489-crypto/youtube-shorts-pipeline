@@ -25,11 +25,55 @@ ASSET_PROMPT_RULES = (
 
 
 STYLE_LOCK = (
-    "polished stylized Roblox-like 3D/2.5D animation; readable bevelled geometry; "
-    "physically based material response; detailed surface microtexture; cinematic depth; "
-    "soft contact shadows; coherent art direction; vertical 9:16 safe composition; "
-    "not photorealistic humans; never flat cardboard cut-outs"
+    "master-animated-shorts visual style: crisp ink-outlined 2.5D rounded-bean LitCard characters "
+    "(draw.ts + rimcard.tsx + lightkit.tsx) inside richly textured, layered procedural 3D environments "
+    "inspired by master-animated-shorts/references/nature/img/ (stylized oak/olive foliage, cloud sky, "
+    "weathered surfaces, warm key + blue-violet shadows, strong rim lighting); build architectural, "
+    "industrial, furniture, landscape, mechanical, and science props using Google three-live parametric "
+    "domain kits (third_party/google-three-live/three-live/src/kit-*.ts); vertical 9:16 safe composition; "
+    "never blocky cube avatars, never photorealistic humans, never flat unlit backdrops"
 )
+
+THREE_LIVE_ROOT = "third_party/google-three-live/three-live/src"
+REFERENCE_ASSETS = {
+    "skill_doc": "master-animated-shorts/SKILL.md",
+    "nature_guide": "master-animated-shorts/references/nature/NATURE.md",
+    "nature_images": [
+        "master-animated-shorts/references/nature/img/new_grass.jpg",
+        "master-animated-shorts/references/nature/img/new_sky_clouds.jpg",
+        "master-animated-shorts/references/nature/img/new_tree_oak.jpg",
+        "master-animated-shorts/references/nature/img/new_tree_oak_autumn.jpg",
+        "master-animated-shorts/references/nature/img/new_tree_oak_golden_hour.jpg",
+        "master-animated-shorts/references/nature/img/new_tree_oak_overcast.jpg",
+        "master-animated-shorts/references/nature/img/new_tree_olive_corsica.jpg",
+        "master-animated-shorts/references/nature/img/new_wide_all.jpg",
+        "master-animated-shorts/references/nature/img/trees_by_environment.jpg",
+    ],
+    "lighting_guide": "master-animated-shorts/references/light-kit/LIGHT.md",
+    "acting_guide": "master-animated-shorts/references/acting/ACTING.md",
+    "motion_guide": "master-animated-shorts/references/acting/LOOK_MOTION.md",
+    "three_live_docs": "third_party/google-three-live/docs/kits-gallery.md",
+}
+
+KIT_RULES: list[tuple[tuple[str, ...], str]] = [
+    (("tree", "grass", "hill", "forest", "garden", "park", "outdoor", "mountain", "cloud", "sky", "fairway", "ocean", "sea", "coast", "harbor"), "kit-landscape.ts"),
+    (("gear", "bolt", "hinge", "bearing", "wheel", "axle", "piston", "valve", "spring", "chain", "anchor", "pulley", "lever", "screw", "engine", "turbine"), "kit-mechanical.ts"),
+    (("mirror", "lens", "prism", "flask", "beaker", "magnet", "pendulum", "atom", "circuit", "sensor", "meter", "gauge", "lab", "wind tunnel", "beam", "wave"), "kit-science.ts"),
+    (("pipe", "duct", "scaffold", "truss", "girder", "conveyor", "tank", "factory", "warehouse", "steel", "crane", "ramp", "bridge", "rail"), "kit-industrial.ts"),
+    (("desk", "chair", "table", "shelf", "cabinet", "bench", "lamp", "sofa", "bed", "bookcase", "counter", "stool", "drawer"), "kit-furniture.ts"),
+    (("room", "hall", "office", "classroom", "corridor", "station", "interior", "wall", "ceiling", "floor", "door", "window", "curtain", "plaque", "sign"), "kit-interior.ts"),
+    (("building", "house", "tower", "skyscraper", "castle", "arch", "pillar", "column", "roof", "street", "city", "town", "village", "airport", "hangar", "lighthouse"), "kit-architecture.ts"),
+]
+
+
+def recommend_three_live_kit(kind: str, description: str) -> str:
+    low = (description or "").lower()
+    if kind == "character":
+        return "episodes/ep01-golf-dimples/src/draw.ts (LitCard)"
+    for keywords, kit_file in KIT_RULES:
+        if any(k in low for k in keywords):
+            return f"{THREE_LIVE_ROOT}/{kit_file}"
+    return f"{THREE_LIVE_ROOT}/{'kit-architecture.ts' if kind == 'background' else 'kit-mechanical.ts'}"
 
 
 def text(value: Any) -> str:
@@ -77,6 +121,7 @@ def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
             text(item.get("interaction_mechanics")), text(item.get("scale_and_position")),
             text(item.get("condition_or_motion")), text(item.get("animation")),
         ]
+    kit_ref = recommend_three_live_kit(kind, " ".join(fields))
     return " ".join(filter(None, [
         f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
         f"Asset type: {kind}.", " ".join(fields),
@@ -98,28 +143,34 @@ def build_plan(ep: dict) -> dict:
         objects = spec.get("objects") if isinstance(spec.get("objects"), list) else []
         assets = []
         if bg:
+            bg_name = text(bg.get("description"))[:120] or f"Shot {index} environment"
             assets.append({
                 "asset_id": f"shot-{index:02d}-environment",
                 "kind": "background",
-                "name": text(bg.get("description"))[:120] or f"Shot {index} environment",
+                "name": bg_name,
+                "three_live_kit": recommend_three_live_kit("background", bg_name + " " + text(bg.get("architecture_and_landmarks"))),
                 "prompt": asset_prompt("background", bg, shot, title),
             })
         for ci, char in enumerate(chars, start=1):
             if not isinstance(char, dict):
                 continue
+            c_name = text(char.get("name_or_role")) or f"Character {ci}"
             assets.append({
                 "asset_id": text(char.get("asset_id")) or f"shot-{index:02d}-character-{ci:02d}",
                 "kind": "character",
-                "name": text(char.get("name_or_role")) or f"Character {ci}",
+                "name": c_name,
+                "three_live_kit": recommend_three_live_kit("character", c_name),
                 "prompt": asset_prompt("character", char, shot, title),
             })
         for oi, obj in enumerate(objects, start=1):
             if not isinstance(obj, dict):
                 continue
+            o_name = text(obj.get("name")) or f"Object {oi}"
             assets.append({
                 "asset_id": text(obj.get("asset_id")) or f"shot-{index:02d}-object-{oi:02d}",
                 "kind": "object",
-                "name": text(obj.get("name")) or f"Object {oi}",
+                "name": o_name,
+                "three_live_kit": recommend_three_live_kit("object", o_name + " " + text(obj.get("shape_and_details"))),
                 "prompt": asset_prompt("object", obj, shot, title),
             })
         expected = shot.get("asset_count")
@@ -140,8 +191,10 @@ def build_plan(ep: dict) -> dict:
     return {
         "episode_id": text(ep.get("id")),
         "title": title,
-        "generation_mode": "local_procedural_3d",
+        "generation_mode": "local_procedural_3d_three_live_litcard",
         "external_image_api_calls": 0,
+        "asset_toolkit": "google/three-live (vendored parametric domain kits, Apache-2.0)",
+        "reference_assets": REFERENCE_ASSETS,
         "shot_count": len(plan_shots),
         "total_assets_planned": total_assets,
         "shots": plan_shots,

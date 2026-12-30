@@ -431,12 +431,16 @@ export const camAt = (t: number) => {
   p[2] -= emphasis * 0.22;
   fov = lerp(fov, Math.max(38, fov - 2.2), emphasis);
 
-  // Subtle micro impact jolt right on the spoken impact word.
-  const jt = t - T.smashed;
-  if (jt >= 0 && jt < 0.22) {
-    const j = Math.exp(-jt * 22) * Math.sin(jt * 75) * 0.045;
-    p[1] += j;
-    l[1] += j * 0.8;
+  // Subtle micro impact jolt + quick snap-zoom on key story beats (hook impact, mechanism reveal, payoff).
+  for (const [beatT, amp, fovPunch] of [[T.smashed, 0.045, 2.2], [T.trap, 0.032, 1.8], [T.longer, 0.026, 1.5]] as [number, number, number][]) {
+    const jt = t - beatT;
+    if (jt >= 0 && jt < 0.22) {
+      const decay = Math.exp(-jt * 22);
+      const j = decay * Math.sin(jt * 75) * amp;
+      p[1] += j;
+      l[1] += j * 0.8;
+      fov -= decay * fovPunch;
+    }
   }
   const dist = Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]);
   return { p, l, f: fov, r: gg((k) => k.r ?? 0), ap: gg((k) => k.ap ?? 10), fd: gg((k) => k.fd ?? dist), near: ks[0].near ?? 0.05 };
