@@ -12,6 +12,18 @@ import json
 from pathlib import Path
 from typing import Any
 
+ASSET_PROMPT_RULES = (
+    "Build a distinct, story-specific scene asset, never a generic reusable backdrop. "
+    "Preserve stable asset identity, proportions, palette and material language across shots. "
+    "Describe visible geometry and spatial placement rather than mood-only adjectives. "
+    "Separate foreground, midground and far background with real occlusion and parallax depth. "
+    "Use motivated environmental motion only: specify what moves, direction, speed and cause; "
+    "rigid architecture stays still. Make the active prop and character interaction readable in a phone-sized vertical frame. "
+    "Do not invent extra props, text, signs, people or scenery not required by the shot. "
+    "Avoid repeating the same camera composition in adjacent shots; vary framing and viewpoint to reveal new information. "
+)
+
+
 STYLE_LOCK = (
     "polished stylized Roblox-like 3D/2.5D animation; readable bevelled geometry; "
     "physically based material response; detailed surface microtexture; cinematic depth; "
@@ -68,7 +80,7 @@ def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
     return " ".join(filter(None, [
         f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
         f"Asset type: {kind}.", " ".join(fields),
-        f"Shot animation: {motion}.", STYLE_LOCK,
+        f"Shot animation: {motion}.", ASSET_PROMPT_RULES, STYLE_LOCK,
     ]))
 
 
