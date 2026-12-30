@@ -675,6 +675,116 @@ def _post_gemini(
         raise
 
 
+OPENROUTER_DEFAULT_MODELS = (
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "google/gemma-3-27b-it:free",
+    "deepseek/deepseek-chat-v3-0324:free",
+    "openrouter/auto",
+)
+
+
+def _get_openrouter_api_key() -> str:
+    return (
+        os.environ.get("OPENROUTER_API_KEY", "").strip()
+        or os.environ.get("OPENROUTERAPIKEY", "").strip()
+    )
+
+
+def _post_openrouter(
+    api_key: str,
+    model: str,
+    prompt: str,
+    timeout: int = 75,
+    max_output_tokens: int = 8192,
+    use_json_format: bool = True,
+) -> str:
+    url = "https://openrouter.ai/api/v1/chat/completions"
+    payload: dict = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.85,
+        "max_tokens": max_output_tokens,
+    }
+    if use_json_format:
+        payload["response_format"] = {"type": "json_object"}
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://github.com/pulkit3489-crypto/youtube-shorts-pipeline",
+            "X-Title": "Wiggy Kiwi Shorts Pipeline",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    content = data["choices"][0]["message"]["content"]
+    if isinstance(content, list):
+        content = "".join(str(part.get("text", "")) for part in content if isinstance(part, dict))
+    text = str(content or "").strip()
+    if not text:
+        raise ValueError(f"OpenRouter model '{model}' returned empty content.")
+    return text
+
+
+def call_openrouter(
+    prompt: str,
+    model: str = "",
+    max_output_tokens: int = 8192,
+    timeout: int = 75,
+) -> str:
+    api_key = _get_openrouter_api_key()
+    if not api_key:
+        raise RuntimeError("Missing OPENROUTER_API_KEY / OPENROUTERAPIKEY environment variable.")
+    env_model = os.environ.get("OPENROUTER_MODEL", "").strip()
+    candidates = [c for c in [model, env_model, *OPENROUTER_DEFAULT_MODELS] if c]
+    tried: list[str] = []
+    last_err: Exception | None = None
+    for candidate in candidates:
+        if candidate in tried:
+            continue
+        tried.append(candidate)
+        print(f"Trying OpenRouter backup model: {candidate}", file=sys.stderr)
+        try:
+            return _post_openrouter(
+                api_key,
+                candidate,
+                prompt,
+                timeout=timeout,
+                max_output_tokens=max_output_tokens,
+                use_json_format=True,
+            )
+        except HTTPError as err:
+            last_err = err
+            if err.code == 400:
+                try:
+                    return _post_openrouter(
+                        api_key,
+                        candidate,
+                        prompt,
+                        timeout=timeout,
+                        max_output_tokens=max_output_tokens,
+                        use_json_format=False,
+                    )
+                except Exception as retry_err:
+                    last_err = retry_err
+                    print(
+                        f"WARN: OpenRouter model '{candidate}' retry without json_object failed ({type(retry_err).__name__}); switching model.",
+                        file=sys.stderr,
+                    )
+                    continue
+            if err.code in (402, 404, 429, 500, 502, 503, 504):
+                print(f"WARN: OpenRouter model '{candidate}' returned HTTP {err.code}; switching model.", file=sys.stderr)
+                continue
+            raise
+        except (TimeoutError, OSError, URLError, ValueError, KeyError, IndexError) as err:
+            last_err = err
+            print(f"WARN: OpenRouter model '{candidate}' failed ({type(err).__name__}); switching model.", file=sys.stderr)
+    raise RuntimeError(f"No working OpenRouter model found (tried: {tried}, last_err: {last_err}).")
+
+
 def call_gemini(
     prompt: str,
     model: str = "",
@@ -682,29 +792,39 @@ def call_gemini(
     timeout: int = 55,
 ) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
-    tried = []
-    discovered = discover_flash_model(api_key)
-    candidates = [c for c in [model, *discovered, "gemini-flash-latest"] if c]
-    last_err = None
-    for candidate in candidates:
-        if candidate in tried:
-            continue
-        tried.append(candidate)
-        try:
-            print(f"Trying Gemini model: {candidate} (with bounded exponential-backoff retries)", file=sys.stderr)
-            return _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
-        except HTTPError as err:
-            last_err = err
-            if err.code in (404, 429, 500, 502, 503, 504):
-                print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code}; switching model.", file=sys.stderr)
+    gemini_err: Exception | None = None
+    if api_key:
+        tried = []
+        discovered = discover_flash_model(api_key)
+        candidates = [c for c in [model, *discovered, "gemini-flash-latest"] if c]
+        for candidate in candidates:
+            if candidate in tried:
                 continue
-            raise
-        except (TimeoutError, OSError, URLError, ValueError) as err:
-            last_err = err
-            print(f"WARN: Gemini model '{candidate}' failed ({type(err).__name__}); switching model.", file=sys.stderr)
-    raise RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {last_err}).")
+            tried.append(candidate)
+            try:
+                print(f"Trying Gemini model: {candidate} (with bounded exponential-backoff retries)", file=sys.stderr)
+                return _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
+            except HTTPError as err:
+                gemini_err = err
+                if err.code in (404, 429, 500, 502, 503, 504):
+                    print(f"WARN: Gemini model '{candidate}' returned HTTP {err.code}; switching model.", file=sys.stderr)
+                    continue
+                raise
+            except (TimeoutError, OSError, URLError, ValueError) as err:
+                gemini_err = err
+                print(f"WARN: Gemini model '{candidate}' failed ({type(err).__name__}); switching model.", file=sys.stderr)
+        gemini_err = RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {gemini_err}).")
+    else:
+        gemini_err = RuntimeError("Missing GEMINI_API_KEY environment variable.")
+
+    if _get_openrouter_api_key():
+        print(f"WARN: Falling back to OpenRouter backup API after Gemini error ({gemini_err}).", file=sys.stderr)
+        return call_openrouter(
+            prompt,
+            max_output_tokens=max_output_tokens,
+            timeout=max(timeout, 75),
+        )
+    raise gemini_err
 
 
 def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") -> str:

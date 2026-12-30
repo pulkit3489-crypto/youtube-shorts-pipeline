@@ -131,6 +131,8 @@ jobs:
       - name: Render, run automated quality checks, and upload private draft
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTERAPIKEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || '' }}
           GEMINI_VISION_MODEL: ${{ vars.GEMINI_VISION_MODEL || 'gemini-flash-latest' }}
           ALLOW_AUTO_PUBLICATION: ${{ vars.ALLOW_AUTO_PUBLICATION || 'false' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
