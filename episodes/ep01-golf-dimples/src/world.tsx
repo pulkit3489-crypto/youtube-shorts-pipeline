@@ -330,7 +330,7 @@ const BackdropScenery: React.FC<{
 }> = ({ mode, accent, t, spec }) => {
   // The prompt's per-shot palette now drives actual set dressing, instead of
   // being trapped in metadata or used only by the sky gradient.
-  const palette = (spec?.dominant_colors ?? []).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim())).map((v) => v.trim());
+  const palette = toStringList(spec?.dominant_colors).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim())).map((v) => v.trim());
   const wallA = palette[0] ?? '#E6D5BE';
   const wallB = palette[1] ?? '#D3DFE8';
   const roofA = palette[2] ?? '#B8533D';

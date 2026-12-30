@@ -1442,7 +1442,7 @@ Return STRICT JSON with keys:
 - "tags": list of 6-10 relevant tags
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)} (use "curious" for Real Physics unless a lighter/tenser tone fits better)
 - "first_comment": short natural reality anchor + challenge asking viewers what weird trick/problem Kiggy should test next
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA)
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA). MUST be 175-225 spoken words (hard minimum 145 words; maximum 260 words; do NOT stop under 145 words—include hook, failed test, physical mechanism proof, reveal, and crisp ending).
 - "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
 - "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "everyday_analogy": str, "hook_formula": str}}
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:

@@ -73,8 +73,15 @@ export const getShotAssetSpecifications = (t: number): AssetSpecifications | und
   return index >= 0 && index < shots.length ? shots[index]?.asset_specifications : undefined;
 };
 
+const toStringList = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.map((x) => (typeof x === 'string' ? x : String(x ?? ''))).filter(Boolean)
+    : typeof v === 'string' && v.trim()
+      ? [v.trim()]
+      : [];
+
 const assetText = (spec?: AssetSpecifications) =>
-  (spec?.objects ?? []).flatMap((o) => [o.name, o.shape_and_details, ...(o.materials_and_textures ?? [])])
+  (Array.isArray(spec?.objects) ? spec.objects : []).flatMap((o) => [o?.name, o?.shape_and_details, ...toStringList(o?.materials_and_textures)])
     .filter(Boolean).join(' ').toLowerCase();
 
 export const inferHeroPropFromAssets = (spec?: AssetSpecifications): string | undefined => {
@@ -106,7 +113,7 @@ export const inferGroundStyleFromAssets = (spec?: AssetSpecifications): string |
   const text = [
     spec?.background?.description,
     spec?.background?.style,
-    ...(spec?.background?.materials_and_textures ?? []),
+    ...toStringList(spec?.background?.materials_and_textures),
   ].filter(Boolean).join(' ').toLowerCase();
   if (/runway|airport|tarmac/.test(text)) return 'runway';
   if (/harbor|dock|pier|shipyard/.test(text)) return 'dock';
@@ -119,7 +126,7 @@ export const inferGroundStyleFromAssets = (spec?: AssetSpecifications): string |
 };
 
 export const getBackdropGradientColors = (spec?: AssetSpecifications): [string, string, string] | undefined => {
-  const colors = (spec?.background?.dominant_colors ?? [])
+  const colors = toStringList(spec?.background?.dominant_colors)
     .map((value) => value.trim())
     .filter((value) => /^#[0-9a-f]{6}$/i.test(value));
   if (colors.length === 0) return undefined;
@@ -134,8 +141,8 @@ export const inferBackdropModeFromAssets = (
   const text = [
     spec?.background?.description,
     spec?.background?.style,
-    ...(spec?.background?.architecture_and_landmarks ?? []),
-    ...(spec?.background?.depth_layers_and_details ?? []),
+    ...toStringList(spec?.background?.architecture_and_landmarks),
+    ...toStringList(spec?.background?.depth_layers_and_details),
   ].filter(Boolean).join(' ').toLowerCase();
   const rules: Array<[RegExp, string]> = [
     [/harbor|harbour|dock|pier|shipyard|coast|marina/, 'harbor'],
