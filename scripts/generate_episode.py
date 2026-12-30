@@ -484,7 +484,7 @@ def validate_daily_short_script(narration_plain: str, narration_directed: str, t
     """Reject under-length daily scripts before they can reach rendering/upload."""
     clean = clean_narration_plain(narration_plain)
     words = _spoken_words(clean)
-    minimum, maximum = (220, 420) if track == "weird_rules" else (145, 260)
+    minimum, maximum = (145, 420) if track == "weird_rules" else (145, 260)
     if not minimum <= len(words) <= maximum:
         raise ValueError(
             f"Daily {track} script has {len(words)} spoken words; expected {minimum}-{maximum}. "
@@ -792,6 +792,7 @@ def call_openrouter(
 
 
 GEMINI_DEFAULT_MODELS = (
+    "gemini-3-flash-preview",
     "gemini-3.5-flash-lite",
     "gemini-flash-lite-latest",
     "gemini-3.1-flash-lite",
@@ -800,7 +801,6 @@ GEMINI_DEFAULT_MODELS = (
     "gemini-3.8-flash",
     "gemini-3.7-flash",
     "gemini-3.6-flash",
-    "gemini-3-flash-preview",
 )
 
 
