@@ -8,9 +8,11 @@ import { getInputProps } from 'remotion';
 import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
+import { charTexture, setFrame, setLook, CW, CH, PX, OY as CANVAS_OY, FEET } from './draw';
+import { setRimLights, lightSide } from './rimcard';
+import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { Actor3D } from './actor3d';
 import { World, fxLights } from './world';
-import { LightPost } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
 import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
 
@@ -48,9 +50,19 @@ const Contact: React.FC<{ a: Actor }> = ({ a }) => {
     </mesh>
   );
 };
-const Char: React.FC<{ a: Actor; cam: V3 }> = ({ a, cam }) => (
-  <Actor3D actor={a} cameraPosition={cam} />
-);
+const Char: React.FC<{ a: Actor; cam: V3; useActor3D: boolean }> = ({ a, cam, useActor3D }) => {
+  if (useActor3D) {
+    return <Actor3D actor={a} cameraPosition={cam} />;
+  }
+  const s = a.s ?? 1;
+  const side = lightSide(a.pos, cam, 1.4 * s);
+  const tex = charTexture(side ? { ...a.spec, shadeSide: (side > 0 ? -1 : 1) as 1 | -1 } : a.spec);
+  const w = (CW / PX) * s, h = (CH / PX) * s;
+  const feet = ((CH - (CANVAS_OY + FEET)) / PX) * s;
+  const pitch = Math.atan2(cam[1] - (a.pos[1] + 0.9), Math.hypot(cam[0] - a.pos[0], cam[2] - a.pos[2]));
+  const tilt = clamp((pitch - 0.25) * 0.75, 0, 0.06);
+  return <LitCard id={a.id} tex={tex} base={a.pos} w={w} h={h} yOff={-feet} pivot={a.pivot ?? 1.0 * s} roll={a.roll ?? 0} cam={cam} shadow={!a.noShadow} texPx={[CW, CH]} tilt={tilt} />;
+};
 
 const BackdropGradient: React.FC<{ cam: V3; look: V3; fov: number; top: string; horizon: string; bottom: string }> = ({ cam, look, fov, top, horizon, bottom }) => {
   const direction = new THREE.Vector3(...look).sub(new THREE.Vector3(...cam)).normalize();
@@ -80,14 +92,18 @@ const BackdropGradient: React.FC<{ cam: V3; look: V3; fov: number; top: string; 
 };
 
 export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THREE.Texture | null; reveal: THREE.Texture | null } }> = ({ t, frame, backdrops }) => {
+  setFrame(frame);
+  setLook('locked', false);
   const n = shotNo(t);
-  const isWeirdRules = (getInputProps() as { track?: string }).track === 'weird_rules';
+  const inputProps = getInputProps() as { track?: string; useBackdropPlates?: boolean; useActor3D?: boolean; audit?: boolean };
+  const isWeirdRules = inputProps.track === 'weird_rules';
+  const useActor3D = inputProps.useActor3D === true;
   const pal = isWeirdRules && n < 5 ? palette(0) : palette(t);
   const c = camAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
   const assetSpec = getShotAssetSpecifications(t);
   const gradientColors = getBackdropGradientColors(assetSpec);
   // Generated plates are optional only; the default render uses the live 3D sky and layered set.
-  const useBackdropPlates = (getInputProps() as { useBackdropPlates?: boolean }).useBackdropPlates === true;
+  const useBackdropPlates = inputProps.useBackdropPlates === true;
   const backdropTexture = useBackdropPlates ? (n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null) : null;
   const useBackdrop = Boolean(backdropTexture);
   const hasAuthoredBackground = Boolean(assetSpec?.background?.description || assetSpec?.background?.style);
@@ -99,8 +115,15 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const sc = clamp(halfView * 1.7 + 4, 6, 160);
   const actors = castLook(t, c.p);
   const pts = fxLights(t).slice(0, 3);
+  const card: CardLight[] = [
+    { dir: sd, col: pal.sun, i: pal.sunI * 1.12, rim: tod === 'day' ? 0.3 : 1.6 },
+    ...pts.map((l) => ({ pos: l.pos, col: l.col, i: l.i, rim: 2.2 })),
+  ];
   AUDIT.actors = actors;
-  const audit = (getInputProps() as { audit?: boolean }).audit;
+  const lead = actors[0];
+  setCardLights(card, { amb: pal.amb, ambI: pal.ambI, at: lead?.pos ?? c.l, level: 1.3 / pal.exp });
+  setRimLights([{ dir: sd, col: pal.sun, s: pal.sunI * 0.15, shadow: false }, ...pts.map((l, i) => ({ pos: l.pos, col: l.col, s: l.i * 0.35, shadow: i === 0 }))]);
+  const audit = inputProps.audit;
   return (
     <>
       <Setup t={t} background={backdropTexture} paletteTime={isWeirdRules && n < 5 ? 0 : t} />
@@ -117,7 +140,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
       <World t={t} cam={c.p} actors={actors} hideSky={useBackdrop} />
       {!backdropTexture && !hasAuthoredBackground && n === 1 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#3978B5"} horizon={gradientColors?.[1] ?? "#B8D9DF"} bottom={gradientColors?.[2] ?? "#D7B58A"} /> : null}
       {!backdropTexture && !hasAuthoredBackground && n === 3 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#172B5B"} horizon={gradientColors?.[1] ?? "#3B83A1"} bottom={gradientColors?.[2] ?? "#D18A54"} /> : null}
-      {actors.map((a) => <Char key={a.id} a={a} cam={c.p} />)}
+      {actors.map((a) => <Char key={a.id} a={a} cam={c.p} useActor3D={useActor3D} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
       {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}
     </>
