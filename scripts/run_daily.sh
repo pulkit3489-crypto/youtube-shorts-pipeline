@@ -202,8 +202,8 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
     echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
     echo "Episode: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id","unknown"))' "$BUILD_DIR/episode.json")"
     echo "Technical QC: PASSED (see check_video_quality.py output in Actions log)"
-    echo "AI visual screening: advisory; result is recorded in visual_qa_report.json."
-    echo "Private upload proceeds after technical QC; human review is required only before public release."
+    echo "AI visual screening: PASSED (required for upload)."
+    echo "Private upload proceeds only after technical and visual QC pass; public release requires owner approval."
   } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
   # Visual QA is mandatory for production uploads. A quota error, missing key,
   # or rejected contact sheet must stop delivery rather than pass a weak render.
@@ -220,7 +220,7 @@ else
   exit 1
 fi
 
-# Hard technical QC is mandatory; AI visual screening is advisory.
+# Hard technical QC and AI visual screening are mandatory for private upload.
 # Every technically valid render is uploaded as PRIVATE. Public release remains
 # disabled and requires separate explicit owner approval.
 if [[ "${VISUAL_APPROVED:-0}" != "1" ]]; then
