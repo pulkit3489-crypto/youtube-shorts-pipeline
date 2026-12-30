@@ -20,7 +20,10 @@ mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 echo "==> [1/5] Generating episode script & metadata (track=${TRACK:-auto})"
 GEN_ARGS=(--out-dir "$BUILD_DIR" --track "${TRACK:-auto}")
 if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
-if [[ -z "${GEMINI_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
+if [[ -z "${GEMINI_API_KEY:-}" ]]; then
+  echo "ERROR: GEMINI_API_KEY is required for production script generation; refusing a dry-run/template upload." >&2
+  exit 1
+fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"
 python3 -u "$ROOT_DIR/scripts/generate_community_posts.py" \
   --episode-json "$BUILD_DIR/episode.json" \
@@ -202,24 +205,16 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
     echo "AI visual screening: advisory; result is recorded in visual_qa_report.json."
     echo "Private upload proceeds after technical QC; human review is required only before public release."
   } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
-  # AI visual QA is an additional screening layer, not a render prerequisite.
-  # Missing keys, provider quota, or transient model outages must not discard a valid
-  # review render. The separate publish-approved-short workflow still requires a
-  # human to watch this exact MP4 and explicitly approve it before any YouTube upload.
-  if [[ -n "${GEMINI_API_KEY:-}" ]]; then
-    if ! python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
-      --video "$OUT_MP4" \
-      --episode-json "$BUILD_DIR/episode.json" \
-      --report "$BUILD_DIR/visual_qa_report.json"; then
-      echo "WARN: AI visual screening unavailable or rejected; technical-QC-passed video will still upload as PRIVATE."
-      if [[ ! -s "$BUILD_DIR/visual_qa_report.json" ]]; then
-        printf '{"passed":false,"status":"manual_review_required","reason":"AI visual screening unavailable or rejected; human review remains mandatory."}\n' > "$BUILD_DIR/visual_qa_report.json"
-      fi
-    fi
-  else
-    echo "WARN: GEMINI_API_KEY is not configured; AI visual screening skipped. Technical-QC-passed video will still upload as PRIVATE."
-    printf '{"passed":false,"status":"manual_review_required","reason":"GEMINI_API_KEY is not configured; human review remains mandatory."}\n' > "$BUILD_DIR/visual_qa_report.json"
+  # Visual QA is mandatory for production uploads. A quota error, missing key,
+  # or rejected contact sheet must stop delivery rather than pass a weak render.
+  if [[ -z "${GEMINI_API_KEY:-}" ]]; then
+    echo "ERROR: GEMINI_API_KEY is required for visual QA; refusing upload." >&2
+    exit 1
   fi
+  python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
+    --video "$OUT_MP4" \
+    --episode-json "$BUILD_DIR/episode.json" \
+    --report "$BUILD_DIR/visual_qa_report.json"
 else
   echo "ERROR: SKIP_RENDER=1 is disabled for the publishing pipeline; refusing to upload a stale render." >&2
   exit 1
