@@ -484,7 +484,7 @@ def validate_daily_short_script(narration_plain: str, narration_directed: str, t
     """Reject under-length daily scripts before they can reach rendering/upload."""
     clean = clean_narration_plain(narration_plain)
     words = _spoken_words(clean)
-    minimum, maximum = (145, 420) if track == "weird_rules" else (145, 260)
+    minimum, maximum = (220, 420) if track == "weird_rules" else (145, 260)
     if not minimum <= len(words) <= maximum:
         raise ValueError(
             f"Daily {track} script has {len(words)} spoken words; expected {minimum}-{maximum}. "
@@ -734,6 +734,7 @@ def call_openrouter(
     max_output_tokens: int = 8192,
     timeout: int = 75,
     required_keys: tuple[str, ...] = (),
+    validator=None,
 ) -> str:
     api_key = _get_openrouter_api_key()
     if not api_key:
@@ -756,8 +757,10 @@ def call_openrouter(
                 max_output_tokens=max_output_tokens,
                 use_json_format=True,
             )
-            if required_keys:
-                _parse_json_object(text, required_keys=required_keys)
+            if required_keys or validator is not None:
+                parsed = _parse_json_object(text, required_keys=required_keys)
+                if validator is not None:
+                    validator(parsed)
             return text
         except HTTPError as err:
             last_err = err
@@ -771,8 +774,10 @@ def call_openrouter(
                         max_output_tokens=max_output_tokens,
                         use_json_format=False,
                     )
-                    if required_keys:
-                        _parse_json_object(text, required_keys=required_keys)
+                    if required_keys or validator is not None:
+                        parsed = _parse_json_object(text, required_keys=required_keys)
+                        if validator is not None:
+                            validator(parsed)
                     return text
                 except Exception as retry_err:
                     last_err = retry_err
@@ -810,6 +815,7 @@ def call_gemini(
     max_output_tokens: int = 8192,
     timeout: int = 55,
     required_keys: tuple[str, ...] = (),
+    validator=None,
 ) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     gemini_err: Exception | None = None
@@ -824,8 +830,10 @@ def call_gemini(
             try:
                 print(f"Trying Gemini model: {candidate} (with bounded exponential-backoff retries)", file=sys.stderr)
                 text = _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
-                if required_keys:
-                    _parse_json_object(text, required_keys=required_keys)
+                if required_keys or validator is not None:
+                    parsed = _parse_json_object(text, required_keys=required_keys)
+                    if validator is not None:
+                        validator(parsed)
                 return text
             except HTTPError as err:
                 gemini_err = err
@@ -847,6 +855,7 @@ def call_gemini(
             max_output_tokens=max_output_tokens,
             timeout=max(timeout, 75),
             required_keys=required_keys,
+            validator=validator,
         )
     raise gemini_err
 
@@ -1242,7 +1251,7 @@ Return STRICT JSON with keys:
 - "tags": list of 6-10 relevant tags
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
 - "first_comment": short punchy choice/what-would-you-do question for viewers
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA)
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA). MUST be 250-360 spoken words (hard minimum 220 words; maximum 420 words; do NOT write a short ~150-word draft—include full escalation beats and reactions so the story naturally reaches 250+ words).
 - "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
 - "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "tone": str, "hook_formula": str}}
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
@@ -2088,6 +2097,13 @@ def main() -> int:
                 max_output_tokens=8192,
                 timeout=55,
                 required_keys=("title", "opening_hook", "narration_plain", "narration_directed"),
+                validator=(
+                    lambda ep: validate_daily_short_script(
+                        str(ep.get("narration_plain", "")),
+                        str(ep.get("narration_directed", "")),
+                        track,
+                    )
+                ) if args.mode != "longform" else None,
             )
             episode = _parse_json_object(
                 raw,
