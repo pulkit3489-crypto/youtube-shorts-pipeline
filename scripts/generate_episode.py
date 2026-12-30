@@ -675,11 +675,38 @@ def _post_gemini(
 
 
 OPENROUTER_DEFAULT_MODELS = (
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "google/gemma-3-27b-it:free",
-    "deepseek/deepseek-chat-v3-0324:free",
-    "openrouter/auto",
+    "openrouter/free",
+    "google/gemma-4-31b-it:free",
+    "z-ai/glm-5.3:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
 )
+
+
+def discover_openrouter_free_models(limit: int = 10) -> list[str]:
+    """Fetch currently available :free text models from OpenRouter so retired slugs don't break fallback."""
+    try:
+        req = urllib.request.Request(
+            "https://openrouter.ai/api/v1/models",
+            headers={"User-Agent": "wiggy-kiwi-pipeline/1.0"},
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        found: list[tuple[int, str]] = []
+        for m in data.get("data", []):
+            mid = str(m.get("id", "")).strip()
+            if not mid.endswith(":free"):
+                continue
+            low = mid.lower()
+            if any(skip in low for skip in ("vl:", "omni", "audio", "image", "lyria", "embed", "toolcall")):
+                continue
+            ctx = int(m.get("context_length") or 0)
+            found.append((ctx, mid))
+        found.sort(reverse=True)
+        return [mid for _, mid in found[:limit]]
+    except Exception:
+        return []
 
 
 def _get_openrouter_api_key() -> str:
@@ -740,7 +767,8 @@ def call_openrouter(
     if not api_key:
         raise RuntimeError("Missing OPENROUTER_API_KEY / OPENROUTERAPIKEY environment variable.")
     env_model = os.environ.get("OPENROUTER_MODEL", "").strip()
-    candidates = [c for c in [model, env_model, *OPENROUTER_DEFAULT_MODELS] if c]
+    discovered_free = discover_openrouter_free_models()
+    candidates = [c for c in [model, env_model, *OPENROUTER_DEFAULT_MODELS, *discovered_free] if c]
     tried: list[str] = []
     last_err: Exception | None = None
     for candidate in candidates:

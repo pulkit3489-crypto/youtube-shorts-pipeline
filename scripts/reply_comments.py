@@ -66,9 +66,12 @@ def _http_error_info(err) -> tuple[int | None, str]:
 
 
 OPENROUTER_DEFAULT_MODELS = (
-    "meta-llama/llama-3.3-70b-instruct:free",
-    "google/gemma-3-27b-it:free",
-    "openrouter/auto",
+    "openrouter/free",
+    "google/gemma-4-31b-it:free",
+    "z-ai/glm-5.3:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
 )
 
 
