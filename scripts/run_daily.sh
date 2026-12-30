@@ -117,12 +117,16 @@ fi
 # Add low-level, deterministic foley from the script's per-shot sound design.
 if [[ -s "$MIX_WAV" && -s "$EP_DIR/src/words.json" ]]; then
   SFX_MIX="$EP_DIR/public/mix_with_scene_sfx.wav"
-  python3 -u "$ROOT_DIR/scripts/mix_scene_sfx.py" \
+  if python3 -u "$ROOT_DIR/scripts/mix_scene_sfx.py" \
     --episode-json "$BUILD_DIR/episode.json" \
     --words-json "$EP_DIR/src/words.json" \
     --input "$MIX_WAV" \
-    --output "$SFX_MIX"
-  mv "$SFX_MIX" "$MIX_WAV"
+    --output "$SFX_MIX" && [[ -s "$SFX_MIX" ]]; then
+    mv "$SFX_MIX" "$MIX_WAV"
+  else
+    rm -f "$SFX_MIX"
+    echo "WARN: Scene SFX mix failed; keeping clean Edge TTS mix."
+  fi
 fi
 
 echo "==> [3/5] Building SRT closed captions from synced words.json"
@@ -173,7 +177,7 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   )
   ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
     -vf "scale=1080:1920:flags=lanczos,unsharp=3:3:0.35:3:3:0.0" -r 30 \
-    -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p \
+    -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p \
     -movflags +faststart \
     -c:a copy "$OUT_MP4"
   rm -f "$RAW_MP4"

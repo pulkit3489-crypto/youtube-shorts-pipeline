@@ -225,9 +225,9 @@ def main() -> int:
                 "isDraft": False,
             }
         }
-        cap_media = MediaFileUpload(args.srt, mimetype="application/x-subrip")
         for cap_attempt in range(1, 4):
             try:
+                cap_media = MediaFileUpload(args.srt, mimetype="application/x-subrip")
                 yt.captions().insert(part="snippet", body=cap_body, media_body=cap_media).execute()
                 print(f"Uploaded captions: {args.srt}")
                 break
