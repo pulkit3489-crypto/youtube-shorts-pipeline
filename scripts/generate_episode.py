@@ -552,7 +552,7 @@ def discover_flash_model(api_key: str) -> list[str]:
         methods = m.get("supportedGenerationMethods", [])
         if "generateContent" not in methods or "flash" not in name.lower():
             continue
-        if any(skip in name.lower() for skip in ("image", "tts", "audio", "embedding", "exp", "preview")):
+        if any(skip in name.lower() for skip in ("image", "tts", "audio", "embedding", "exp", "preview", "omni")):
             continue
         candidates.append(name)
     if not candidates:
@@ -560,7 +560,7 @@ def discover_flash_model(api_key: str) -> list[str]:
             m.get("name", "").replace("models/", "")
             for m in data.get("models", [])
             if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m.get("name", "").lower()
-            and not any(skip in m["name"].lower() for skip in ("image", "tts", "audio", "embedding"))
+            and not any(skip in m["name"].lower() for skip in ("image", "tts", "audio", "embedding", "omni"))
         ]
     # Prefer stable flash models first, then flash-lite as a separate-quota backup
     candidates.sort(key=lambda n: ("lite" in n.lower(), n), reverse=False)
@@ -633,9 +633,8 @@ def _post_gemini(
             req,
             timeout=timeout,
             retries=3,
-            # Retry 429 briefly (honouring Retry-After), then let call_gemini
-            # move to another available model if this model's quota is exhausted.
-            retryable_statuses={408, 409, 425, 429, 500, 502, 503, 504},
+            # Exclude 429 so per-model quota exhaustion switches immediately to the next model.
+            retryable_statuses={408, 409, 425, 500, 502, 503, 504},
         )
         try:
             parts = data["candidates"][0]["content"]["parts"]
@@ -666,7 +665,7 @@ def call_gemini(
         raise RuntimeError("Missing GEMINI_API_KEY environment variable.")
     tried = []
     discovered = discover_flash_model(api_key)
-    candidates = [c for c in [*discovered, model, "gemini-flash-latest"] if c]
+    candidates = [c for c in [model, *discovered, "gemini-flash-latest"] if c]
     last_err = None
     for candidate in candidates:
         if candidate in tried:
