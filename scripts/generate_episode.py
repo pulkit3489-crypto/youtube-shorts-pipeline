@@ -972,6 +972,18 @@ TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 - No greetings, introductory framing, definitions, or backstory before the hook. Reveal context after the hook.
 - **Pacing target:** after the first conflict, add a new consequence, action, clue, reaction, or reversal every 2-3 seconds. Cut exposition that does not change what the viewer understands or expects.
 
+# STORY QUALITY GATE — WRITE A STORY, NOT A CHECKLIST
+- Before drafting, silently invent three genuinely different rule premises and choose the strongest by originality, visual clarity, emotional stakes, and a payoff that can be understood instantly. Do not output the discarded ideas.
+- Build one causal chain: rule → character goal → first mistake → escalating cost → overlooked clue → difficult choice → consequence. Every beat must cause the next; remove events that could be rearranged without changing the story.
+- Give Kiggy a concrete personal objective and a relationship at risk. The rival must pursue a believable opposing objective, not merely mock Kiggy. The authority must enforce or challenge the rule for a reason that affects the outcome.
+- Make the rule demonstrable in a single visible action. State its boundary and price clearly; never rely on unexplained magic, vague "the town punished him" narration, or a twist that changes the rule retroactively.
+- Make the three escalation beats structurally different: (1) a reasonable attempt fails for a visible reason, (2) a workaround creates a worse cost, (3) a new piece of evidence closes the obvious escape route. Do not repeat the same failure with different props.
+- The solution must be prepared by an earlier clue. Kiggy should actively choose it, and the choice should carry a cost, risk, or emotional trade-off. The ending must show the consequence rather than explain the moral.
+- Keep dialogue character-specific and short. Avoid generic lines such as "What's happening?", "We have to stop this", and "I have an idea" unless the line is made specific by the immediate action.
+- Read the narration aloud mentally: use plain conversational English, concrete nouns, active verbs, and varied sentence lengths. Replace abstract exposition with something a viewer can picture.
+- Do not pad to reach the word target. If the causal story cannot sustain the required length, reject the premise and invent a stronger one.
+- Final self-review: can a viewer explain the rule, the danger, Kiggy's mistake, the hidden clue, and why the solution works after one watch? If not, rewrite before returning JSON.
+
 # DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
 {style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
 
