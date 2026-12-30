@@ -733,6 +733,7 @@ def call_openrouter(
     model: str = "",
     max_output_tokens: int = 8192,
     timeout: int = 75,
+    required_keys: tuple[str, ...] = (),
 ) -> str:
     api_key = _get_openrouter_api_key()
     if not api_key:
@@ -747,7 +748,7 @@ def call_openrouter(
         tried.append(candidate)
         print(f"Trying OpenRouter backup model: {candidate}", file=sys.stderr)
         try:
-            return _post_openrouter(
+            text = _post_openrouter(
                 api_key,
                 candidate,
                 prompt,
@@ -755,11 +756,14 @@ def call_openrouter(
                 max_output_tokens=max_output_tokens,
                 use_json_format=True,
             )
+            if required_keys:
+                _parse_json_object(text, required_keys=required_keys)
+            return text
         except HTTPError as err:
             last_err = err
             if err.code == 400:
                 try:
-                    return _post_openrouter(
+                    text = _post_openrouter(
                         api_key,
                         candidate,
                         prompt,
@@ -767,6 +771,9 @@ def call_openrouter(
                         max_output_tokens=max_output_tokens,
                         use_json_format=False,
                     )
+                    if required_keys:
+                        _parse_json_object(text, required_keys=required_keys)
+                    return text
                 except Exception as retry_err:
                     last_err = retry_err
                     print(
@@ -780,7 +787,7 @@ def call_openrouter(
             raise
         except (TimeoutError, OSError, URLError, ValueError, KeyError, IndexError) as err:
             last_err = err
-            print(f"WARN: OpenRouter model '{candidate}' failed ({type(err).__name__}); switching model.", file=sys.stderr)
+            print(f"WARN: OpenRouter model '{candidate}' failed ({type(err).__name__}: {err}); switching model.", file=sys.stderr)
     raise RuntimeError(f"No working OpenRouter model found (tried: {tried}, last_err: {last_err}).")
 
 
@@ -802,6 +809,7 @@ def call_gemini(
     model: str = "",
     max_output_tokens: int = 8192,
     timeout: int = 55,
+    required_keys: tuple[str, ...] = (),
 ) -> str:
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     gemini_err: Exception | None = None
@@ -815,7 +823,10 @@ def call_gemini(
             tried.append(candidate)
             try:
                 print(f"Trying Gemini model: {candidate} (with bounded exponential-backoff retries)", file=sys.stderr)
-                return _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
+                text = _post_gemini(api_key, candidate, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
+                if required_keys:
+                    _parse_json_object(text, required_keys=required_keys)
+                return text
             except HTTPError as err:
                 gemini_err = err
                 if err.code in (404, 429, 500, 502, 503, 504):
@@ -824,7 +835,7 @@ def call_gemini(
                 raise
             except (TimeoutError, OSError, URLError, ValueError) as err:
                 gemini_err = err
-                print(f"WARN: Gemini model '{candidate}' failed ({type(err).__name__}); switching model.", file=sys.stderr)
+                print(f"WARN: Gemini model '{candidate}' failed ({type(err).__name__}: {err}); switching model.", file=sys.stderr)
         gemini_err = RuntimeError(f"No working Gemini generateContent model found (tried: {tried}, last_err: {gemini_err}).")
     else:
         gemini_err = RuntimeError("Missing GEMINI_API_KEY environment variable.")
@@ -835,6 +846,7 @@ def call_gemini(
             prompt,
             max_output_tokens=max_output_tokens,
             timeout=max(timeout, 75),
+            required_keys=required_keys,
         )
     raise gemini_err
 
@@ -2075,6 +2087,7 @@ def main() -> int:
                 model=model,
                 max_output_tokens=8192,
                 timeout=55,
+                required_keys=("title", "opening_hook", "narration_plain", "narration_directed"),
             )
             episode = _parse_json_object(
                 raw,
