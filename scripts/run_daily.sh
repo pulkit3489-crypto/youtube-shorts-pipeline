@@ -20,8 +20,8 @@ mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 echo "==> [1/5] Generating episode script & metadata (track=${TRACK:-auto})"
 GEN_ARGS=(--out-dir "$BUILD_DIR" --track "${TRACK:-auto}")
 if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
-if [[ -z "${GEMINI_API_KEY:-}" ]]; then
-  echo "ERROR: GEMINI_API_KEY is required for production script generation; refusing a dry-run/template upload." >&2
+if [[ -z "${GEMINI_API_KEY:-}" && -z "${OPENROUTER_API_KEY:-}" && -z "${OPENROUTERAPIKEY:-}" ]]; then
+  echo "ERROR: GEMINI_API_KEY or OPENROUTER_API_KEY is required for production script generation; refusing a dry-run/template upload." >&2
   exit 1
 fi
 python3 -u "$ROOT_DIR/scripts/generate_episode.py" "${GEN_ARGS[@]}"

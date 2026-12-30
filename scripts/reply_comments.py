@@ -65,12 +65,70 @@ def _http_error_info(err) -> tuple[int | None, str]:
     return status, f"{reason} {raw_content}"
 
 
+OPENROUTER_DEFAULT_MODELS = (
+    "meta-llama/llama-3.3-70b-instruct:free",
+    "google/gemma-3-27b-it:free",
+    "openrouter/auto",
+)
+
+
+def _get_openrouter_api_key() -> str:
+    return (
+        os.environ.get("OPENROUTER_API_KEY", "").strip()
+        or os.environ.get("OPENROUTERAPIKEY", "").strip()
+    )
+
+
+def _draft_reply_openrouter(prompt: str) -> str:
+    from urllib.error import HTTPError, URLError
+
+    api_key = _get_openrouter_api_key()
+    if not api_key:
+        return ""
+    env_model = os.environ.get("OPENROUTER_MODEL", "").strip()
+    candidates = [c for c in (env_model, *OPENROUTER_DEFAULT_MODELS) if c]
+    tried: list[str] = []
+    for model in candidates:
+        if model in tried:
+            continue
+        tried.append(model)
+        payload = {
+            "model": model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.6,
+            "max_tokens": 80,
+        }
+        req = urllib.request.Request(
+            "https://openrouter.ai/api/v1/chat/completions",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://github.com/pulkit3489-crypto/youtube-shorts-pipeline",
+                "X-Title": "Wiggy Kiwi Comment Replies",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            text = str(data["choices"][0]["message"]["content"] or "").strip().strip('"')
+            if text:
+                return text
+        except HTTPError as err:
+            print(f"WARN: OpenRouter reply model '{model}' returned HTTP {err.code}; switching model.")
+            if err.code in (402, 404, 429, 500, 502, 503, 504):
+                continue
+            return ""
+        except (TimeoutError, URLError, OSError, KeyError, IndexError, ValueError) as err:
+            print(f"WARN: OpenRouter reply draft failed ({type(err).__name__}: {err}); switching model.")
+    return ""
+
+
 def draft_reply_gemini(video_title: str, comment_text: str) -> str:
     from urllib.error import HTTPError, URLError
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("Missing GEMINI_API_KEY.")
     preferred = os.environ.get("GEMINI_MODEL", "").strip()
     prompt = (
         "Write one short, friendly, natural YouTube reply (max 20 words, no hashtags, "
@@ -84,61 +142,62 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
         "generationConfig": {"temperature": 0.6, "maxOutputTokens": 80},
     }
     candidates = [c for c in (preferred, "gemini-flash-latest") if c]
-    for i in range(len(candidates) + 1):
-        if i == len(candidates):
-            try:
-                with urllib.request.urlopen(
-                    f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=30
-                ) as resp:
-                    models = json.loads(resp.read().decode("utf-8")).get("models", [])
-                found = sorted(
-                    [
-                        m["name"].replace("models/", "")
-                        for m in models
-                        if "generateContent" in m.get("supportedGenerationMethods", [])
-                        and "flash" in m.get("name", "").lower()
-                        and not any(s in m["name"].lower() for s in ("image", "tts", "audio", "embedding", "lite", "exp", "preview"))
-                    ],
-                    reverse=True,
-                )
-                if found and found[0] not in candidates:
-                    candidates.append(found[0])
-                else:
+    if api_key:
+        for i in range(len(candidates) + 1):
+            if i == len(candidates):
+                try:
+                    with urllib.request.urlopen(
+                        f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=30
+                    ) as resp:
+                        models = json.loads(resp.read().decode("utf-8")).get("models", [])
+                    found = sorted(
+                        [
+                            m["name"].replace("models/", "")
+                            for m in models
+                            if "generateContent" in m.get("supportedGenerationMethods", [])
+                            and "flash" in m.get("name", "").lower()
+                            and not any(s in m["name"].lower() for s in ("image", "tts", "audio", "embedding", "lite", "exp", "preview"))
+                        ],
+                        reverse=True,
+                    )
+                    if found and found[0] not in candidates:
+                        candidates.append(found[0])
+                    else:
+                        break
+                except Exception:
                     break
-            except Exception:
-                break
-        model = candidates[i]
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model}:generateContent?key={api_key}"
-        )
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        for attempt in range(2):
-            try:
-                with urllib.request.urlopen(req, timeout=45) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
-            except HTTPError as err:
-                if err.code in (404, 429):
-                    print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; switching model.")
+            model = candidates[i]
+            url = (
+                f"https://generativelanguage.googleapis.com/v1beta/models/"
+                f"{model}:generateContent?key={api_key}"
+            )
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            for attempt in range(2):
+                try:
+                    with urllib.request.urlopen(req, timeout=45) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                    return data["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"')
+                except HTTPError as err:
+                    if err.code in (404, 429):
+                        print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; switching model.")
+                        break
+                    if err.code in (500, 502, 503, 504) and attempt == 0:
+                        time.sleep(3)
+                        continue
+                    print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; switching to backup if configured.")
                     break
-                if err.code in (500, 502, 503, 504) and attempt == 0:
-                    time.sleep(3)
-                    continue
-                print(f"WARN: Gemini model '{model}' returned HTTP {err.code}; skipping.")
-                return ""
-            except (TimeoutError, URLError, OSError, KeyError, IndexError, ValueError) as err:
-                if attempt == 0 and isinstance(err, (TimeoutError, URLError, OSError)):
-                    time.sleep(3)
-                    continue
-                print(f"WARN: Gemini draft failed ({type(err).__name__}: {err}); skipping.")
-                return ""
-    return ""
+                except (TimeoutError, URLError, OSError, KeyError, IndexError, ValueError) as err:
+                    if attempt == 0 and isinstance(err, (TimeoutError, URLError, OSError)):
+                        time.sleep(3)
+                        continue
+                    print(f"WARN: Gemini draft failed ({type(err).__name__}: {err}); switching to backup if configured.")
+                    break
+    return _draft_reply_openrouter(prompt)
 
 
 def parse_rfc3339(ts: str) -> dt.datetime:
@@ -190,8 +249,8 @@ def main() -> int:
         }, indent=2))
         return 0
 
-    if not os.environ.get("GEMINI_API_KEY", "").strip():
-        print("GEMINI_API_KEY missing; skipping automated comment replies.")
+    if not os.environ.get("GEMINI_API_KEY", "").strip() and not _get_openrouter_api_key():
+        print("GEMINI_API_KEY and OPENROUTER_API_KEY missing; skipping automated comment replies.")
         return 0
 
     from googleapiclient.errors import HttpError
