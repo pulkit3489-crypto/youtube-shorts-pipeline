@@ -141,32 +141,43 @@ def draft_reply_gemini(video_title: str, comment_text: str) -> str:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.6, "maxOutputTokens": 80},
     }
-    candidates = [c for c in (preferred, "gemini-flash-latest") if c]
+    gemini_defaults = (
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-3.1-flash-lite-preview",
+        "gemini-flash-latest",
+        "gemini-3.8-flash",
+        "gemini-3.7-flash",
+        "gemini-3.6-flash",
+        "gemini-3-flash-preview",
+    )
+    candidates = []
+    for c in (preferred, *gemini_defaults):
+        if c and c not in candidates:
+            candidates.append(c)
     if api_key:
-        for i in range(len(candidates) + 1):
-            if i == len(candidates):
-                try:
-                    with urllib.request.urlopen(
-                        f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=30
-                    ) as resp:
-                        models = json.loads(resp.read().decode("utf-8")).get("models", [])
-                    found = sorted(
-                        [
-                            m["name"].replace("models/", "")
-                            for m in models
-                            if "generateContent" in m.get("supportedGenerationMethods", [])
-                            and "flash" in m.get("name", "").lower()
-                            and not any(s in m["name"].lower() for s in ("image", "tts", "audio", "embedding", "lite", "exp", "preview"))
-                        ],
-                        reverse=True,
-                    )
-                    if found and found[0] not in candidates:
-                        candidates.append(found[0])
-                    else:
-                        break
-                except Exception:
-                    break
-            model = candidates[i]
+        try:
+            with urllib.request.urlopen(
+                f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}", timeout=30
+            ) as resp:
+                models = json.loads(resp.read().decode("utf-8")).get("models", [])
+            found = sorted(
+                [
+                    m["name"].replace("models/", "")
+                    for m in models
+                    if "generateContent" in m.get("supportedGenerationMethods", [])
+                    and "gemini" in m.get("name", "").lower()
+                    and not any(s in m["name"].lower() for s in ("image", "tts", "audio", "embedding", "omni"))
+                ],
+                reverse=True,
+            )
+            for name in found:
+                if name not in candidates:
+                    candidates.append(name)
+        except Exception:
+            pass
+        for model in candidates:
             url = (
                 f"https://generativelanguage.googleapis.com/v1beta/models/"
                 f"{model}:generateContent?key={api_key}"

@@ -583,11 +583,10 @@ def discover_flash_model(api_key: str) -> list[str]:
             if "generateContent" in m.get("supportedGenerationMethods", []) and "gemini" in m.get("name", "").lower()
             and not any(skip in m["name"].lower() for skip in ("image", "tts", "audio", "embedding", "omni"))
         ]
-    # Prefer stable flash models first, then flash-lite as a separate-quota backup
-    candidates.sort(key=lambda n: ("lite" in n.lower(), n), reverse=False)
+    # Prefer verified flash-lite and flash models; never drop flash-lite quotas with a tiny [:4] cap.
     stable = sorted([n for n in candidates if "lite" not in n.lower()], reverse=True)
     lites = sorted([n for n in candidates if "lite" in n.lower()], reverse=True)
-    return (stable + lites)[:4]
+    return (lites + stable)[:12]
 
 
 def _parse_json_object(raw: str, required_keys: tuple[str, ...] = ()) -> dict:
@@ -785,6 +784,19 @@ def call_openrouter(
     raise RuntimeError(f"No working OpenRouter model found (tried: {tried}, last_err: {last_err}).")
 
 
+GEMINI_DEFAULT_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.1-flash-lite",
+    "gemini-3.1-flash-lite-preview",
+    "gemini-flash-latest",
+    "gemini-3.8-flash",
+    "gemini-3.7-flash",
+    "gemini-3.6-flash",
+    "gemini-3-flash-preview",
+)
+
+
 def call_gemini(
     prompt: str,
     model: str = "",
@@ -796,7 +808,7 @@ def call_gemini(
     if api_key:
         tried = []
         discovered = discover_flash_model(api_key)
-        candidates = [c for c in [model, *discovered, "gemini-flash-latest"] if c]
+        candidates = [c for c in [model, *GEMINI_DEFAULT_MODELS, *discovered] if c]
         for candidate in candidates:
             if candidate in tried:
                 continue
