@@ -479,6 +479,27 @@ def valid_opening_hook(hook: str, narration: str, max_words: int = 12) -> bool:
     )
 
 
+
+def validate_daily_short_script(narration_plain: str, narration_directed: str, track: str) -> None:
+    """Reject under-length daily scripts before they can reach rendering/upload."""
+    clean = clean_narration_plain(narration_plain)
+    words = _spoken_words(clean)
+    minimum, maximum = (220, 420) if track == "weird_rules" else (145, 260)
+    if not minimum <= len(words) <= maximum:
+        raise ValueError(
+            f"Daily {track} script has {len(words)} spoken words; expected {minimum}-{maximum}. "
+            "Refusing to render an underwritten or overlong episode."
+        )
+    if "kiggy" not in clean.casefold():
+        raise ValueError("Daily script does not identify the locked Kiggy protagonist.")
+    if track == "weird_rules":
+        pauses = re.findall(r"\[pause\s+0\.4s\]", narration_directed or "", flags=re.IGNORECASE)
+        if len(pauses) != 1:
+            raise ValueError(
+                f"Weird Rules script must contain exactly one directed [pause 0.4s] beat; found {len(pauses)}."
+            )
+
+
 def build_fallback_hook(cast: list[dict], track: str) -> str:
     rival = cast[1]["name"]
     if track == "weird_rules":
@@ -1842,6 +1863,7 @@ def main() -> int:
         "hook_formula": topic.get("hook_formula", ""),
     }
 
+    template_fallback_used = False
     if args.mode == "longform":
         model = os.environ.get("GEMINI_MODEL", "").strip()
         episode = generate_longform_episode(
@@ -1946,7 +1968,8 @@ def main() -> int:
                 raise ValueError("Generated narration must begin with its exact opening_hook (12 words max).")
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
-            print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); using multi-beat story fallback.", file=sys.stderr)
+            template_fallback_used = True
+            print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); template fallback is not eligible for scheduled upload.", file=sys.stderr)
             fallback_story = build_story_fallback(topic, default_cast, track=track)
             episode = {
                 "id": topic["id"],
@@ -1972,6 +1995,18 @@ def main() -> int:
                 "honesty_note": default_honesty,
                 "topic": topic,
             }
+
+    if args.mode == "short" and not args.dry_run:
+        if template_fallback_used:
+            raise RuntimeError(
+                "Daily episode blocked: Gemini generation failed and only a generic template was available. "
+                "No render or YouTube upload will be produced from fallback narration."
+            )
+        validate_daily_short_script(
+            episode.get("narration_plain", ""),
+            episode.get("narration_directed", ""),
+            track,
+        )
 
     episode.setdefault("scene_assets", default_scene_assets)
     if args.mode == "short":
