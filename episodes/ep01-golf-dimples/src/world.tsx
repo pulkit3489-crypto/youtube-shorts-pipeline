@@ -1014,14 +1014,22 @@ const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
+const toStringList = (v: unknown): string[] =>
+  Array.isArray(v)
+    ? v.map((x) => (typeof x === 'string' ? x : String(x ?? ''))).filter(Boolean)
+    : typeof v === 'string' && v.trim()
+      ? [v.trim()]
+      : [];
+
 const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const spec = getShotAssetSpecifications(t)?.background;
+  const envMotion = toStringList(spec?.environmental_motion);
   const description = [
-    spec?.description, spec?.style, ...(spec?.architecture_and_landmarks ?? []),
-    ...(spec?.depth_layers_and_details ?? []), ...(spec?.environmental_motion ?? []),
-    ...(spec?.materials_and_textures ?? []),
+    spec?.description, spec?.style, ...toStringList(spec?.architecture_and_landmarks),
+    ...toStringList(spec?.depth_layers_and_details), ...envMotion,
+    ...toStringList(spec?.materials_and_textures),
   ].filter(Boolean).join(' ').toLowerCase();
-  const motionText = (spec?.environmental_motion ?? []).join(' ').toLowerCase();
+  const motionText = envMotion.join(' ').toLowerCase();
   const windStrength = /storm|strong gust|high wind/.test(motionText) ? 0.095 : /wind|breeze|sway/.test(motionText) ? 0.055 : 0.025;
   const grass = /grass|meadow|field|lawn|fairway|prairie|garden/.test(description);
   const road = /road|street|highway|motorway|race track/.test(description);
@@ -1029,7 +1037,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const smoke = /smoke|steam|chimney|exhaust|boiler/.test(description + ' ' + motionText);
   const n = shotNo(t);
   const base = sceneBaseForShot(t);
-  const colors = (spec?.dominant_colors ?? []).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim()));
+  const colors = toStringList(spec?.dominant_colors).filter((v) => /^#[0-9a-f]{6}$/i.test(v.trim()));
   const wall = colors[0] ?? '#68798A';
   const trim = colors[1] ?? '#C6A477';
   const accent = colors[2] ?? '#557C70';
@@ -1186,7 +1194,7 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
   return (
     <group position={base}>
       {extras.map((item, index) => {
-        const words = [item.name, item.asset_type, item.shape_and_details, item.geometry_and_construction, item.materials_and_textures?.join(' '), item.animation].filter(Boolean).join(' ').toLowerCase();
+        const words = [item.name, item.asset_type, item.shape_and_details, item.geometry_and_construction, toStringList(item.materials_and_textures).join(' '), item.animation].filter(Boolean).join(' ').toLowerCase();
         const glass = /glass|mirror|window|crystal|transparent/.test(words);
         const stone = /stone|rock|brick|concrete|masonry|clay/.test(words);
         const rubber = /rubber|tyre|tire|tread/.test(words);
