@@ -24,6 +24,13 @@ ASSET_PROMPT_RULES = (
 )
 
 
+REFERENCE_VIDEO_GUIDE_PATH = Path(__file__).resolve().parents[1] / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
+REFERENCE_VIDEO_STYLE = (
+    REFERENCE_VIDEO_GUIDE_PATH.read_text(encoding="utf-8")[:9000]
+    if REFERENCE_VIDEO_GUIDE_PATH.exists()
+    else "WARN: owner reference-video style guide is missing; use the existing scene-specific visual contract."
+)
+
 STYLE_LOCK = (
     "master-animated-shorts visual style: crisp ink-outlined 2.5D rounded-bean LitCard characters "
     "(draw.ts + rimcard.tsx + lightkit.tsx) inside richly textured, layered procedural 3D environments "
@@ -125,7 +132,7 @@ def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
     return " ".join(filter(None, [
         f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
         f"Asset type: {kind}.", " ".join(fields),
-        f"Shot animation: {motion}.", ASSET_PROMPT_RULES, STYLE_LOCK,
+        f"Shot animation: {motion}.", ASSET_PROMPT_RULES, STYLE_LOCK, "OWNER-SUPPLIED REFERENCE VIDEO DIRECTION (MANDATORY):", REFERENCE_VIDEO_STYLE,
     ]))
 
 
