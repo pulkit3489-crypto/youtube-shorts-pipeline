@@ -12,6 +12,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -96,6 +97,13 @@ def run_manifest(manifest_path: Path, output_dir: Path, workers: int | None = No
             results.append({"scene_id": sid, "ok": False, "errors": errors})
             failed = True
             continue
+        task_dir = output_dir / sid
+        layers_dir = task_dir / "layers"
+        layers_dir.mkdir(parents=True, exist_ok=True)
+        for layer in scene["layers"]:
+            source = (scene_root / str(layer["file"])).resolve()
+            shutil.copy2(source, layers_dir / source.name)
+            layer["file"] = source.name
         config = {
             "width": int(scene.get("width", 1080)),
             "height": int(scene.get("height", 1920)),
@@ -111,12 +119,12 @@ def run_manifest(manifest_path: Path, output_dir: Path, workers: int | None = No
             "crf": int(scene.get("crf", 20)),
             "preset": str(scene.get("preset", "veryfast")),
         }
-        cfg_path = output_dir / f"{sid}.scene_config.json"
+        cfg_path = task_dir / "scene_config.json"
         cfg_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
         try:
             renderer.render_from_config(cfg_path, workers=workers, quality="balanced")
-            video = output_dir / "output" / f"{sid}.mp4"
-            qa = output_dir / "qa" / "qa_video_keyframes.png"
+            video = task_dir / "output" / f"{sid}.mp4"
+            qa = task_dir / "qa" / "qa_video_keyframes.png"
             if not video.is_file() or video.stat().st_size == 0:
                 raise RuntimeError("renderer did not produce a non-empty MP4")
             if not qa.is_file() or qa.stat().st_size == 0:
