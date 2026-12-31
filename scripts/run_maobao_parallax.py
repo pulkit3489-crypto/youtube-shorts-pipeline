@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -122,6 +123,15 @@ def run_manifest(manifest_path: Path, output_dir: Path, workers: int | None = No
         cfg_path = task_dir / "scene_config.json"
         cfg_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
         try:
+            verify_cmd = [
+                sys.executable,
+                str(ROOT / "third_party" / "maobao_25d" / "scripts" / "verify_layers.py"),
+                "--task-dir", str(task_dir),
+            ]
+            verified = subprocess.run(verify_cmd, check=True, capture_output=True, text=True)
+            layer_report = json.loads(verified.stdout)
+            if not layer_report.get("ok", False):
+                raise RuntimeError(f"Maobao layer verification failed: {layer_report.get('verdict', 'FAIL')}")
             renderer.render_from_config(cfg_path, workers=workers, quality="balanced")
             video = task_dir / "output" / f"{sid}.mp4"
             qa = task_dir / "qa" / "qa_video_keyframes.png"
