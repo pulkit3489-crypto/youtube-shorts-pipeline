@@ -12,6 +12,18 @@ import json
 from pathlib import Path
 from typing import Any
 
+REFERENCE_AWARE_VISUAL_RULES = (
+    "Use the eight owner-supplied videos as creative references only; do not claim frame analysis unless decoded. "
+    "Preserve the approved stylized animated 2.5D/3D character treatment and spatial depth. Each shot needs a "
+    "story-specific environment with foreground, midground, far background, ground/sky or ceiling, two landmarks, "
+    "materials, texture scale and atmospheric perspective. Author lighting per shot: motivated key source/direction, "
+    "fill colour/intensity, rim/backlight, practical lights, shadow direction/softness, contrast and atmosphere. "
+    "Choose palette and colour temperature for the emotional beat; never reuse one global lighting preset. "
+    "Keep faces, hands and story-critical props readable. Specify camera angle and movement that reveals information. "
+    "Use physically motivated environmental motion only. Never copy reference footage, dialogue, characters, "
+    "shot sequences or exact compositions."
+)
+
 ASSET_PROMPT_RULES = (
     "Build a distinct, story-specific scene asset, never a generic reusable backdrop. "
     "Preserve stable asset identity, proportions, palette and material language across shots. "
@@ -133,12 +145,21 @@ def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
             text(item.get("condition_or_motion")), text(item.get("animation")),
         ]
     kit_ref = recommend_three_live_kit(kind, " ".join(fields))
+    scene_direction = " ".join(filter(None, [
+        text(shot.get("environment")), text(shot.get("environment_description")),
+        text(shot.get("lighting")), text(shot.get("lighting_design")),
+        text(shot.get("color_palette")), text(shot.get("atmosphere")),
+        text(shot.get("camera_lighting_notes")),
+    ]))
     return " ".join(filter(None, [
         f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
         f"Asset type: {kind}.", " ".join(fields),
-        f"Shot animation: {motion}.", "Use these owner-supplied MP4s as creative references when available: " + ", ".join(REFERENCE_VIDEO_FILES) + ". Do not copy their footage or exact compositions.", ASSET_PROMPT_RULES, STYLE_LOCK, "OWNER-SUPPLIED REFERENCE VIDEO DIRECTION (MANDATORY):", REFERENCE_VIDEO_STYLE,
+        f"Shot-specific environment, lighting and palette: {scene_direction}.",
+        f"Shot animation: {motion}.",
+        "Owner reference set: " + ", ".join(REFERENCE_VIDEO_FILES) + ". Paths are creative references only; never reuse footage or exact compositions.",
+        REFERENCE_AWARE_VISUAL_RULES, ASSET_PROMPT_RULES, STYLE_LOCK,
+        "OWNER-SUPPLIED REFERENCE VIDEO DIRECTION (MANDATORY):", REFERENCE_VIDEO_STYLE,
     ]))
-
 
 def build_plan(ep: dict) -> dict:
     title = text(ep.get("title")) or "Untitled episode"
