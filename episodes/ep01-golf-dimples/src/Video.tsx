@@ -13,18 +13,27 @@ const inter = loadInter('normal', { weights: ['700', '900'], subsets: ['latin'] 
 // one word at a time, just below the middle
 const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t, stroke = '#000', accent = '#fff' }) => {
   const W = words as { w: string; s: number; e: number }[];
-  // Group narration into short readable phrases. End a group at punctuation or four words.
+  // Keep captions in short, scan-friendly phrase groups. Break on punctuation,
+  // three words, or a 25-character visual width budget to prevent long-line clutter.
   const groups: { start: number; end: number; words: string[]; index: number }[] = [];
   let current: string[] = [];
   let groupStart = 0;
   let groupEnd = 0;
   for (let k = 0; k < W.length; k++) {
     if (current.length === 0) groupStart = W[k].s;
-    current.push(W[k].w.replace(/["“”]/g, '').replace(/[.,!?:;]+$/, ''));
-    groupEnd = W[k].e;
+    const cleanWord = W[k].w.replace(/["“”]/g, '').replace(/[.,!?:;]+$/, '');
+    const candidate = [...current, cleanWord];
     const punctuation = /[.!?]["”']?$/.test(W[k].w);
-    if (current.length >= 4 || punctuation || k === W.length - 1) {
-      groups.push({ start: groupStart, end: groupEnd + 0.08, words: current, index: groups.length });
+    const exceedsWidth = current.length > 0 && candidate.join(' ').length > 25;
+    if (exceedsWidth) {
+      groups.push({ start: groupStart, end: groupEnd + 0.12, words: current, index: groups.length });
+      current = [];
+      groupStart = W[k].s;
+    }
+    current.push(cleanWord);
+    groupEnd = W[k].e;
+    if (current.length >= 3 || punctuation || k === W.length - 1) {
+      groups.push({ start: groupStart, end: groupEnd + 0.12, words: current, index: groups.length });
       current = [];
     }
   }
@@ -43,12 +52,12 @@ const Captions: React.FC<{ t: number; stroke?: string; accent?: string }> = ({ t
   const pop = 1 + c3 * Math.pow(rawPop - 1, 3) + c1 * Math.pow(rawPop - 1, 2);
   const textColor = group.index % 4 === 0 ? accent : '#fff';
   return (
-    <div style={{ position: 'absolute', left: 64, right: 64, top: 1120, textAlign: 'center' }}>
+    <div style={{ position: 'absolute', left: 84, right: 84, top: 1160, textAlign: 'center' }}>
       <span style={{
         display: 'inline-block', transform: 'scale(' + (0.90 + 0.10 * pop) + ')',
-        maxWidth: 950, fontFamily: inter.fontFamily, fontWeight: 900,
-        fontSize: 62, lineHeight: 1.12, color: textColor,
-        WebkitTextStroke: '9px ' + stroke, paintOrder: 'stroke fill',
+        maxWidth: 900, fontFamily: inter.fontFamily, fontWeight: 900,
+        fontSize: 58, lineHeight: 1.08, color: textColor,
+        WebkitTextStroke: '7px ' + stroke, paintOrder: 'stroke fill',
         textShadow: '0 4px 12px rgba(0,0,0,0.5)',
       }}>{group.words.join(' ')}</span>
     </div>
