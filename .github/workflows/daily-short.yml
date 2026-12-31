@@ -91,7 +91,7 @@ jobs:
           bash -n scripts/run_daily.sh
 
       - name: Run growth pipeline unit tests
-        run: python3 -m unittest tests/test_growth_pipeline.py -v
+        run: python3 -m unittest tests/test_growth_pipeline.py tests/test_maobao_parallax.py -v
 
       - name: Dry-run episode generation
         run: |
