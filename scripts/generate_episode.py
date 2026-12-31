@@ -778,10 +778,10 @@ def call_openrouter(
         "z-ai/glm-5.3:free",
         "google/gemma-4-26b-a4b-it:free",
         "nvidia/nemotron-3.5-lightning:free",
-        "z-ai/glm-latest:free",
+        "~z-ai/glm-latest:free",
         "prime-intellect/intellect-4:free",
         "particle-ai/particle-1:free",
-        "recursive/flint-latest:free",
+        "~recursive/flint-latest:free",
         "recursive/flint-v1.1:free",
     )
     discovered_free = discover_openrouter_free_models(limit=12)
