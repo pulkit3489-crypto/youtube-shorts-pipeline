@@ -2072,6 +2072,16 @@ def main() -> int:
         if skill_path.exists():
             production_skill_parts.append(skill_path.read_text(encoding="utf-8")[:2600])
     production_skill_text = "\n\n".join(production_skill_parts)
+    # Owner-supplied reference-video style guide is mandatory for both story tracks.
+    reference_guide_path = ROOT / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
+    if reference_guide_path.exists():
+        production_skill_parts.append(
+            "# OWNER-SUPPLIED REFERENCE VIDEO STYLE GUIDE (MANDATORY)\n"
+            + reference_guide_path.read_text(encoding="utf-8")[:9000]
+        )
+    else:
+        print("WARN: reference-video style guide missing; using built-in visual contracts only.", file=sys.stderr)
+    production_skill_text = "\n\n".join(production_skill_parts)
 
     base_slot = get_rotation_slot()
     track = choose_track(args.track, args.episode_id, physics_topics, weird_topics, base_slot)
