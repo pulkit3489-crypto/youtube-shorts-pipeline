@@ -33,7 +33,7 @@ jobs:
           fetch-depth: 1
           lfs: false
 
-      # Cache LFS objects so scheduled runs do not repeatedly download ~97 MiB.
+      # Cache LFS objects so scheduled runs do not repeatedly download ~107 MiB.
       - name: Restore reference-video LFS cache
         uses: actions/cache@v4
         with:
@@ -50,7 +50,7 @@ jobs:
           git lfs checkout
           if ! python3 - <<'PY'
           from pathlib import Path
-          files = [Path(f'references/videos/Ref-{i}.mp4') for i in range(1, 5)]
+          files = [Path(f'references/videos/{i}.mp4') for i in range(1, 9)]
           ok = all(p.is_file() and p.stat().st_size > 1024 and not p.read_bytes()[:80].startswith(b'version https://git-lfs.github.com/spec/v1') for p in files)
           raise SystemExit(0 if ok else 1)
           PY
