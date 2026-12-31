@@ -985,8 +985,23 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
         ("Run the decisive stress test", "worm's-eye low angle from the test side; short dolly-in with a clean cut to the contact point", "the mechanism compresses, flexes or redirects force; particles and secondary motion follow the contact", "6.5-9.0s", "rising tension, impact transient, debris or air rush"),
         ("Payoff and reaction", "wide three-quarter rear orbit rising to eye level; smooth pull-back reveals the complete set and character reactions", "the successful prop settles; Kiggy celebrates, rival reacts, authority changes expression", "9.0-12.0s", "release hit, warm musical resolve, crowd reaction"),
     ]
+    shot_worlds = [
+        ("impact reveal", "camera-near foreground framing from a real location-specific object; open midground around the hero prop; far landmarks remain visible above the horizon", "foreground edge detail, hero prop contact surface, distinct distant landmark silhouettes", "tight controlled push-in; no decorative signs or floating panels"),
+        ("failed attempt", "same location geography from a side-on angle; show the actual surface the rival stands on and the structure behind the mechanism", "foreground floor texture, midground rival and mechanism, far architecture with scale cues", "lateral track reveals the force path; keep the complete mechanism in frame"),
+        ("hidden mechanism", "overhead or steep three-quarter view that exposes the mechanism interior while retaining enough surrounding location to establish place", "near camera framing edge, exposed internal mechanism in midground, recognizable far-location anchor", "slow 20-degree orbit and focus attention on the working feature"),
+        ("stress test", "low test-side angle with a strong ground plane and visible contact point; preserve the same location's spatial orientation", "foreground contact debris, midground stress-test rig, distant structural silhouettes", "short dolly-in synchronized to compression and recoil"),
+        ("payoff", "wide three-quarter view that reconnects the hero prop, characters and the established location in one readable composition", "foreground environmental frame, full midground set, far skyline or landscape depth", "smooth pull-back; finish on a clean reaction and loop-friendly visual echo"),
+    ]
     shots = []
     for idx, (visual, camera, action, timing, sfx) in enumerate(shot_templates, start=1):
+        world_beat, depth_plan, landmarks, camera_rule = shot_worlds[idx - 1]
+        shot_bg = {
+            **base_bg,
+            "description": f"{base_bg['description']} Shot {idx} is the {world_beat} view of the SAME coherent {setting} location. Build visible foreground, midground and far-background geometry; this is not a flat backdrop.",
+            "depth_layers_and_details": [depth_plan, landmarks, f"Ground plane: {base_bg['materials_and_textures'][0]} with visible texture, bevelled edges and grounded contact shadows.", f"Camera composition: {camera_rule}"],
+            "architecture_and_landmarks": [f"Keep the same recognizable {setting} landmarks and spatial geography across adjacent shots; change only the camera-visible side and framing.", "Show at least two location-specific structures with real scale cues; no generic cubes or floating signage."],
+            "environmental_motion": [*base_bg["environmental_motion"], "Animate only motivated environmental elements visible from this camera angle; water, foliage, cloth or machinery must have a clear physical cause and subtle bounded motion."],
+        }
         chars = [character({"role": "hero", "name": "Kiggy"}, "Kiggy")]
         if idx in (1, 2, 4, 5):
             chars.append(character(rival, "Rival"))
@@ -1048,7 +1063,7 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
                 }
             ]},
             "sound_design": {"ambience": f"subtle {setting} room tone", "foley": [sfx], "impact_sfx": [sfx], "music_change": "build tension into a short payoff accent"},
-            "asset_specifications": {"background": base_bg, "characters": chars, "objects": [obj]},
+            "asset_specifications": {"background": shot_bg, "characters": chars, "objects": [obj]},
         })
     return shots
 
@@ -1091,6 +1106,27 @@ def enrich_shots_with_fallback(
         for key in ("background", "characters", "objects"):
             if not spec.get(key):
                 spec[key] = base_spec[key]
+        # Complete weak background briefs with renderer-readable, shot-specific layers.
+        bg = spec.get("background")
+        fallback_bg = base_spec["background"]
+        if not isinstance(bg, dict):
+            bg = dict(fallback_bg)
+        else:
+            bg = dict(bg)
+            for field in ("description", "style", "lighting", "materials_and_textures", "dominant_colors"):
+                if not bg.get(field):
+                    bg[field] = fallback_bg[field]
+            for field in ("depth_layers_and_details", "architecture_and_landmarks", "environmental_motion"):
+                authored = bg.get(field) if isinstance(bg.get(field), list) else []
+                if len(authored) < 2:
+                    bg[field] = [*authored, *fallback_bg[field]][:4]
+        spec["background"] = bg
+        # Every character needs an actionable, readable pose and a grounded articulated rig.
+        for char in spec.get("characters") or []:
+            if isinstance(char, dict):
+                char.setdefault("pose_and_expression", "Use a distinct, readable action pose tied to this shot's beat; show hands, face and body direction clearly.")
+                char.setdefault("screen_position", "Keep the full head, hands and feet inside the 9:16 safe frame; preserve clear separation from the hero prop.")
+                char.setdefault("rig_and_animation", "Articulate torso, head, shoulders, elbows, wrists, hips, knees and ankles; use anticipation, a clear action, follow-through and a grounded settle.")
         shot["asset_specifications"] = spec
         asset_count = shot.get("asset_count")
         actual_count = 1 + len(spec.get("characters") or []) + len(spec.get("objects") or [])
@@ -1240,6 +1276,11 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 - Use grounded contact shadows, ambient occlusion cues, material variation, bevels, edge wear, reflections where appropriate, and foreground/midground/background separation. Keep the ground material and colour appropriate to the actual location.
 - Environmental motion must be specific and subtle (wind direction and response, moving water, rotating machinery, drifting dust, flickering practical lights, passing vehicles); do not animate everything at once.
 - Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
+- **Renderer-action compatibility is mandatory:** write each animation beat with a named subject and concrete verbs the character rig can perform (point, reveal, expose, push, pull, lift, open, close, turn, carry, grip, recoil, flinch, stumble, jump, panic, gasp, react). Do not use abstract-only directions such as "understands", "realizes", "feels tension" or "the scene becomes dramatic".
+- **No repeated character posing:** Kiggy, rival and authority must each have a different role-specific pose in every shot; specify arm direction, body lean, head/eye target and facial reaction. Across five shots, show at least three distinct action families, not merely different facial expressions.
+- **No generic or repeated backgrounds:** write a camera-visible, location-specific foreground/midground/far-background plan for every shot. Keep physical geography coherent when the location is unchanged, but change visible depth layers and framing with the camera. Name at least two recognizable physical landmarks; do not substitute colour gradients, abstract blocks, text boards or random props.
+- **Asset completeness:** every narrated physical feature must appear on the correct prop in the correct shot. Give the hero prop a readable silhouette, real thickness, visible joints/fasteners and physically plausible contact; remove assets that do not support the current action.
+- **Visual acceptance target:** compose for an honest 8.5/10 or higher across character consistency, background depth/materials, composition, narration-to-scene match, captions and polish. Never game or bypass the QA gate; if a render is weak, correct the assets and render again.
 
 # DARK MINIMAL CINEMATIC DIRECTION — WEIRD RULES
 - Use a high-contrast moody visual language for this fictional track: deep slate-blue/charcoal shadows paired with crisp sky/horizon depth, one motivated warm practical light or soft key, cool colored shadows, and a single warm danger accent. Keep silhouettes readable and layered environments clearly visible—never pitch-black #09090D voids where backgrounds disappear. Keep the world stylized 2.5D/3D and consistent with the approved Kiggy LitCard model.
