@@ -24,6 +24,12 @@ out/
 *.mp4
 *.mov
 *.wav
+
+# Explicitly retain creative reference videos in Git LFS.
+!references/
+!references/videos/
+!references/videos/*.mp4
+
 *.tmp
 
 # OS / editor
