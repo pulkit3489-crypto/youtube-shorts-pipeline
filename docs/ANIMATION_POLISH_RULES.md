@@ -8,7 +8,7 @@ Only the rules that were **not** already in the pipeline, extracted from:
 1. **Cinematic Finishing Overlay (`episodes/ep01-golf-dimples/src/Video.tsx`):**
    - Soft radial vignette framing the center action
    - Subtle drifting warm corner light leak (`screen` blend)
-   - Deterministic `3.8%` SVG film grain (`overlay` blend, cycles seed every 6 frames)
+   - Deterministic `4%` film grain using a cached `128×128` Canvas PNG noise tile shifted every frame (`frame % 6`) to avoid expensive per-frame CPU SVG `feTurbulence` filtering
    - Brief `0.12 s` horizontal cut whip-pan flash on shot transitions
 2. **Overshoot Caption Pop-In (`Video.tsx`):**
    - `back-out` cubic overshoot easing on phrase caption entrances instead of linear scaling

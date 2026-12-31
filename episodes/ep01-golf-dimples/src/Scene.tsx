@@ -23,7 +23,7 @@ const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTim
   scene.background = background ?? new THREE.Color(pal.fog);
   gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = pal.exp;
   gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
-  useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }, [gl, scene]);
+  useMemo(() => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); }, [gl, scene]);
   scene.environmentIntensity = 0.15;
   const c = camAt(t);
   const cam = camera as THREE.PerspectiveCamera;

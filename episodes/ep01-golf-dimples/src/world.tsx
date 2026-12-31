@@ -1058,19 +1058,29 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
         const x = i * 4.2 - 0.5;
         return (
           <group key={'asset-building-' + i} position={[x, 0, -13 - Math.abs(i) * 1.8]}>
+            <mesh position={[0, 0.14, 0]} receiveShadow>
+              <boxGeometry args={[w + 0.18, 0.28, 1.42]} />
+              <meshStandardMaterial color="#4A4E57" roughness={0.94} map={stoneMap} />
+            </mesh>
             <mesh position={[0, h / 2, 0]} castShadow receiveShadow>
               <boxGeometry args={[w, h, 1.25]} />
               <meshStandardMaterial color={wall} roughness={0.86} map={stoneMap} bumpMap={stoneMap} bumpScale={0.025} />
             </mesh>
-            {Array.from({ length: Math.max(2, Math.floor(h / 0.8)) }, (_, row) =>
+            {Array.from({ length: Math.max(2, Math.floor(h / 0.85)) }, (_, row) =>
               [-1, 0, 1].map((col) => (
-                <mesh key={row + '-' + col} position={[(col - 1) * w * 0.28, 0.55 + row * 0.68, 0.635]}>
-                  <boxGeometry args={[0.28, 0.34, 0.025]} />
-                  <meshStandardMaterial map={glassMap} color={trim} roughness={0.16} metalness={0.18} />
-                </mesh>
+                <group key={row + '-' + col} position={[col * w * 0.28, 0.65 + row * 0.72, 0.635]}>
+                  <mesh>
+                    <boxGeometry args={[0.34, 0.42, 0.03]} />
+                    <meshStandardMaterial color="#2D333D" roughness={0.62} metalness={0.25} />
+                  </mesh>
+                  <mesh position={[0, 0, 0.012]}>
+                    <boxGeometry args={[0.27, 0.35, 0.02]} />
+                    <meshStandardMaterial map={glassMap} color="#8ABBD6" roughness={0.14} metalness={0.22} />
+                  </mesh>
+                </group>
               ))
             )}
-            <mesh position={[0, h + 0.08, 0]}><boxGeometry args={[w + 0.16, 0.16, 1.38]} /><meshStandardMaterial map={metalMap} color={trim} roughness={0.5} metalness={0.35} /></mesh>
+            <mesh position={[0, h + 0.08, 0]}><boxGeometry args={[w + 0.18, 0.16, 1.4]} /><meshStandardMaterial map={metalMap} color={trim} roughness={0.5} metalness={0.35} /></mesh>
           </group>
         );
       })}
@@ -1104,12 +1114,6 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
           <mesh position={[0, 0, 0.1]}><boxGeometry args={[0.035, 2.1, 0.025]} /><meshStandardMaterial color={trim} metalness={0.55} roughness={0.38} /></mesh>
         </group>
       )}
-      {water && [0, 1, 2, 3, 4].map((i) => (
-        <mesh key={'asset-water-' + i} position={[(i - 2) * 1.8 + Math.sin(t * 0.7 + i) * 0.22, 0.08, -11 - (i % 2) * 0.9]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.5, 0.12 + (i % 2) * 0.06]} />
-          <meshBasicMaterial color="#B7E9F8" transparent opacity={0.35 + 0.12 * Math.sin(t * 1.3 + i)} />
-        </mesh>
-      ))}
       {/* Foreground grass responds to the set's wind; it frames rather than blocks the hero. */}
       {grass && Array.from({ length: 18 }, (_, i) => {
         const side = i % 2 === 0 ? -1 : 1;
@@ -1125,7 +1129,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
           </group>
         );
       })}
-      {/* A real water surface and moving highlight bands replace the old thin-line-only water cue. */}
+      {/* A single clean water surface with drifting specular highlight bands (no duplicate z-fighting strips). */}
       {water && (
         <group>
           <mesh position={[0, 0.045, -11.1]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -1184,13 +1188,21 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
 
 const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
   const spec = getShotAssetSpecifications(t);
-  const objects = spec?.objects ?? [];
-  const n = shotNo(t);
+  const objects = Array.isArray(spec?.objects) ? spec.objects : [];
   const base = sceneBaseForShot(t);
+  const bgPalette = toStringList(spec?.background?.dominant_colors)
+    .map((c) => c.trim())
+    .filter((c) => /^#[0-9a-f]{6}$/i.test(c));
   const customHero = objects.length > 0 && !inferHeroPropFromAssets(spec);
   // Known hero props use their bespoke model; unknown ones are generated from
-  // the first object's physical description instead of showing a wrong fallback.
-  const extras = objects.slice(customHero ? 0 : 1, 11);
+  // the first object's physical description. Cap extras to keep frames readable.
+  const extras = objects.slice(customHero ? 0 : 1, customHero ? 6 : 7);
+  const glassMap = useMemo(() => surfaceTex('glass'), []);
+  const stoneMap = useMemo(() => surfaceTex('stone'), []);
+  const rubberMap = useMemo(() => surfaceTex('rubber'), []);
+  const metalMap = useMemo(() => surfaceTex('metal'), []);
+  const paintMap = useMemo(() => surfaceTex('paint'), []);
+  const woodMap = useMemo(() => worldWoodMap(), []);
   return (
     <group position={base}>
       {extras.map((item, index) => {
@@ -1200,8 +1212,11 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
         const rubber = /rubber|tyre|tire|tread/.test(words);
         const wood = /wood|timber|plank|grain|board/.test(words);
         const metal = /metal|steel|iron|aluminium|aluminum|brass|copper|chain|gear|bolt/.test(words);
-        const metalMap = surfaceTex('metal');
-        const map = glass ? surfaceTex('glass') : stone ? surfaceTex('stone') : rubber ? surfaceTex('rubber') : wood ? worldWoodMap() : metal ? metalMap : surfaceTex('paint');
+        const map = glass ? glassMap : stone ? stoneMap : rubber ? rubberMap : wood ? woodMap : metal ? metalMap : paintMap;
+        const itemColors = toStringList(item.colors).map((c) => c.trim()).filter((c) => /^#[0-9a-f]{6}$/i.test(c));
+        const tint = itemColors[0]
+          ?? bgPalette[index % Math.max(1, bgPalette.length)]
+          ?? (glass ? '#9ED4EC' : stone ? '#A69D8F' : wood ? '#8E623F' : rubber ? '#32363E' : metal ? '#96A4B4' : '#B58963');
         const shape = /sphere|ball|orb|stone sphere/.test(words) ? 'sphere'
           : /torus|ring|wheel|gear|chain link/.test(words) ? 'torus'
           : /cylinder|pipe|rod|pole|shaft|barrel/.test(words) ? 'cylinder'
@@ -1211,66 +1226,81 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
         const side = /left|camera-left|screen-left/.test(String(item.scale_and_position || '').toLowerCase()) ? -1
           : /right|camera-right|screen-right/.test(String(item.scale_and_position || '').toLowerCase()) ? 1
           : (index % 2 === 0 ? -1 : 1);
-        const z = /foreground|front/.test(String(item.scale_and_position || '').toLowerCase()) ? -2.0
-          : /far background|distant|background/.test(String(item.scale_and_position || '').toLowerCase()) ? -7.0
-          : -1.15 - (index % 3) * 0.7;
-        const size = /large|giant|massive|oversized/.test(words) ? 0.72 : /tiny|small|miniature/.test(words) ? 0.28 : 0.44;
+        const z = /foreground|front/.test(String(item.scale_and_position || '').toLowerCase()) ? -2.2
+          : /far background|distant|background/.test(String(item.scale_and_position || '').toLowerCase()) ? -7.2
+          : -1.35 - (index % 3) * 0.85;
+        const size = /large|giant|massive|oversized/.test(words) ? 0.68 : /tiny|small|miniature/.test(words) ? 0.28 : 0.42;
         const animationText = String(item.animation || item.condition_or_motion || '').toLowerCase();
         const door = /door|gate|hatch|mirror panel|opening panel/.test(words);
+        const groundOffset = door ? size * 1.36
+          : shape === 'sphere' || shape === 'cone' ? size
+          : shape === 'torus' ? size * 0.9
+          : shape === 'rock' ? size * 0.72
+          : shape === 'cylinder' ? size * 0.32
+          : size * 0.6;
         const hingeRight = /right hinge|hinge on the right/.test(words);
         const handleRight = /right handle|handle on the right/.test(words) ? true : /left handle|handle on the left/.test(words) ? false : !hingeRight;
         const opensInward = /inward|inside/.test(words);
         const doorAngle = door && /open|swing|rotate/.test(animationText) ? Math.sin(t * 1.2 + index) * 0.42 * (opensInward ? -1 : 1) : 0;
         const animated = /spin|rotate|swing|pendulum|sway|roll|drift|float|move|open|close/.test(animationText);
-        const bob = animated ? Math.sin(t * 1.8 + index * 1.3) * 0.045 : 0;
+        const bob = animated && /float|hover|drift/.test(animationText) ? Math.sin(t * 1.8 + index * 1.3) * 0.045 + 0.06 : 0;
         const spin = /spin|rotate|wheel|gear/.test(words) && !door ? t * 0.42 : 0;
         const swing = /swing|pendulum|hang|chain/.test(words) && !door ? Math.sin(t * 1.45 + index) * 0.12 : 0;
+        const px = customHero && index === 0 ? 0.68 : side * (1.45 + Math.floor(index / 2) * 0.68);
+        const pz = customHero && index === 0 ? -0.35 : z;
         return (
-          <group key={item.asset_id || 'script-extra-' + index} position={customHero && index === 0 ? [0.68, 0.58 + bob, -0.35] : [side * (1.35 + (index % 2) * 0.55), size * 0.6 + bob, z]} rotation={[0, spin, swing]}>
-            {door ? (
-              <group>
-                {/* Framed door/panel with a real hinge pivot and a separate handle. */}
-                <mesh position={[0, 0, -size * 0.12]}><boxGeometry args={[size * 2.0, size * 2.72, size * 0.18]} /><meshStandardMaterial map={metalMap} color="#8B96A4" metalness={0.62} roughness={0.42} /></mesh>
-                <group position={[hingeRight ? size * 0.88 : -size * 0.88, 0, 0]} rotation={[0, doorAngle, 0]}>
-                  <mesh position={[hingeRight ? -size * 0.88 : size * 0.88, 0, 0]} castShadow receiveShadow>
-                    <boxGeometry args={[size * 1.76, size * 2.5, size * 0.13]} />
-                    <meshStandardMaterial map={map} bumpMap={glass || stone || wood || metal ? map : undefined} bumpScale={glass ? 0.002 : 0.035} color={glass ? "#A7DDF2" : "#B5BEC9"} roughness={glass ? 0.12 : stone ? 0.94 : 0.5} metalness={metal ? 0.62 : 0.08} transparent={glass} opacity={glass ? 0.76 : 1} />
-                  </mesh>
-                  <mesh position={[handleRight ? size * 0.42 : -size * 0.42, 0, size * 0.12]} castShadow>
-                    <sphereGeometry args={[size * 0.085, 12, 10]} />
-                    <meshStandardMaterial map={metalMap} color="#E0C58A" metalness={0.86} roughness={0.22} />
-                  </mesh>
-                  <mesh position={[handleRight ? size * 0.42 : -size * 0.42, 0, size * 0.2]} rotation={[Math.PI / 2, 0, 0]}>
-                    <cylinderGeometry args={[size * 0.035, size * 0.035, size * 0.18, 10]} />
-                    <meshStandardMaterial map={metalMap} color="#D2B57C" metalness={0.84} roughness={0.24} />
-                  </mesh>
-                  {[-0.82, 0, 0.82].map((y) => (
-                    <mesh key={y} position={[0, y * size, size * 0.1]}>
-                      <cylinderGeometry args={[size * 0.065, size * 0.065, size * 0.18, 10]} />
-                      <meshStandardMaterial map={metalMap} color="#697583" metalness={0.82} roughness={0.34} />
+          <group key={item.asset_id || 'script-extra-' + index} position={[px, 0, pz]}>
+            {/* Ground contact shadow disc so every extra prop reads firmly planted. */}
+            <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+              <circleGeometry args={[size * 0.95, 16]} />
+              <meshBasicMaterial color="#181326" transparent opacity={0.28} depthWrite={false} />
+            </mesh>
+            <group position={[0, groundOffset + bob, 0]} rotation={[0, spin, swing]}>
+              {door ? (
+                <group>
+                  {/* Framed door/panel with a real hinge pivot and a separate handle. */}
+                  <mesh position={[0, 0, -size * 0.12]}><boxGeometry args={[size * 2.0, size * 2.72, size * 0.18]} /><meshStandardMaterial map={metalMap} color="#5F6B79" metalness={0.58} roughness={0.44} /></mesh>
+                  <group position={[hingeRight ? size * 0.88 : -size * 0.88, 0, 0]} rotation={[0, doorAngle, 0]}>
+                    <mesh position={[hingeRight ? -size * 0.88 : size * 0.88, 0, 0]} castShadow receiveShadow>
+                      <boxGeometry args={[size * 1.76, size * 2.5, size * 0.13]} />
+                      <meshStandardMaterial map={map} bumpMap={glass || stone || wood || metal ? map : undefined} bumpScale={glass ? 0.002 : 0.035} color={tint} roughness={glass ? 0.12 : stone ? 0.94 : 0.52} metalness={metal ? 0.58 : 0.08} transparent={glass} opacity={glass ? 0.76 : 1} />
                     </mesh>
-                  ))}
+                    <mesh position={[handleRight ? size * 0.42 : -size * 0.42, 0, size * 0.12]} castShadow>
+                      <sphereGeometry args={[size * 0.085, 12, 10]} />
+                      <meshStandardMaterial map={metalMap} color="#E0C58A" metalness={0.86} roughness={0.22} />
+                    </mesh>
+                    <mesh position={[handleRight ? size * 0.42 : -size * 0.42, 0, size * 0.2]} rotation={[Math.PI / 2, 0, 0]}>
+                      <cylinderGeometry args={[size * 0.035, size * 0.035, size * 0.18, 10]} />
+                      <meshStandardMaterial map={metalMap} color="#D2B57C" metalness={0.84} roughness={0.24} />
+                    </mesh>
+                    {[-0.82, 0, 0.82].map((y) => (
+                      <mesh key={y} position={[0, y * size, size * 0.1]}>
+                        <cylinderGeometry args={[size * 0.065, size * 0.065, size * 0.18, 10]} />
+                        <meshStandardMaterial map={metalMap} color="#697583" metalness={0.82} roughness={0.34} />
+                      </mesh>
+                    ))}
+                  </group>
                 </group>
-              </group>
-            ) : shape === 'sphere' ? (
-              <mesh castShadow receiveShadow><sphereGeometry args={[size, 24, 18]} /><meshStandardMaterial map={map} bumpMap={stone || wood || rubber ? map : undefined} bumpScale={0.035} color={glass ? '#A7DDF2' : '#C4C9D0'} roughness={glass ? 0.12 : stone ? 0.94 : 0.62} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.74 : 1} /></mesh>
-            ) : shape === 'torus' ? (
-              <mesh castShadow><torusGeometry args={[size * 0.72, size * 0.18, 12, 24]} /><meshStandardMaterial map={map} bumpMap={metal || rubber ? map : undefined} bumpScale={0.02} color="#AEB8C4" roughness={rubber ? 0.92 : 0.4} metalness={metal ? 0.78 : 0.04} /></mesh>
-            ) : shape === 'cylinder' ? (
-              <mesh castShadow receiveShadow rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[size * 0.32, size * 0.32, size * 2.1, 18]} /><meshStandardMaterial map={map} bumpMap={map} bumpScale={0.025} color="#AAB2BC" roughness={stone ? 0.92 : 0.48} metalness={metal ? 0.72 : 0.05} /></mesh>
-            ) : shape === 'cone' ? (
-              <mesh castShadow receiveShadow><coneGeometry args={[size * 0.72, size * 2.0, 18]} /><meshStandardMaterial map={map} bumpMap={stone ? map : undefined} bumpScale={0.04} color="#B6B4AC" roughness={0.86} metalness={metal ? 0.55 : 0.02} /></mesh>
-            ) : shape === 'rock' ? (
-              <mesh castShadow receiveShadow rotation={[0.1 * index, 0.2 * index, 0]}><dodecahedronGeometry args={[size, 1]} /><meshStandardMaterial map={map} bumpMap={map} bumpScale={0.07} color="#AFA89A" roughness={0.98} /></mesh>
-            ) : (
-              <mesh castShadow receiveShadow><boxGeometry args={[size * 1.8, size * 1.2, size * 0.8]} /><meshStandardMaterial map={map} bumpMap={stone || wood || metal ? map : undefined} bumpScale={0.03} color={glass ? '#8DC5E0' : '#AEB7C2'} roughness={glass ? 0.12 : stone ? 0.95 : 0.58} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.68 : 1} /></mesh>
-            )}
-            {metal && [0, 1, 2, 3].map((bolt) => (
-              <mesh key={bolt} position={[(bolt % 2 ? 1 : -1) * size * 0.62, (bolt < 2 ? 1 : -1) * size * 0.36, size * 0.42]}>
-                <sphereGeometry args={[size * 0.045, 8, 6]} />
-                <meshStandardMaterial color="#DDE3EA" metalness={0.88} roughness={0.24} />
-              </mesh>
-            ))}
+              ) : shape === 'sphere' ? (
+                <mesh castShadow receiveShadow><sphereGeometry args={[size, 24, 18]} /><meshStandardMaterial map={map} bumpMap={stone || wood || rubber ? map : undefined} bumpScale={0.035} color={tint} roughness={glass ? 0.12 : stone ? 0.94 : 0.62} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.74 : 1} /></mesh>
+              ) : shape === 'torus' ? (
+                <mesh castShadow><torusGeometry args={[size * 0.72, size * 0.18, 12, 24]} /><meshStandardMaterial map={map} bumpMap={metal || rubber ? map : undefined} bumpScale={0.02} color={tint} roughness={rubber ? 0.92 : 0.4} metalness={metal ? 0.78 : 0.04} /></mesh>
+              ) : shape === 'cylinder' ? (
+                <mesh castShadow receiveShadow rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[size * 0.32, size * 0.32, size * 2.1, 18]} /><meshStandardMaterial map={map} bumpMap={map} bumpScale={0.025} color={tint} roughness={stone ? 0.92 : 0.48} metalness={metal ? 0.72 : 0.05} /></mesh>
+              ) : shape === 'cone' ? (
+                <mesh castShadow receiveShadow><coneGeometry args={[size * 0.72, size * 2.0, 18]} /><meshStandardMaterial map={map} bumpMap={stone ? map : undefined} bumpScale={0.04} color={tint} roughness={0.86} metalness={metal ? 0.55 : 0.02} /></mesh>
+              ) : shape === 'rock' ? (
+                <mesh castShadow receiveShadow rotation={[0.1 * index, 0.2 * index, 0]}><dodecahedronGeometry args={[size, 1]} /><meshStandardMaterial map={map} bumpMap={map} bumpScale={0.07} color={tint} roughness={0.98} /></mesh>
+              ) : (
+                <mesh castShadow receiveShadow><boxGeometry args={[size * 1.8, size * 1.2, size * 0.8]} /><meshStandardMaterial map={map} bumpMap={stone || wood || metal ? map : undefined} bumpScale={0.03} color={tint} roughness={glass ? 0.12 : stone ? 0.95 : 0.58} metalness={metal ? 0.68 : 0.04} transparent={glass} opacity={glass ? 0.68 : 1} /></mesh>
+              )}
+              {metal && !door && [0, 1, 2, 3].map((bolt) => (
+                <mesh key={bolt} position={[(bolt % 2 ? 1 : -1) * size * 0.62, (bolt < 2 ? 1 : -1) * size * 0.36, size * 0.42]}>
+                  <sphereGeometry args={[size * 0.045, 8, 6]} />
+                  <meshStandardMaterial color="#DDE3EA" metalness={0.88} roughness={0.24} />
+                </mesh>
+              ))}
+            </group>
           </group>
         );
       })}
