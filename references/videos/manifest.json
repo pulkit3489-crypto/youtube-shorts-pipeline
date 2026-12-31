@@ -1,0 +1,45 @@
+{
+  "purpose": "Owner-supplied creative references only; not source footage for reuse.",
+  "files": [
+    {
+      "path": "references/videos/Ref-1.mp4",
+      "bytes": 26745315,
+      "sha256": "7b31a8fdbd51d97dec2cba7676d6f589c1db2e6ee4d16e398d8c4e7c53d94ef0",
+      "duration_seconds": 64.925521,
+      "width": 576,
+      "height": 1024,
+      "fps": 30
+    },
+    {
+      "path": "references/videos/Ref-2.mp4",
+      "bytes": 26983339,
+      "sha256": "4425839ed35ac5568014502fc4b0ee45e31cb3c11f9a993e4a80bb3e58fe317c",
+      "duration_seconds": 65.250729,
+      "width": 576,
+      "height": 1024,
+      "fps": 30
+    },
+    {
+      "path": "references/videos/Ref-3.mp4",
+      "bytes": 24642552,
+      "sha256": "d11a29ec003a6a7cf7e264c6500c922e1e7e63a891eb0f4494724df671ddade7",
+      "duration_seconds": 59.513125,
+      "width": 576,
+      "height": 1024,
+      "fps": 30
+    },
+    {
+      "path": "references/videos/Ref-4.mp4",
+      "bytes": 25049835,
+      "sha256": "1e490773c494c0cfec35e9a5d084c909e25cec5100ca2a787ff5eddf37900dd2",
+      "duration_seconds": 60.581667,
+      "width": 576,
+      "height": 1024,
+      "fps": 30
+    }
+  ],
+  "total_bytes": 101421041,
+  "total_mib": 96.7,
+  "lfs_upload_status": "pending_local_git_lfs_push",
+  "note": "LFS pointer configuration is committed separately; binary objects must be uploaded with git lfs push from a Git LFS-capable client."
+}

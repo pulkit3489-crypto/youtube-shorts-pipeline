@@ -1,0 +1,2 @@
+# Keep owner-supplied video references out of normal Git blobs.
+references/videos/*.mp4 filter=lfs diff=lfs merge=lfs -text

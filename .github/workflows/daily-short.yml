@@ -31,6 +31,50 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 1
+          lfs: false
+
+      # Cache LFS objects so scheduled runs do not repeatedly download ~97 MiB.
+      - name: Restore reference-video LFS cache
+        uses: actions/cache@v4
+        with:
+          path: .git/lfs/objects
+          key: reference-video-lfs-v1-${{ hashFiles('references/videos/manifest.json', '.gitattributes') }}
+
+      - name: Fetch owner reference videos from Git LFS
+        run: |
+          if ! command -v git-lfs >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y git-lfs
+          fi
+          git lfs install
+          git lfs checkout
+          if ! python3 - <<'PY'
+          from pathlib import Path
+          files = [Path(f'references/videos/Ref-{i}.mp4') for i in range(1, 5)]
+          ok = all(p.is_file() and p.stat().st_size > 1024 and not p.read_bytes()[:80].startswith(b'version https://git-lfs.github.com/spec/v1') for p in files)
+          raise SystemExit(0 if ok else 1)
+          PY
+          then
+            if git lfs pull --include='references/videos/*.mp4'; then
+              git lfs checkout
+            else
+              echo '::warning::Reference MP4s are not yet available from Git LFS. The text style guide will still be applied.'
+            fi
+          fi
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          manifest = json.loads(Path('references/videos/manifest.json').read_text())
+          for item in manifest['files']:
+              p = Path(item['path'])
+              if not p.is_file() or p.read_bytes()[:80].startswith(b'version https://git-lfs.github.com/spec/v1'):
+                  print(f'WARN: LFS video not hydrated: {p}')
+                  continue
+              digest = hashlib.sha256(p.read_bytes()).hexdigest()
+              if digest != item['sha256']:
+                  raise SystemExit(f'Reference video checksum mismatch: {p}')
+              print(f'Verified reference video: {p}')
+          PY
 
       - uses: actions/setup-node@v7
         with:
