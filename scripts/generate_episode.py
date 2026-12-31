@@ -767,21 +767,65 @@ def call_openrouter(
     if not api_key:
         raise RuntimeError("Missing OPENROUTER_API_KEY / OPENROUTERAPIKEY environment variable.")
     env_model = os.environ.get("OPENROUTER_MODEL", "").strip()
-    discovered_free = discover_openrouter_free_models()
-    candidates = [c for c in [model, env_model, *OPENROUTER_DEFAULT_MODELS, *discovered_free] if c]
+
+    # Prefer the explicitly configured model, then the current free-text catalog.
+    # Models that failed in the 2026-12-31 trial are deliberately demoted: some
+    # returned 429/empty content and one returned incomplete episode JSON.
+    previously_unreliable = (
+        "openrouter/free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free",
+        "google/gemma-4-31b-it:free",
+        "z-ai/glm-5.3:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "nvidia/nemotron-3.5-lightning:free",
+        "z-ai/glm-latest:free",
+        "prime-intellect/intellect-4:free",
+        "particle-ai/particle-1:free",
+        "recursive/flint-latest:free",
+        "recursive/flint-v1.1:free",
+    )
+    discovered_free = discover_openrouter_free_models(limit=12)
+    candidates = []
+    for item in (model, env_model, *discovered_free, *OPENROUTER_DEFAULT_MODELS, *previously_unreliable):
+        item = str(item or "").strip()
+        if item and item not in candidates:
+            candidates.append(item)
+
+    # Keep the fallback bounded while allowing several free providers a chance.
+    # The full daily workflow has a 90-minute job limit; this reserves up to
+    # 15 minutes for OpenRouter after Gemini has exhausted its own model list.
+    try:
+        budget_seconds = int(os.environ.get("OPENROUTER_FALLBACK_BUDGET_SECONDS", "900"))
+    except ValueError:
+        budget_seconds = 900
+    budget_seconds = max(60, min(budget_seconds, 900))
+    try:
+        max_attempts = int(os.environ.get("OPENROUTER_MAX_MODEL_ATTEMPTS", "12"))
+    except ValueError:
+        max_attempts = 12
+    max_attempts = max(1, min(max_attempts, 16))
+    deadline = time.monotonic() + budget_seconds
     tried: list[str] = []
     last_err: Exception | None = None
-    for candidate in candidates:
-        if candidate in tried:
-            continue
+
+    for candidate in candidates[:max_attempts]:
+        remaining = deadline - time.monotonic()
+        if remaining < 10:
+            print("WARN: OpenRouter fallback time budget exhausted; stopping model attempts.", file=sys.stderr)
+            break
         tried.append(candidate)
-        print(f"Trying OpenRouter backup model: {candidate}", file=sys.stderr)
+        request_timeout = max(10, min(timeout, 90, int(remaining)))
+        print(
+            f"Trying OpenRouter backup model: {candidate} "
+            f"(attempt {len(tried)}/{min(len(candidates), max_attempts)}, timeout={request_timeout}s)",
+            file=sys.stderr,
+        )
         try:
             text = _post_openrouter(
                 api_key,
                 candidate,
                 prompt,
-                timeout=timeout,
+                timeout=request_timeout,
                 max_output_tokens=max_output_tokens,
                 use_json_format=True,
             )
@@ -792,13 +836,14 @@ def call_openrouter(
             return text
         except HTTPError as err:
             last_err = err
-            if err.code == 400:
+            if err.code == 400 and time.monotonic() < deadline:
                 try:
+                    retry_timeout = max(10, min(timeout, 90, int(deadline - time.monotonic())))
                     text = _post_openrouter(
                         api_key,
                         candidate,
                         prompt,
-                        timeout=timeout,
+                        timeout=retry_timeout,
                         max_output_tokens=max_output_tokens,
                         use_json_format=False,
                     )
@@ -810,18 +855,30 @@ def call_openrouter(
                 except Exception as retry_err:
                     last_err = retry_err
                     print(
-                        f"WARN: OpenRouter model '{candidate}' retry without json_object failed ({type(retry_err).__name__}); switching model.",
+                        f"WARN: OpenRouter model '{candidate}' retry without json_object failed "
+                        f"({type(retry_err).__name__}); switching model.",
                         file=sys.stderr,
                     )
                     continue
             if err.code in (402, 404, 429, 500, 502, 503, 504):
-                print(f"WARN: OpenRouter model '{candidate}' returned HTTP {err.code}; switching model.", file=sys.stderr)
+                print(
+                    f"WARN: OpenRouter model '{candidate}' returned HTTP {err.code}; "
+                    "switching to the next backup model.",
+                    file=sys.stderr,
+                )
                 continue
             raise
         except (TimeoutError, OSError, URLError, ValueError, KeyError, IndexError) as err:
             last_err = err
-            print(f"WARN: OpenRouter model '{candidate}' failed ({type(err).__name__}: {err}); switching model.", file=sys.stderr)
-    raise RuntimeError(f"No working OpenRouter model found (tried: {tried}, last_err: {last_err}).")
+            print(
+                f"WARN: OpenRouter model '{candidate}' failed "
+                f"({type(err).__name__}: {err}); switching model.",
+                file=sys.stderr,
+            )
+    raise RuntimeError(
+        f"No working OpenRouter model found within the fallback budget "
+        f"(tried: {tried}, last_err: {last_err})."
+    )
 
 
 GEMINI_DEFAULT_MODELS = (
