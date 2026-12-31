@@ -25,6 +25,13 @@ ASSET_PROMPT_RULES = (
 
 
 REFERENCE_VIDEO_GUIDE_PATH = Path(__file__).resolve().parents[1] / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
+REFERENCE_VIDEO_FILES = [
+    "references/videos/Ref-1.mp4",
+    "references/videos/Ref-2.mp4",
+    "references/videos/Ref-3.mp4",
+    "references/videos/Ref-4.mp4",
+]
+
 REFERENCE_VIDEO_STYLE = (
     REFERENCE_VIDEO_GUIDE_PATH.read_text(encoding="utf-8")[:9000]
     if REFERENCE_VIDEO_GUIDE_PATH.exists()
@@ -132,7 +139,7 @@ def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
     return " ".join(filter(None, [
         f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
         f"Asset type: {kind}.", " ".join(fields),
-        f"Shot animation: {motion}.", ASSET_PROMPT_RULES, STYLE_LOCK, "OWNER-SUPPLIED REFERENCE VIDEO DIRECTION (MANDATORY):", REFERENCE_VIDEO_STYLE,
+        f"Shot animation: {motion}.", "Use these owner-supplied MP4s as creative references when available: " + ", ".join(REFERENCE_VIDEO_FILES) + ". Do not copy their footage or exact compositions.", ASSET_PROMPT_RULES, STYLE_LOCK, "OWNER-SUPPLIED REFERENCE VIDEO DIRECTION (MANDATORY):", REFERENCE_VIDEO_STYLE,
     ]))
 
 
@@ -202,6 +209,8 @@ def build_plan(ep: dict) -> dict:
         "external_image_api_calls": 0,
         "asset_toolkit": "google/three-live (vendored parametric domain kits, Apache-2.0)",
         "reference_assets": REFERENCE_ASSETS,
+        "owner_reference_videos": REFERENCE_VIDEO_FILES,
+        "owner_reference_style_guide": "references/videos/REFERENCE_STYLE_GUIDE.md",
         "shot_count": len(plan_shots),
         "total_assets_planned": total_assets,
         "shots": plan_shots,
