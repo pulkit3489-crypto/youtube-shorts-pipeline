@@ -23,6 +23,46 @@ WEIRD_RULES_TOPICS_PATH = ROOT / "weird_rules_topics.json"
 BRAND_PATH = ROOT / "brand.json"
 SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
 TRACK_CHOICES = ("auto", "physics", "weird_rules")
+
+REFERENCE_VIDEO_DIR = ROOT / "references" / "videos"
+REFERENCE_VIDEO_GUIDE_PATH = REFERENCE_VIDEO_DIR / "REFERENCE_STYLE_GUIDE.md"
+REFERENCE_VIDEO_PATHS = [REFERENCE_VIDEO_DIR / f"{i}.mp4" for i in range(1, 9)]
+
+
+def load_reference_video_context() -> str:
+    """Load the style guide and report LFS hydration state without blocking generation."""
+    if REFERENCE_VIDEO_GUIDE_PATH.is_file():
+        guide = REFERENCE_VIDEO_GUIDE_PATH.read_text(encoding="utf-8")[:9000]
+    else:
+        guide = ""
+        print("WARN: reference style guide missing; using built-in visual direction.", file=sys.stderr)
+    available, missing, pointers = [], [], []
+    for path in REFERENCE_VIDEO_PATHS:
+        if not path.is_file():
+            missing.append(path.name)
+            continue
+        try:
+            with path.open("rb") as handle:
+                header = handle.read(256)
+        except OSError:
+            missing.append(path.name)
+            continue
+        if header.startswith(b"version https://git-lfs.github.com/spec/v1"):
+            pointers.append(path.name)
+        else:
+            available.append(path.name)
+    if missing:
+        print("WARN: reference videos missing: " + ", ".join(missing), file=sys.stderr)
+    if pointers:
+        print("WARN: Git LFS pointers not hydrated: " + ", ".join(pointers), file=sys.stderr)
+    print(f"Reference video files hydrated: {len(available)}/8; this generator does not decode/analyze frames.", file=sys.stderr)
+    if len(available) != 8:
+        print("WARN: continuing with written style guide; reference availability will not block generation.", file=sys.stderr)
+    return guide
+
+
+REFERENCE_VIDEO_STYLE = load_reference_video_context()
+
 ALLOWED_MUSIC_MOODS = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
 
 WEIRD_RULES_REFERENCE_GUIDELINE = (
@@ -2216,15 +2256,11 @@ def main() -> int:
         if skill_path.exists():
             production_skill_parts.append(skill_path.read_text(encoding="utf-8")[:2600])
     production_skill_text = "\n\n".join(production_skill_parts)
-    # Owner-supplied reference-video style guide is mandatory for both story tracks.
-    reference_guide_path = ROOT / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
-    if reference_guide_path.exists():
+    # Owner-supplied reference guide is shared by both story tracks.
+    if REFERENCE_VIDEO_STYLE:
         production_skill_parts.append(
-            "# OWNER-SUPPLIED REFERENCE VIDEO STYLE GUIDE (MANDATORY)\n"
-            + reference_guide_path.read_text(encoding="utf-8")[:9000]
+            "# OWNER-SUPPLIED REFERENCE VIDEO STYLE GUIDE (MANDATORY)\\n" + REFERENCE_VIDEO_STYLE
         )
-    else:
-        print("WARN: reference-video style guide missing; using built-in visual contracts only.", file=sys.stderr)
     production_skill_text = "\n\n".join(production_skill_parts)
 
     base_slot = get_rotation_slot()
