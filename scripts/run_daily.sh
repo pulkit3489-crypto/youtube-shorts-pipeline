@@ -37,6 +37,16 @@ python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" \
   --episode-json "$BUILD_DIR/episode.json" \
   --out-dir "$BUILD_DIR"
 
+# Optional Maobao 2.5D scene renderer. It runs only when a prepared RGBA-layer manifest exists.
+MAOBAO_MANIFEST="${MAOBAO_SCENE_MANIFEST:-$BUILD_DIR/parallax_scenes.json}"
+if [[ -s "$MAOBAO_MANIFEST" ]]; then
+  echo "==> [1.7/5] Rendering prepared scene layers with vendored Maobao 2.5D engine"
+  python3 -m pip install --disable-pip-version-check -r "$ROOT_DIR/third_party/maobao_25d/requirements.txt"
+  python3 -u "$ROOT_DIR/scripts/run_maobao_parallax.py" --manifest "$MAOBAO_MANIFEST" --output-dir "$BUILD_DIR/maobao" --workers "${MAOBAO_WORKERS:-2}"
+else
+  echo "==> [1.7/5] Maobao renderer skipped: no prepared RGBA layer manifest at $MAOBAO_MANIFEST"
+fi
+
 
 # Stage deterministic SVG fallbacks and any explicitly enabled AI-generated plates for Remotion.
 ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
