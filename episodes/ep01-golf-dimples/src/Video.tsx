@@ -70,6 +70,49 @@ const SpeedLines: React.FC<{ t: number }> = ({ t }) => {
   return <svg width={1080} height={1920} style={{ position: 'absolute', opacity: o }}>{lines}</svg>;
 };
 
+let GRAIN_DATA_URL: string | null = null;
+const getGrainTile = (): string => {
+  if (GRAIN_DATA_URL !== null) return GRAIN_DATA_URL;
+  if (typeof document === 'undefined') return '';
+  const size = 128;
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d');
+  if (!ctx) return '';
+  const img = ctx.createImageData(size, size);
+  let seed = 0x51f15e;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = seed >>> 24;
+    img.data[i] = v;
+    img.data[i + 1] = v;
+    img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  GRAIN_DATA_URL = c.toDataURL('image/png');
+  return GRAIN_DATA_URL;
+};
+
+// Lightweight cached grain overlay (avoids per-frame 1080x1920 SVG feTurbulence on CPU WebGL).
+const FilmGrainOverlay: React.FC<{ frame: number }> = ({ frame }) => {
+  const tile = getGrainTile();
+  if (!tile) return null;
+  const step = Math.floor(frame) % 6;
+  const ox = (step * 37) % 128;
+  const oy = (step * 59) % 128;
+  return (
+    <div style={{
+      position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.04,
+      backgroundImage: `url(${tile})`,
+      backgroundRepeat: 'repeat',
+      backgroundSize: '128px 128px',
+      backgroundPosition: `${ox}px ${oy}px`,
+    }} />
+  );
+};
+
 export const Video: React.FC = () => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
@@ -145,12 +188,7 @@ export const Video: React.FC = () => {
         background: `radial-gradient(circle at ${14 + Math.sin(t * 0.45) * 6}% ${12 + Math.cos(t * 0.35) * 5}%, rgba(255,198,125,0.16) 0%, rgba(255,170,90,0) 44%)`,
         mixBlendMode: 'screen',
       }} />
-      <svg width={1080} height={1920} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.038, mixBlendMode: 'overlay' }}>
-        <filter id={`fg-${Math.floor(frame) % 6}`}>
-          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves={2} seed={Math.floor(frame) % 6} stitchTiles="stitch" />
-        </filter>
-        <rect width={1080} height={1920} filter={`url(#fg-${Math.floor(frame) % 6})`} />
-      </svg>
+      <FilmGrainOverlay frame={frame} />
       {(() => {
         const dtCut = t - shotStart(t);
         if (t <= 0.05 || dtCut >= 0.12) return null;

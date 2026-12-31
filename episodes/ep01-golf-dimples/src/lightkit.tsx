@@ -180,7 +180,7 @@ void main(){
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0);
 }`;
-const N = 6;
+const N = 4;
 // floors = material names of polished floors at height floorY; probe = a point near the metal, pkey = one key per set (or per lighting state)
 export const LightPost: React.FC<{ fd: number; ap: number; probe?: V3; pkey?: string; expo?: number; bloom?: number; floors?: string[]; floorY?: number; metal?: number }> = ({ fd, ap, probe, pkey, expo = 1, bloom = 0.42, floors: floorNames = [], floorY = 0, metal = 1.5 }) => {
   const { size } = useThree();
@@ -189,18 +189,20 @@ export const LightPost: React.FC<{ fd: number; ap: number; probe?: V3; pkey?: st
     const rt = (a: number, b: number, o: object = {}) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(a)), Math.max(2, Math.round(b)), { type: HF, depthBuffer: false, ...o });
     const mk = (f: string, u: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: QV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false, toneMapped: false });
     const v2 = () => ({ value: new THREE.Vector2() }), tx = () => ({ value: null as THREE.Texture | null });
-    const rw = w / 2, rh = h / 2;
     const o = {
-      main: rt(w, h, { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) }), dof: rt(w, h),
-      refl: rt(rw, rh, { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(rw, rh) }), r1a: rt(rw / 2, rh / 2), r1: rt(rw / 2, rh / 2), r2a: rt(rw / 4, rh / 4), r2: rt(rw / 4, rh / 4),
-      d: Array.from({ length: N }, (_, i) => rt(w / 2 ** (i + 1), h / 2 ** (i + 1))), u: Array.from({ length: N - 1 }, (_, i) => rt(w / 2 ** (i + 1), h / 2 ** (i + 1))),
-      mDof: mk(DOFH, { tCol: tx(), tDep: tx(), res: { value: new THREE.Vector2(w, h) }, near: { value: 0 }, far: { value: 0 }, fd: { value: 1 }, ap: { value: 1 } }),
+      main: rt(w, h, { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) }),
+      refl: null as THREE.WebGLRenderTarget | null,
+      r1a: null as THREE.WebGLRenderTarget | null,
+      r1: null as THREE.WebGLRenderTarget | null,
+      r2a: null as THREE.WebGLRenderTarget | null,
+      r2: null as THREE.WebGLRenderTarget | null,
+      d: Array.from({ length: N }, (_, i) => rt(w / 2 ** (i + 1), h / 2 ** (i + 1))),
+      u: Array.from({ length: N - 1 }, (_, i) => rt(w / 2 ** (i + 1), h / 2 ** (i + 1))),
       mPre: mk(PRE, { t: tx() }), mDown: mk(DOWN, { t: tx(), px: v2() }), mUp: mk(UP, { t: tx(), b: tx(), px: v2(), w: { value: 1 } }), mBlur: mk(BLUR, { t: tx(), px: v2() }),
       mFin: mk(FIN, { t: tx(), b: tx(), bk: { value: 1 }, expo: { value: 1 } }),
       quad: new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs: new THREE.Scene(), qc: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), vc: new THREE.PerspectiveCamera(), probes: new Map<string, THREE.Texture>(),
     };
     o.quad.frustumCulled = false; o.qs.add(o.quad);
-    RU.tR0.value = o.refl.texture; RU.tR1.value = o.r1.texture; RU.tR2.value = o.r2.texture; RU.tRD.value = o.refl.depthTexture;
     return o;
   }, [size.width, size.height]);
   useFrame(({ gl, scene, camera }) => {
@@ -221,21 +223,28 @@ export const LightPost: React.FC<{ fd: number; ap: number; probe?: V3; pkey?: st
     if (!env && probe && pkey) {
       cards.forEach((c) => (c.visible = false));
       const ct = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType }); const cc = new THREE.CubeCamera(0.05, 80, ct); cc.position.set(...probe); cc.updateMatrixWorld();
-      cc.update(gl, scene); const pm = new THREE.PMREMGenerator(gl); env = pm.fromCubemap(ct.texture).texture; R.probes.set(pkey, env);
+      cc.update(gl, scene); const pm = new THREE.PMREMGenerator(gl); env = pm.fromCubemap(ct.texture).texture; pm.dispose(); ct.dispose(); R.probes.set(pkey, env);
       cards.forEach((c) => (c.visible = true));
     }
     if (env) for (const m of metals) { if (m.envMap !== env) { m.envMap = env; m.needsUpdate = true; } m.envMapIntensity = metal; }
-    // the mirror: the same scene from under the floor
+    // the mirror: allocate and render only when polished floors exist in the scene
     if (floors.length) {
-    const vc = R.vc; vc.fov = cam.fov; vc.aspect = cam.aspect; vc.near = cam.near; vc.far = cam.far; vc.updateProjectionMatrix();
-    const dir = cam.getWorldDirection(new THREE.Vector3());
-    vc.position.set(cam.position.x, 2 * floorY - cam.position.y, cam.position.z); vc.up.set(0, 1, 0); vc.lookAt(vc.position.x + dir.x, vc.position.y - dir.y, vc.position.z + dir.z); vc.updateMatrixWorld();
-    RU.uRM.value.multiplyMatrices(vc.projectionMatrix, vc.matrixWorldInverse); RU.uRN.value.set(vc.near, vc.far);
-    floors.forEach((f) => (f.visible = false)); shared.uPx.value = 3.25;
-    gl.setRenderTarget(R.refl); gl.clear(); gl.render(scene, vc);
-    floors.forEach((f) => (f.visible = true)); shared.uPx.value = 6.5;
-    const bl = (src: THREE.Texture, x: number, y: number, t: THREE.WebGLRenderTarget) => { R.mBlur.uniforms.t.value = src; R.mBlur.uniforms.px.value.set(x, y); pass(R.mBlur, t); };
-    bl(R.refl.texture, 2 / w, 0, R.r1a); bl(R.r1a.texture, 0, 3 / h, R.r1); bl(R.r1.texture, 7 / w, 0, R.r2a); bl(R.r2a.texture, 0, 10 / h, R.r2);
+      if (!R.refl) {
+        const HF = THREE.HalfFloatType, rw = w / 2, rh = h / 2;
+        const rt = (a: number, b: number, o: object = {}) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(a)), Math.max(2, Math.round(b)), { type: HF, depthBuffer: false, ...o });
+        R.refl = rt(rw, rh, { samples: 0, depthBuffer: true, depthTexture: new THREE.DepthTexture(rw, rh) });
+        R.r1a = rt(rw / 2, rh / 2); R.r1 = rt(rw / 2, rh / 2); R.r2a = rt(rw / 4, rh / 4); R.r2 = rt(rw / 4, rh / 4);
+        RU.tR0.value = R.refl.texture; RU.tR1.value = R.r1.texture; RU.tR2.value = R.r2.texture; RU.tRD.value = R.refl.depthTexture;
+      }
+      const vc = R.vc; vc.fov = cam.fov; vc.aspect = cam.aspect; vc.near = cam.near; vc.far = cam.far; vc.updateProjectionMatrix();
+      const dir = cam.getWorldDirection(new THREE.Vector3());
+      vc.position.set(cam.position.x, 2 * floorY - cam.position.y, cam.position.z); vc.up.set(0, 1, 0); vc.lookAt(vc.position.x + dir.x, vc.position.y - dir.y, vc.position.z + dir.z); vc.updateMatrixWorld();
+      RU.uRM.value.multiplyMatrices(vc.projectionMatrix, vc.matrixWorldInverse); RU.uRN.value.set(vc.near, vc.far);
+      floors.forEach((f) => (f.visible = false)); shared.uPx.value = 3.25;
+      gl.setRenderTarget(R.refl); gl.clear(); gl.render(scene, vc);
+      floors.forEach((f) => (f.visible = true)); shared.uPx.value = 6.5;
+      const bl = (src: THREE.Texture, x: number, y: number, t: THREE.WebGLRenderTarget) => { R.mBlur.uniforms.t.value = src; R.mBlur.uniforms.px.value.set(x, y); pass(R.mBlur, t); };
+      bl(R.refl.texture, 2 / w, 0, R.r1a!); bl(R.r1a!.texture, 0, 3 / h, R.r1!); bl(R.r1!.texture, 7 / w, 0, R.r2a!); bl(R.r2a!.texture, 0, 10 / h, R.r2!);
     }
     // the frame, linear and unclipped (skip heavy per-pixel DOFH bokeh loop on CPU WebGL; keep bloom + grade)
     gl.setRenderTarget(R.main); gl.clear(); gl.render(scene, cam);

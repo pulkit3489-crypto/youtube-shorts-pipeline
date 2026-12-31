@@ -484,7 +484,7 @@ def validate_daily_short_script(narration_plain: str, narration_directed: str, t
     """Reject under-length daily scripts before they can reach rendering/upload."""
     clean = clean_narration_plain(narration_plain)
     words = _spoken_words(clean)
-    minimum, maximum = (220, 420) if track == "weird_rules" else (145, 260)
+    minimum, maximum = (180, 280) if track == "weird_rules" else (145, 245)
     if not minimum <= len(words) <= maximum:
         raise ValueError(
             f"Daily {track} script has {len(words)} spoken words; expected {minimum}-{maximum}. "
@@ -1242,7 +1242,7 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 - Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
 
 # DARK MINIMAL CINEMATIC DIRECTION — WEIRD RULES
-- Use the dark-minimal visual language as the default for this fictional track: deep charcoal/near-black environments (#09090D), one motivated soft spotlight, a restrained cool shadow palette, and a single warm danger accent. Keep the world stylized 2.5D/3D and consistent with the approved Kiggy model.
+- Use a high-contrast moody visual language for this fictional track: deep slate-blue/charcoal shadows paired with crisp sky/horizon depth, one motivated warm practical light or soft key, cool colored shadows, and a single warm danger accent. Keep silhouettes readable and layered environments clearly visible—never pitch-black #09090D voids where backgrounds disappear. Keep the world stylized 2.5D/3D and consistent with the approved Kiggy LitCard model.
 - Design each scene around ONE strong physical metaphor or story-critical prop. Alternate intimate macro/close shots with wide shots that make Kiggy feel small against the environment. Keep silhouettes readable and leave negative space around the action.
 - Change the visual idea every 1.8–2.5 seconds through a meaningful action, reaction, prop reveal, camera move, or scale change. Avoid static still-image backgrounds, generic empty stages, decorative boards, random signage, and unrelated floating UI.
 - Use motivated slow push-ins during tension, a controlled close-up for the hidden clue, and a brief clean dark beat immediately before the decisive turn. The final composition should visually echo the opening so the ending can loop naturally.
@@ -1279,7 +1279,7 @@ Return STRICT JSON with keys:
 - "tags": list of 6-10 relevant tags
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
 - "first_comment": short punchy choice/what-would-you-do question for viewers
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA). MUST be 250-360 spoken words (hard minimum 220 words; maximum 420 words; do NOT write a short ~150-word draft—include full escalation beats and reactions so the story naturally reaches 250+ words).
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA). MUST be 200-245 spoken words (hard minimum 180 words; maximum 280 words—tight, crisp storytelling with zero filler so the Short lands cleanly around 70-85 seconds).
 - "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
 - "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "tone": str, "hook_formula": str}}
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
@@ -1442,7 +1442,7 @@ Return STRICT JSON with keys:
 - "tags": list of 6-10 relevant tags
 - "music_mood": one of {list(ALLOWED_MUSIC_MOODS)} (use "curious" for Real Physics unless a lighter/tenser tone fits better)
 - "first_comment": short natural reality anchor + challenge asking viewers what weird trick/problem Kiggy should test next
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA). MUST be 175-225 spoken words (hard minimum 145 words; maximum 260 words; do NOT stop under 145 words—include hook, failed test, physical mechanism proof, reveal, and crisp ending).
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA). MUST be 165-205 spoken words (hard minimum 145 words; maximum 245 words—include hook, failed test, physical mechanism proof, reveal, and crisp ending so the Short lands cleanly around 58-72 seconds).
 - "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
 - "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "everyday_analogy": str, "hook_formula": str}}
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
@@ -2123,13 +2123,21 @@ def main() -> int:
                 ),
                 model=model,
                 max_output_tokens=8192,
-                timeout=55,
+                timeout=75,
                 required_keys=("title", "opening_hook", "narration_plain", "narration_directed"),
                 validator=(
-                    lambda ep: validate_daily_short_script(
-                        str(ep.get("narration_plain", "")),
-                        str(ep.get("narration_directed", "")),
-                        track,
+                    lambda ep: (
+                        validate_daily_short_script(
+                            str(ep.get("narration_plain", "")),
+                            str(ep.get("narration_directed", "")),
+                            track,
+                        ),
+                        None if valid_opening_hook(str(ep.get("opening_hook", "")), str(ep.get("narration_plain", "")))
+                        or valid_opening_hook(
+                            _first_sentence(clean_narration_plain(str(ep.get("narration_plain", "")))),
+                            clean_narration_plain(str(ep.get("narration_plain", ""))),
+                        )
+                        else (_ for _ in ()).throw(ValueError("First spoken sentence must be a punchy hook of 12 words or fewer.")),
                     )
                 ) if args.mode != "longform" else None,
             )
@@ -2166,7 +2174,11 @@ def main() -> int:
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
             episode["opening_hook"] = str(episode.get("opening_hook") or "").strip()
             if not valid_opening_hook(episode["opening_hook"], episode["narration_plain"]):
-                raise ValueError("Generated narration must begin with its exact opening_hook (12 words max).")
+                candidate_hook = _first_sentence(episode["narration_plain"])
+                if valid_opening_hook(candidate_hook, episode["narration_plain"]):
+                    episode["opening_hook"] = candidate_hook
+                else:
+                    raise ValueError("Generated narration must begin with its exact opening_hook (12 words max).")
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
         except Exception as exc:
             template_fallback_used = True

@@ -175,14 +175,43 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   (
     cd "$EP_DIR"
     # Default is native 1080x1920 rendering; lower scale is an explicit emergency override only.
-    echo "    Rendering Remotion at scale=$RENDER_SCALE (crf=17, antialias=true)"
-    npx remotion render src/index.ts Film "$RAW_MP4" --gl=swangle --scale="$RENDER_SCALE" --crf=17 --audio-bitrate=192k --props="$PROPS_JSON"
+    echo "    Rendering Remotion at scale=$RENDER_SCALE (crf=17, x264=fast, jpeg=90)"
+    npx remotion render src/index.ts Film "$RAW_MP4" \
+      --gl=swangle \
+      --scale="$RENDER_SCALE" \
+      --crf=17 \
+      --x264-preset=fast \
+      --pixel-format=yuv420p \
+      --image-format=jpeg \
+      --jpeg-quality=90 \
+      --audio-bitrate=192k \
+      --props="$PROPS_JSON"
   )
-  ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
-    -vf "scale=1080:1920:flags=lanczos,unsharp=3:3:0.35:3:3:0.0" -r 30 \
-    -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p \
-    -movflags +faststart \
-    -c:a copy "$OUT_MP4"
+  # Avoid a redundant second full 1080p x264 encode when Remotion already produced 1080x1920 yuv420p h264 @ 30fps.
+  NEEDS_REENCODE=1
+  if [[ "$RENDER_SCALE" == "1.0" || "$RENDER_SCALE" == "1" ]]; then
+    if python3 -c "
+import json, subprocess, sys
+from fractions import Fraction
+raw = subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,codec_name,pix_fmt,width,height,avg_frame_rate','-of','json',sys.argv[1]], text=True)
+v = next((s for s in json.loads(raw).get('streams', []) if s.get('codec_type') == 'video'), {})
+fps = float(Fraction(v.get('avg_frame_rate', '0/1')))
+ok = (v.get('codec_name') == 'h264' and v.get('pix_fmt') == 'yuv420p' and int(v.get('width', 0)) == 1080 and int(v.get('height', 0)) == 1920 and 29.5 <= fps <= 30.5)
+raise SystemExit(0 if ok else 1)
+" "$RAW_MP4"; then
+      NEEDS_REENCODE=0
+    fi
+  fi
+  if [[ "$NEEDS_REENCODE" -eq 0 ]]; then
+    echo "    Remotion output is already 1080x1920 h264 yuv420p @ 30fps; remuxing with +faststart (skipping redundant re-encode)."
+    ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" -c copy -movflags +faststart "$OUT_MP4"
+  else
+    ffmpeg -y -hide_banner -loglevel error -i "$RAW_MP4" \
+      -vf "scale=1080:1920:flags=lanczos,unsharp=3:3:0.35:3:3:0.0" -r 30 \
+      -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p \
+      -movflags +faststart \
+      -c:a copy "$OUT_MP4"
+  fi
   rm -f "$RAW_MP4"
   MP4_BYTES="$(wc -c < "$OUT_MP4" | tr -d ' ')"
   if [[ "$MP4_BYTES" -lt 102400 ]]; then
@@ -196,25 +225,45 @@ if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   ffmpeg -y -hide_banner -loglevel error -i "$OUT_MP4" \
     -vf "fps=1/4,scale=360:640,tile=3x3:padding=8:margin=8" -frames:v 1 \
     "$RENDER_DIR/review_contact_sheet.jpg"
-  {
-    echo "AUTOMATED QUALITY CERTIFICATION"
-    echo "Video: $OUT_MP4"
-    echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
-    echo "Episode: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id","unknown"))' "$BUILD_DIR/episode.json")"
-    echo "Technical QC: PASSED (see check_video_quality.py output in Actions log)"
-    echo "AI visual screening: PASSED (required for upload)."
-    echo "Private upload proceeds only after technical and visual QC pass; public release requires owner approval."
-  } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
+  EP_ID_LABEL="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("id","unknown"))' "$BUILD_DIR/episode.json")"
   # Visual QA is mandatory for production uploads. A quota error, missing key,
   # or rejected contact sheet must stop delivery rather than pass a weak render.
   if [[ -z "${GEMINI_API_KEY:-}" ]]; then
+    {
+      echo "AUTOMATED QUALITY CERTIFICATION"
+      echo "Video: $OUT_MP4"
+      echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
+      echo "Episode: $EP_ID_LABEL"
+      echo "Technical QC: PASSED"
+      echo "AI visual screening: FAILED (GEMINI_API_KEY missing)"
+    } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
     echo "ERROR: GEMINI_API_KEY is required for visual QA; refusing upload." >&2
     exit 1
   fi
-  python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
+  if python3 -u "$ROOT_DIR/scripts/visual_release_gate.py" \
     --video "$OUT_MP4" \
     --episode-json "$BUILD_DIR/episode.json" \
-    --report "$BUILD_DIR/visual_qa_report.json"
+    --report "$BUILD_DIR/visual_qa_report.json"; then
+    {
+      echo "AUTOMATED QUALITY CERTIFICATION"
+      echo "Video: $OUT_MP4"
+      echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
+      echo "Episode: $EP_ID_LABEL"
+      echo "Technical QC: PASSED (see check_video_quality.py output in Actions log)"
+      echo "AI visual screening: PASSED (see visual_qa_report.json)"
+      echo "Private upload proceeds only after technical and visual QC pass; public release requires owner approval."
+    } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
+  else
+    {
+      echo "AUTOMATED QUALITY CERTIFICATION"
+      echo "Video: $OUT_MP4"
+      echo "Contact sheet: $RENDER_DIR/review_contact_sheet.jpg"
+      echo "Episode: $EP_ID_LABEL"
+      echo "Technical QC: PASSED"
+      echo "AI visual screening: FAILED (see visual_qa_report.json / Actions log)"
+    } > "$RENDER_DIR/AUTOMATED_QC_REPORT.txt"
+    exit 1
+  fi
 else
   echo "ERROR: SKIP_RENDER=1 is disabled for the publishing pipeline; refusing to upload a stale render." >&2
   exit 1
@@ -234,7 +283,7 @@ if [[ "${VISUAL_APPROVED:-0}" != "1" ]]; then
 fi
 
 echo "==> [5/5] Uploading render to YouTube Data API v3 (privacy=$PRIVACY)"
-# Daily schedule has two slots (00:00 and 12:00 UTC); upload publishAt adds randomized jitter.
+# Daily schedule has two slots: 04:00 UTC (09:30 IST Physics) and 14:00 UTC (19:30 IST Weird Rules).
 PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
 PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
 COMMENT_DELAY_MIN_SEC="${COMMENT_DELAY_MIN_SEC:-180}"
