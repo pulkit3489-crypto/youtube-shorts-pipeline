@@ -26,10 +26,7 @@ ASSET_PROMPT_RULES = (
 
 REFERENCE_VIDEO_GUIDE_PATH = Path(__file__).resolve().parents[1] / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
 REFERENCE_VIDEO_FILES = [
-    "references/videos/Ref-1.mp4",
-    "references/videos/Ref-2.mp4",
-    "references/videos/Ref-3.mp4",
-    "references/videos/Ref-4.mp4",
+    f"references/videos/{index}.mp4" for index in range(1, 9)
 ]
 
 REFERENCE_VIDEO_STYLE = (
