@@ -4,7 +4,7 @@ Pick the next queued episode from topics.json, generate the episode script,
 directed ElevenLabs voiceover text, structured episode JSON, YouTube metadata,
 first comment, and a lightweight Ro-Studio Luau companion script.
 
-Supports Gemini API (GEMINI_API_KEY) out of the box. Zero secrets hardcoded.
+Supports Gemini by default and OpenRouter-only mode via AI_PROVIDER=openrouter. Zero secrets hardcoded.
 """
 import argparse
 import datetime as dt
@@ -902,6 +902,21 @@ def call_gemini(
     required_keys: tuple[str, ...] = (),
     validator=None,
 ) -> str:
+    # One-shot provider override: when AI_PROVIDER=openrouter, never call Gemini.
+    provider = os.environ.get("AI_PROVIDER", "").strip().lower()
+    if provider == "openrouter":
+        print("AI_PROVIDER=openrouter: using OpenRouter only; Gemini is disabled for this run.", file=sys.stderr)
+        return call_openrouter(
+            prompt,
+            model=model,
+            max_output_tokens=max_output_tokens,
+            timeout=max(timeout, 75),
+            required_keys=required_keys,
+            validator=validator,
+        )
+    if provider not in ("", "gemini"):
+        raise RuntimeError(f"Unsupported AI_PROVIDER '{provider}'. Use 'gemini' or 'openrouter'.")
+
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     gemini_err: Exception | None = None
     if api_key:
