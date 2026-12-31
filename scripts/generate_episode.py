@@ -755,6 +755,63 @@ def _post_openrouter(
     return text
 
 
+def _get_groq_api_key() -> str:
+    return os.environ.get("GROQ_API_KEY", "").strip()
+
+
+def _post_groq(
+    api_key: str,
+    prompt: str,
+    timeout: int = 45,
+    max_output_tokens: int = 8192,
+) -> str:
+    """Make one bounded Groq request; no model roulette or repeated retries."""
+    payload = {
+        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip(),
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.7,
+        "max_tokens": max_output_tokens,
+        "response_format": {"type": "json_object"},
+    }
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    content = data["choices"][0]["message"]["content"]
+    text = str(content or "").strip()
+    if not text:
+        raise ValueError("Groq returned empty content.")
+    return text
+
+
+def call_groq(
+    prompt: str,
+    max_output_tokens: int = 8192,
+    timeout: int = 45,
+    required_keys: tuple[str, ...] = (),
+    validator=None,
+) -> str:
+    """Try Groq once as the first backup; fail quickly to the next provider."""
+    api_key = _get_groq_api_key()
+    if not api_key:
+        raise RuntimeError("Missing GROQ_API_KEY environment variable.")
+    model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip()
+    print(f"Trying Groq backup model once: {model}", file=sys.stderr)
+    text = _post_groq(api_key, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
+    if required_keys or validator is not None:
+        parsed = _parse_json_object(text, required_keys=required_keys)
+        if validator is not None:
+            validator(parsed)
+    return text
+
+
 def call_openrouter(
     prompt: str,
     model: str = "",
@@ -948,8 +1005,23 @@ def call_gemini(
     else:
         gemini_err = RuntimeError("Missing GEMINI_API_KEY environment variable.")
 
+    # Backup order: Gemini (primary) -> one bounded Groq request -> OpenRouter.
+    if _get_groq_api_key():
+        try:
+            print(f"WARN: Gemini exhausted; trying Groq once before OpenRouter ({gemini_err}).", file=sys.stderr)
+            return call_groq(
+                prompt,
+                max_output_tokens=max_output_tokens,
+                timeout=45,
+                required_keys=required_keys,
+                validator=validator,
+            )
+        except Exception as groq_err:
+            print(f"WARN: Groq backup failed ({type(groq_err).__name__}: {groq_err}); continuing to OpenRouter.", file=sys.stderr)
+            gemini_err = RuntimeError(f"Gemini failed ({gemini_err}); Groq failed ({groq_err}).")
+
     if _get_openrouter_api_key():
-        print(f"WARN: Falling back to OpenRouter backup API after Gemini error ({gemini_err}).", file=sys.stderr)
+        print(f"WARN: Falling back to OpenRouter last-resort API ({gemini_err}).", file=sys.stderr)
         return call_openrouter(
             prompt,
             max_output_tokens=max_output_tokens,
