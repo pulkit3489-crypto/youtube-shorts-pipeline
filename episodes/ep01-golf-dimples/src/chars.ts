@@ -24,7 +24,7 @@ export const PIP: CharSpec = {
   accent: '#F5F4EE',
   outfit: 'pip',
   hat: 'pipbeanie',
-  hatCol: '#1E6B38',
+  hatCol: '#F5D245',
   boots: true,
   headShape: 'bean',
   headTilt: 0.05,

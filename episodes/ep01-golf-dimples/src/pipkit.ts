@@ -123,7 +123,9 @@ export function pipBody(g: CanvasRenderingContext2D, s: CharSpec, L: string) {
 
 export function pipHat(g: CanvasRenderingContext2D, s: CharSpec, hx: number, hy: number, L: string): boolean {
   if ((s.hat as string) !== 'pipbeanie' && (s.hat as string) !== 'kiggyhair') return false;
-  const gold = s.hatCol ?? '#F5D245'; // spiky golden-blonde hero hair
+  const rawHairCol = (s.hatCol || '').trim().toLowerCase();
+  const forbiddenHairColors = new Set(['#1e6b38', '#92c96b', '#83be3f']);
+  const gold = !rawHairCol || forbiddenHairColors.has(rawHairCol) ? '#F5D245' : s.hatCol!; // spiky golden-blonde hero hair
   const dk = shade(gold, 0.78);
   const hi = '#FFF2A8';
   g.lineCap = 'round';

@@ -182,5 +182,22 @@ class WorkflowScheduleTests(unittest.TestCase):
         self.assertNotIn('cron: "0 4 * * 2,5"', longform)
 
 
+class CharacterHairLockTests(unittest.TestCase):
+    def test_kiggy_hair_is_locked_to_golden_blonde_not_green(self):
+        import json
+
+        brand = json.loads(Path("brand.json").read_text(encoding="utf-8"))
+        self.assertEqual(brand["host"]["colors"]["hair"].upper(), "#F5D245")
+        self.assertIn("#F5D245", brand["host"]["hero_marker"])
+
+        chars = Path("episodes/ep01-golf-dimples/src/chars.ts").read_text(encoding="utf-8")
+        self.assertIn("hatCol: '#F5D245'", chars)
+        self.assertNotIn("hatCol: '#1E6B38'", chars)
+
+        pipkit = Path("episodes/ep01-golf-dimples/src/pipkit.ts").read_text(encoding="utf-8")
+        self.assertIn("forbiddenHairColors", pipkit)
+        self.assertIn("#1e6b38", pipkit.lower())
+
+
 if __name__ == "__main__":
     unittest.main()
