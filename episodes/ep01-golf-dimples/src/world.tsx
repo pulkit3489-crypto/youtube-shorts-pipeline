@@ -1234,7 +1234,7 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
           ) : /motor|winch|hoist|winding drum/.test(propText) ? (
             <group>
               <mesh position={[0, 0.48, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.48, 0.48, 0.92, 28]} /><meshStandardMaterial map={metalMap} color="#34495A" metalness={0.76} roughness={0.34} /></mesh>
-              <mesh position={[0, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[0.42, 0.055, 10, 28} /><meshStandardMaterial color="#C4A36A" metalness={0.86} roughness={0.22} /></mesh>
+              <mesh position={[0, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[0.42, 0.055, 10, 28]} /><meshStandardMaterial color="#C4A36A" metalness={0.86} roughness={0.22} /></mesh>
               {[-0.62, 0.62].map((x) => <mesh key={x} position={[x, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.28, 0.28, 0.12, 24]} /><meshStandardMaterial color="#26323D" metalness={0.78} roughness={0.3} /></mesh>)}
               <mesh position={[0, 0.1, 0]} castShadow><boxGeometry args={[1.55, 0.18, 0.82]} /><meshStandardMaterial color="#242D36" metalness={0.62} roughness={0.42} /></mesh>
             </group>
