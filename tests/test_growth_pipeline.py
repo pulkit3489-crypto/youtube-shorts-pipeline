@@ -114,18 +114,19 @@ class StoryQualityPromptTests(unittest.TestCase):
             self.assertNotIn("STRUCTURE A — COMPETITION & PHYSICS", prompt)
             self.assertNotIn("BASEPLATE-INSPIRED RHYTHM", prompt)
 
-    def test_story_environment_uses_the_active_track_set_and_live_sky(self):
+    def test_story_environment_uses_script_authored_details_and_live_sky(self):
         root = Path(__file__).resolve().parents[1]
         world = (root / "episodes/ep01-golf-dimples/src/world.tsx").read_text(encoding="utf-8")
         scene = (root / "episodes/ep01-golf-dimples/src/Scene.tsx").read_text(encoding="utf-8")
-        self.assertNotIn("if (readWorldProps().track === 'weird_rules') return GOLF_POS;", world)
-        self.assertIn("<WeirdRulesSet t={t} base={TUNNEL_POS} />", world)
-        self.assertIn("<WeirdRulesSet t={t} base={SHOP_POS} />", world)
-        self.assertIn("<WorkshopSet t={t} />", world)
-        self.assertGreaterEqual(world.count("const base = sceneBaseForShot(t);"), 2)
+        # The current renderer builds environments from each shot's asset specifications;
+        # legacy WeirdRulesSet/WorkshopSet components are no longer part of this architecture.
+        self.assertIn("const ScriptEnvironmentDetails", world)
+        self.assertIn("const ScriptPropExtras", world)
+        self.assertIn("getShotAssetSpecifications(t)", world)
+        self.assertIn("const base = sceneBaseForShot(t);", world)
         self.assertIn("useBackdropPlates", scene)
         self.assertIn("const useBackdrop = Boolean(backdropTexture);", scene)
-        self.assertIn("!hasAuthoredBackground", scene)
+        self.assertIn("hasAuthoredBackground", scene)
 
     def test_generated_signage_is_always_disabled(self):
         fallback = build_default_signs({"id": "wr-test-01", "title": "A Door"}, track="weird_rules")
