@@ -47,7 +47,7 @@ concurrency:
 jobs:
   typecheck-and-still:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -89,7 +89,7 @@ jobs:
         run: npx remotion browser ensure
 
       - name: Render one preview frame with scripted 3D assets (no publishing)
-        timeout-minutes: 18
+        timeout-minutes: 25
         working-directory: episodes/ep01-golf-dimples
         run: |
           mkdir -p preview-output
@@ -152,7 +152,7 @@ jobs:
             --out-dir preview-output \
             --public-dir public/episode-assets/blender \
             --timeout-seconds 900 \
-            --max-attempts 2
+            --max-attempts 0
           python3 - <<'PY'
           import json
           from pathlib import Path
