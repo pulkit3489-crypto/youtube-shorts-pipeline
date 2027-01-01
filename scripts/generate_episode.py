@@ -1099,6 +1099,24 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
     name, geometry, material, micro = prop_catalog.get(
         prop_id, ("mechanical hero prop", "a topic-specific engineered object with a readable silhouette, bevelled edges, joints, fasteners and a visible working mechanism", "painted steel and machined alloy", "brushed grain, small scratches, edge wear, fasteners and surface relief")
     )
+    weird_prop_specs = {
+        "wr01-borrowed-shadows": ("glowing chest lantern", "a compact brass-and-glass lantern with a warm visible flame chamber, protective frame, top handle and chest strap attachment", "brass, frosted glass and dark leather", "warm emissive glow, fine brass scratches and leather stitching"),
+        "wr02-pause-button-debt": ("pepper shaker", "a small cylindrical metal pepper shaker with a perforated screw cap, visible pepper grains and a hinged flip lid", "brushed stainless steel and dark peppercorn", "tiny drilled holes, fingerprint smudges and brushed radial grain"),
+        "wr03-rented-laugh": ("joke book", "a small worn hardback joke book with rounded corners, visible spine, layered paper pages and a cloth bookmark", "aged cloth, paper and ink", "creased cover, softened page edges and visible paper fibres"),
+        "wr04-echo-doorbell": ("brass doorbell", "a round brass doorbell button mounted on a small rectangular backplate with two screws and a shallow bell housing", "aged brass and dark enamel", "finger polish around the button, tarnish in recesses and screw slots"),
+        "wr05-gravity-tax": ("heavy steel boot", "a single oversized work boot with thick steel toe, tall leather shaft, laces, treaded sole and visible heavy metal inserts", "worn leather, steel and rubber", "creased leather, scratched toe cap and deep sole tread"),
+        "wr06-last-footstep": ("paper lighthouse", "a hand-folded paper lighthouse model with tapered tower, alternating painted bands, tiny paper lantern room and folded base", "painted cardstock and paper", "fold creases, slightly frayed paper edges and brush-stroke bands"),
+        "wr07-quiet-coins": ("shouting coin", "a thick brass coin with raised rim, embossed centre emblem and fine edge ridges", "brass", "radial minting marks, worn raised relief and tiny edge nicks"),
+        "wr08-memory-receipt": ("coffee receipt", "a narrow thermal-paper receipt with curled lower edge, printed rows and a small folded corner", "thermal paper and black ink", "faint print banding, curled paper fibres and a small coffee stain"),
+        "wr09-borrowed-height": ("measuring ruler", "a rigid folding measuring ruler with engraved inch marks, brass hinge and two linked wooden sections", "painted hardwood and brass", "worn measurement marks, fine wood grain and hinge scratches"),
+        "wr10-night-bus-stops": ("night bus", "a compact city bus with front windscreen, side windows, two axles, destination panel and visible door seam", "painted steel, rubber and glass", "road dust, rubber tyre wear and soft window reflections"),
+        "wr11-truth-elevator": ("elevator doors", "a pair of brushed-metal elevator doors inside a deep frame with call button, floor indicator and central seam", "brushed stainless steel and glass", "vertical metal grain, button fingerprints and small edge scuffs"),
+        "wr12-rain-umbrella-swap": ("open umbrella", "an open umbrella with eight radial ribs, curved canopy panels, central shaft and hooked handle", "waterproof fabric, steel ribs and wood", "wet fabric sheen, stitched panel seams and tiny droplets"),
+        "wr13-honest-mirror": ("delayed mirror", "a tall framed mirror with thick glass, dark timber surround and a visible reflected hallway", "silvered glass and dark timber", "soft glass haze, fine edge wear and wood grain"),
+    }
+    if track_is_weird := str(topic.get("track") or "").lower() == "weird_rules":
+        if topic.get("id") in weird_prop_specs:
+            name, geometry, material, micro = weird_prop_specs[topic["id"]]
     setting = backdrop.replace("_", " ")
     authority, rival, crowd = cast[0], cast[1], cast[2]
     base_bg = {
