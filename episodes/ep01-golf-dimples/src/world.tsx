@@ -357,6 +357,40 @@ const BackdropScenery: React.FC<{
           ))}
         </group>
       );
+    case 'park':
+      return (
+        <group>
+          {/* Dedicated public-park layout: winding path, planted borders, trees and period lamps. */}
+          <mesh position={[0, 0.045, -8.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[3.2, 19]} />
+            <meshStandardMaterial color="#B7A58A" roughness={0.96} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <group key={'park-border-' + side}>
+              {[-10, -7, -4, -1, 2, 5].map((z, i) => (
+                <group key={'park-tree-' + side + '-' + i} position={[side * (3.4 + (i % 2) * 0.55), 0, z]}>
+                  <mesh position={[0, 1.05, 0]} castShadow><cylinderGeometry args={[0.13, 0.22, 2.1, 8]} /><meshStandardMaterial color="#68472F" roughness={0.96} /></mesh>
+                  <mesh position={[0, 2.45, 0]} castShadow><icosahedronGeometry args={[0.92 + (i % 2) * 0.12, 1]} /><meshStandardMaterial color={i % 2 ? '#3F8050' : '#568C4E'} roughness={0.94} /></mesh>
+                  <mesh position={[0.38, 2.2, 0.12]} castShadow><icosahedronGeometry args={[0.48, 1]} /><meshStandardMaterial color="#679A58" roughness={0.94} /></mesh>
+                </group>
+              ))}
+              {[-6, 1].map((z) => (
+                <group key={'park-lamp-' + side + '-' + z} position={[side * 2.25, 0, z]}>
+                  <mesh position={[0, 1.4, 0]} castShadow><cylinderGeometry args={[0.045, 0.075, 2.8, 8]} /><meshStandardMaterial color="#343B43" metalness={0.65} roughness={0.48} /></mesh>
+                  <mesh position={[0, 2.88, 0]} castShadow><boxGeometry args={[0.38, 0.32, 0.38]} /><meshStandardMaterial color="#343B43" metalness={0.6} roughness={0.42} /></mesh>
+                  <mesh position={[0, 2.88, 0]}><boxGeometry args={[0.22, 0.18, 0.22]} /><meshBasicMaterial color="#FFE2A2" toneMapped={false} /></mesh>
+                </group>
+              ))}
+            </group>
+          ))}
+          {[-1, 1].map((side) => (
+            <mesh key={'park-planter-' + side} position={[side * 1.95, 0.18, -3.6]} castShadow receiveShadow>
+              <boxGeometry args={[0.85, 0.34, 1.15]} />
+              <meshStandardMaterial color="#786B59" roughness={0.94} />
+            </mesh>
+          ))}
+        </group>
+      );
     case 'town':
       return (
         <group>
