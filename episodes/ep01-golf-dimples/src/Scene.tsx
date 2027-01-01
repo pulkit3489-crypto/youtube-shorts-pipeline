@@ -2,9 +2,10 @@
 // lantern in S3. Each light glows, lights and rims the cards and casts shadows; the grade, bloom and depth of field are LightPost.
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
+import { useLoader, useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { getInputProps } from 'remotion';
+import { getInputProps, staticFile } from 'remotion';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
@@ -15,6 +16,29 @@ import { Actor3D } from './actor3d';
 import { World, fxLights } from './world';
 import { AuditPass, AUDIT } from './audit';
 import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
+
+type BlenderAssetSpec = { shot: number; src: string; offsetX?: number; scale?: number };
+
+const BlenderProp: React.FC<{ asset: BlenderAssetSpec; target: V3 }> = ({ asset, target }) => {
+  const gltf = useLoader(GLTFLoader, staticFile(asset.src));
+  const model = useMemo(() => {
+    const clone = gltf.scene.clone(true);
+    clone.traverse((node) => {
+      if (node instanceof THREE.Mesh) {
+        node.castShadow = true;
+        node.receiveShadow = true;
+      }
+    });
+    return clone;
+  }, [gltf]);
+  return (
+    <primitive
+      object={model}
+      position={[target[0] + (asset.offsetX ?? 0), target[1] + 0.45, target[2]]}
+      scale={asset.scale ?? 1}
+    />
+  );
+};
 
 const sunTarget = new THREE.Object3D();
 const Setup: React.FC<{ t: number; background?: THREE.Texture | null; paletteTime?: number }> = ({ t, background, paletteTime }) => {
@@ -101,8 +125,17 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   setFrame(frame);
   setLook('locked', false);
   const n = shotNo(t);
-  const inputProps = getInputProps() as { track?: string; useBackdropPlates?: boolean; useActor3D?: boolean; audit?: boolean };
+  const inputProps = getInputProps() as {
+    track?: string;
+    useBackdropPlates?: boolean;
+    useActor3D?: boolean;
+    audit?: boolean;
+    blenderAssets?: BlenderAssetSpec[];
+  };
   const useActor3D = inputProps.useActor3D === true;
+  const blenderAssets = Array.isArray(inputProps.blenderAssets)
+    ? inputProps.blenderAssets.filter((asset) => asset.shot === n)
+    : [];
   const pal = palette(t);
   const c = camAt(t), tod = todOf(n);
   const assetSpec = getShotAssetSpecifications(t);
@@ -143,6 +176,9 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}
         shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.0} shadow-camera-near={0.05} shadow-camera-far={40} />)}
       <World t={t} cam={c.p} actors={actors} hideSky={useBackdrop} />
+      {blenderAssets.map((asset) => (
+        <BlenderProp key={asset.src} asset={asset} target={c.l} />
+      ))}
       {!backdropTexture && !hasAuthoredBackground && n === 1 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#3978B5"} horizon={gradientColors?.[1] ?? "#B8D9DF"} bottom={gradientColors?.[2] ?? "#D7B58A"} /> : null}
       {!backdropTexture && !hasAuthoredBackground && n === 3 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#172B5B"} horizon={gradientColors?.[1] ?? "#3B83A1"} bottom={gradientColors?.[2] ?? "#D18A54"} /> : null}
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} useActor3D={useActor3D} />)}
