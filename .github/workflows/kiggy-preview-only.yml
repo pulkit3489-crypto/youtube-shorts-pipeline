@@ -88,8 +88,8 @@ jobs:
           mkdir -p preview-output
           cat > preview-output/props.json <<'JSON'
           {
-            "episodeId": "asset-camera-qa",
-            "track": "weird_rules",
+            "episodeId": "ep21-elevator-counterweight",
+            "track": "physics",
             "rotationSlot": 4,
             "npcCast": [
               {"role":"authority","name":"Inspector","outfit":"suit","coat":"#34445B","trousers":"#202B39","accent":"#D6B36A"},
@@ -98,7 +98,7 @@ jobs:
             ],
             "shots": [{
               "shot": 1,
-              "camera": "bird's-eye overhead top-down view of the mirror door, then macro detail",
+              "camera": "low-angle three-quarter view looking into a full elevator shaft, tracking the open cabin and counterweight",
               "asset_count": 5,
               "animation": {"beats":[
                 {"time":"opening third","subject_asset_id":"mirror-door","start_pose":"closed","end_pose":"hand reaches handle","movement":"Kiggy reaches for the mirror door and prepares to open it","secondary_motion":"small body turn and hand follow-through"},
@@ -106,13 +106,13 @@ jobs:
               ]},
               "asset_specifications": {
                 "background": {
-                  "description":"Industrial glass factory beside a rocky river with a tree-lined service road",
+                  "description":"A tall industrial elevator shaft with a steel elevator cabin, exposed guide rails, suspension cables and a counterweight moving inside a concrete building core",
                   "dominant_colors":["#34485B","#B9A27A","#4D7967","#D3E5E9"],
                   "style":"polished stylized Roblox-like 3D miniature environment",
-                  "materials_and_textures":["weathered concrete","brushed steel","glass","wet stone"],
+                  "materials_and_textures":["weathered concrete","brushed steel","oxidized copper","steel cable"],
                   "lighting":"warm upper-left key, cool glass reflections, soft contact shadows",
                   "depth_layers_and_details":["foreground rock fragments","midground factory and river","far tree line and industrial tower"],
-                  "architecture_and_landmarks":["factory buildings","glass windows","steel-frame loading bay","river embankment"],
+                  "architecture_and_landmarks":["full-height elevator shaft","paired steel guide rails","overhead pulley and motor room","concrete counterweight channel"],
                   "environmental_motion":["wind moving tree crowns","water ripples","slow dust motes"]
                 },
                 "characters":[
@@ -120,8 +120,8 @@ jobs:
                   {"asset_id":"rival","name_or_role":"Rival builder","appearance_and_proportions":"blocky Roblox-like NPC","clothing_and_colors":"red work overalls with dark trousers","style":"stylized 3D toy character","surface_texture":"matte plastic and visible fabric weave","pose_and_expression":"surprised reaction","screen_position":"midground right","rig_and_animation":"clear arm and head reaction pivots"}
                 ],
                 "objects":[
-                  {"asset_id":"mirror-door","name":"Mirror door","asset_type":"hinged mirror door","shape_and_details":"full-height rectangular mirror door with a visible right-side hinge and a separate handle on the left","geometry_and_construction":"thick framed panel, glass inset, right-side hinge pivot, left-side handle, three hinge barrels and a visible jamb","colors":["#A8B9C5","#D8E3EA"],"style":"stylized detailed 3D prop","materials_and_textures":["mirror glass","brushed stainless steel"],"surface_microdetail":"subtle glass smudges, fine diagonal reflection streaks, brushed frame grain","wear_and_damage":"small scratches near handle and hinge edges","optics_and_reflections":"reflects the factory windows from camera-left with a cool tint and slight blur","interaction_mechanics":"hinges on the right and opens inward; left handle turns before the panel swings","scale_and_position":"hero-sized, foreground centre, fully visible","condition_or_motion":"closed, then swings inward","animation":"opens inward around right hinge with damped follow-through"},
-                  {"asset_id":"ceramic-vase","name":"Ceramic vase","asset_type":"decorative ceramic vessel","shape_and_details":"tall cylindrical ceramic vase with a narrow neck, rounded shoulder and flared rim","geometry_and_construction":"hollow vessel with a thickened lip and stable circular base","colors":["#B9A27A"],"style":"stylized 3D prop","materials_and_textures":["glazed ceramic"],"surface_microdetail":"fine glaze crazing, subtle speckle and soft reflected highlights","wear_and_damage":"small glaze scuffs around the base","optics_and_reflections":"soft broad highlights from camera-left","interaction_mechanics":"static object resting on a shelf","scale_and_position":"small secondary prop on the right","condition_or_motion":"static","animation":"static; no motion"}
+                  {"asset_id":"elevator-cabin","name":"Elevator Car","asset_type":"open elevator cabin","shape_and_details":"full-size open steel elevator cage with a deep floor pan, four structural corner posts, split sliding doors, overhead frame and visible suspension cables","geometry_and_construction":"bevelled steel floor pan, corner columns, rear safety rails, two sliding front door leaves, overhead cross-member, four cable attachment points and pulley eye","colors":["#596674","#A9B6C0","#343D47"],"style":"stylized detailed 3D industrial mechanism","materials_and_textures":["brushed steel","dark painted steel","rubber vibration pads"],"surface_microdetail":"fine vertical brush grain, rivet heads, edge scratches, grease near moving joints","wear_and_damage":"polished wear on door tracks and scuffs on the floor sill","optics_and_reflections":"soft warm practical reflections on steel, no mirror-like chrome","interaction_mechanics":"cabin is suspended by cables and constrained by paired guide rails","scale_and_position":"large hero prop in the foreground centre, fills most of the vertical frame","condition_or_motion":"slight cable tension and restrained cabin sway","animation":"cabin sways subtly from cable tension; doors remain visible"},
+                  {"asset_id":"counterweight-slab","name":"Counterweight Slab","asset_type":"concrete counterweight slab","shape_and_details":"heavy rectangular concrete slab with chipped bevels, visible aggregate, twin steel lifting eyes and embedded attachment points","geometry_and_construction":"thick rectangular concrete casting with bevelled edges, lifting hooks and metal inserts","colors":["#8B8D89","#4B555D"],"style":"stylized detailed 3D industrial prop","materials_and_textures":["reinforced concrete","forged steel"],"surface_microdetail":"exposed aggregate, small pits, hairline cracks and dusty corners","wear_and_damage":"chipped lower corners and dark handling marks","optics_and_reflections":"matte diffuse concrete with restrained steel highlights","interaction_mechanics":"hangs from the counterweight cable and travels vertically opposite the elevator cabin","scale_and_position":"large secondary prop in the rear shaft, screen-right","condition_or_motion":"suspended and moving vertically","animation":"descends smoothly as the elevator cabin rises"}
                 ]
               }
             }]
