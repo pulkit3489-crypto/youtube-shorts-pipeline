@@ -117,7 +117,8 @@ AUTHORITY_ROLES = [
     ("Foreman", "overalls", "workcap", "#4C5866", "#2E3640", "#C97A40"),
     ("Lead Judge", "gent", "top", "#3F3547", "#241E2B", "#C7A652"),
 ]
-TOPIC_CAST_OVERRIDES = {}\nSAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+TOPIC_CAST_OVERRIDES = {}
+SAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _safe_hex(val: str, fallback: str) -> str:
@@ -1367,7 +1368,10 @@ DEFAULT_GROUND_BY_BACKDROP = {
     "city": "plaza",
     "castle": "cobble",
 }
-TOPIC_BACKDROPS = {}\nTOPIC_SCENE_ASSETS = {}\n\ndef pick_backdrop(topic: dict, slot: int = 0) -> str:
+TOPIC_BACKDROPS = {}
+TOPIC_SCENE_ASSETS = {}
+
+def pick_backdrop(topic: dict, slot: int = 0) -> str:
     explicit = str(topic.get("backdrop") or "").lower().strip()
     if explicit in BACKDROP_PRESETS:
         return explicit
