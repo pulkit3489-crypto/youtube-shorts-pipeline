@@ -1195,6 +1195,19 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
               <mesh position={[0, 0.06, 0.058]}><boxGeometry args={[0.58, 0.8, 0.018]} /><meshStandardMaterial color="#F4EEDC" roughness={0.92} /></mesh>
               {[-0.22, -0.08, 0.06, 0.2].map((y) => <mesh key={y} position={[0, y + 0.06, 0.072]}><boxGeometry args={[0.4, 0.012, 0.008]} /><meshBasicMaterial color="#776E60" /></mesh>)}
             </group>
+          ) : /pepper shaker|shaker|salt cellar/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.32, 0]} castShadow><cylinderGeometry args={[0.22, 0.28, 0.62, 20]} /><meshStandardMaterial color="#AAB2B8" metalness={0.82} roughness={0.3} /></mesh>
+              <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.2, 0.2, 0.1, 20]} /><meshStandardMaterial color="#59636C" metalness={0.84} roughness={0.28} /></mesh>
+              {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[(i % 3 - 1) * 0.075, 0.74, (Math.floor(i / 3) - 1) * 0.07]}><sphereGeometry args={[0.014, 6, 5]} /><meshBasicMaterial color="#1D1A18" /></mesh>)}
+            </group>
+          ) : /ruler|measuring stick|yardstick/.test(propText) ? (
+            <group rotation={[0, 0, -0.12]}>
+              <mesh position={[-0.2, 0.12, 0]} castShadow><boxGeometry args={[0.78, 0.1, 0.14]} /><meshStandardMaterial color="#B88A4F" roughness={0.82} /></mesh>
+              <mesh position={[0.42, 0.12, 0]} castShadow><boxGeometry args={[0.42, 0.1, 0.14]} /><meshStandardMaterial color="#C79B5E" roughness={0.82} /></mesh>
+              <mesh position={[0.2, 0.18, 0.08]}><cylinderGeometry args={[0.045, 0.045, 0.025, 12]} /><meshStandardMaterial color="#B6BEC6" metalness={0.82} roughness={0.26} /></mesh>
+              {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[-0.48 + i * 0.13, 0.18, 0.076]}><boxGeometry args={[0.012, 0.035 + (i % 2) * 0.02, 0.008]} /><meshBasicMaterial color="#43362A" /></mesh>)}
+            </group>
           ) : /coin|token|medallion/.test(propText) ? (
             <group rotation={[0.12, 0.2, 0.18]}>
               <mesh castShadow><cylinderGeometry args={[0.38, 0.38, 0.095, 32]} /><meshStandardMaterial color={propColor} metalness={0.82} roughness={0.26} /></mesh>
