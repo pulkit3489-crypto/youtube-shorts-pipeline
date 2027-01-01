@@ -105,7 +105,8 @@ class StoryQualityPromptTests(unittest.TestCase):
         self.assertIn("const base = sceneBaseForShot(t);", world)
         self.assertIn("useBackdropPlates", scene)
         self.assertIn("const useBackdrop = Boolean(backdropTexture);", scene)
-        self.assertIn("hasAuthoredBackground", scene)
+        self.assertIn("getBackdropGradientColors(assetSpec)", scene)
+        self.assertIn("!backdropTexture ? <BackdropGradient", scene)
 
     def test_generated_signage_is_always_disabled(self):
         fallback = build_default_signs({"id": "v2-test", "title": "A Door"}, track="v2")
