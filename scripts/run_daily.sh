@@ -44,7 +44,9 @@ python3 -u "$ROOT_DIR/scripts/generate_blender_assets.py" \
   --episode-json "$BUILD_DIR/episode.json" \
   --plan "$BUILD_DIR/asset_generation_plan.json" \
   --out-dir "$BUILD_DIR" \
-  --public-dir "$ASSET_PUBLIC_DIR/blender"
+  --public-dir "$ASSET_PUBLIC_DIR/blender" \
+  --timeout-seconds "${BLENDER_ASSET_TIMEOUT_SECONDS:-900}" \
+  --max-attempts "${BLENDER_ASSET_MAX_ATTEMPTS:-2}"
 
 # Optional Maobao 2.5D scene renderer. It runs only when a prepared RGBA-layer manifest exists.
 MAOBAO_MANIFEST="${MAOBAO_SCENE_MANIFEST:-$BUILD_DIR/parallax_scenes.json}"
