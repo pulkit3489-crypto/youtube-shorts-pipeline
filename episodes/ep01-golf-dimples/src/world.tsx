@@ -1123,7 +1123,8 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
 };
 
 const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
-  const shotAssets = getShotAssetSpecifications(t);\n  const spec = shotAssets?.background;
+  const shotAssets = getShotAssetSpecifications(t);
+  const spec = shotAssets?.background;
   const envMotion = toStringList(spec?.environmental_motion);
   const description = [
     spec?.description, spec?.style, ...toStringList(spec?.architecture_and_landmarks),
