@@ -46,8 +46,9 @@ STYLE_LOCK = (
     "layered foreground/midground/background, atmospheric depth, hand-painted colour-field materials, "
     "warm motivated key light and cool blue-violet shadows. Follow references/creative-style/STYLE_BIBLE.md "
     "and references/creative-style/reports/{motion,depth,textures,characters,lighting,outlines,grade}.md. "
-    "Use the existing Three.js/Remotion procedural asset system and its domain kits; do not introduce a "
-    "separate renderer, paid image/video service, or large downloaded asset pack. Keep vertical 9:16 framing. "
+    "Use the existing Three.js/Remotion scene system for environments and characters, and the mandatory "
+    "headless Blender stage for exportable story-specific hero props; do not introduce paid image/video services "
+    "or large downloaded asset packs. Keep vertical 9:16 framing. "
     "Never use photorealistic humans, generic flat backdrops, static poster-like scenes, or decorative signboards."
 )
 
@@ -210,7 +211,7 @@ def build_plan(ep: dict) -> dict:
         "title": title,
         "generation_mode": "local_procedural_3d_three_live_litcard",
         "external_image_api_calls": 0,
-        "asset_toolkit": "google/three-live (vendored parametric domain kits, Apache-2.0)",
+        "asset_toolkit": "Blender headless GLB props + google/three-live (vendored parametric domain kits, Apache-2.0)",
         "reference_assets": REFERENCE_ASSETS,
         "owner_reference_videos": REFERENCE_VIDEO_FILES,
         "owner_reference_style_guide": "references/videos/REFERENCE_STYLE_GUIDE.md",
