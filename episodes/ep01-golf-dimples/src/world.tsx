@@ -768,13 +768,14 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
       <mesh geometry={geo} receiveShadow>
         <meshStandardMaterial map={groundTex} color={groundTint} roughness={groundStyle === 'asphalt' ? 0.94 : 0.88} />
       </mesh>
-      {/* Flat stage pad matched to ground style */}
-      <mesh position={[0.25, 0.015, -0.35]} receiveShadow>
-        <cylinderGeometry args={[2.1, 2.2, 0.03, 40]} />
-        <meshStandardMaterial color={padColorFor(groundStyle, surf.pad)} roughness={0.85} />
-      </mesh>
-      {/* Dynamic hero prop (golf ball on tee for ep01; compact pedestal + episode 3D prop for all other scripts) */}
-      {!isGolfBall && (
+      {/* Golf staging pads are only valid for the original golf-ball episode. */}
+      {isGolfBall && (
+        <mesh position={[0.25, 0.015, -0.35]} receiveShadow>
+          <cylinderGeometry args={[2.1, 2.2, 0.03, 40]} />
+          <meshStandardMaterial color={padColorFor(groundStyle, surf.pad)} roughness={0.85} />
+        </mesh>
+      )}
+      {isGolfBall && (
         <mesh position={[TEE_BALL_POS[0], 0.07, TEE_BALL_POS[2]]} castShadow receiveShadow>
           <cylinderGeometry args={[0.38, 0.42, 0.14, 24]} />
           <meshStandardMaterial color="#343C4A" roughness={0.45} metalness={0.35} />
@@ -807,14 +808,7 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
           })}
         </group>
       )}
-      {/* In-world board is rendered only when the story explicitly requires it. */}
-      {signs.show_board === true && (
-        <group position={[0.42, 0, -2.15]} rotation={[0, -0.08, 0]}>
-          <mesh position={[-0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-          <mesh position={[0.72, 1.78, 0]} castShadow><boxGeometry args={[0.08, 3.56, 0.08]} /><meshStandardMaterial color="#6D4529" roughness={0.8} /></mesh>
-          <mesh position={[0, 3.18, 0.04]} castShadow><boxGeometry args={[1.66, 0.9, 0.07]} /><meshStandardMaterial map={board} roughness={0.78} /></mesh>
-        </group>
-      )}
+      {/* Generated in-world signboards are intentionally not rendered. */}
       {/* Rich theme-matched background buildings/props */}
       <BackdropScenery mode={backdrop} accent={accent} t={t} spec={getShotAssetSpecifications(t)?.background} />
       {/* Dynamic foreground/midground framing props matched to groundStyle */}
@@ -870,13 +864,7 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
         <boxGeometry args={[4.4, 0.96, 1.35]} />
         <meshStandardMaterial color={surf.bench || '#2A2648'} roughness={0.3} metalness={0.25} />
       </mesh>
-      {/* Optional story-critical lab signage only; never render generic labels by default. */}
-      {signs.show_board === true && (
-        <mesh position={[0.18, 2.52, -1.6]}>
-          <boxGeometry args={[1.65, 0.88, 0.06]} />
-          <meshStandardMaterial map={sign} roughness={0.55} />
-        </mesh>
-      )}
+      {/* No floating lab labels; show the physical mechanism instead. */}
       {/* Dynamic emitter ring tinted to match stress test physics */}
       <group position={[-1.45, 1.32, -0.25]} rotation={[0, Math.PI / 2, 0]}>
         <mesh castShadow>
@@ -982,7 +970,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
             <EpisodeProp id={heroProp} variant="fix" scale={heroProp === 'dented_golf_ball' ? 0.96 : 0.56} mode="trophy" accent={accent} />
           </group>
         )}
-        {signs.show_board === true && <mesh position={[-0.08, 1.48, -1.45]}><boxGeometry args={[0.78, 0.4, 0.04]} /><meshStandardMaterial map={ep1} roughness={0.6} /></mesh>}
+
       </group>
       {/* Next Episode Teaser Trophy (dynamic nextProp!) */}
       <group position={[0.92, 0.96, -0.42]}>
@@ -990,7 +978,7 @@ const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
         <group position={[0, 0.12, 0]}>
           <EpisodeProp id={nextProp} variant="fix" scale={nextProp === 'dented_golf_ball' ? 0.92 : 0.54} mode="trophy" accent={accent} />
         </group>
-        {signs.show_board === true && <mesh position={[0.02, 1.48, -1.45]}><boxGeometry args={[0.84, 0.42, 0.04]} /><meshStandardMaterial map={ep2} roughness={0.6} /></mesh>}
+
       </group>
     </group>
   );
