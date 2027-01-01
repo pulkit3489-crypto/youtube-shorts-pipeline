@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
+      - main
       - feature/remotion-story-engine-scene-upgrades
     paths:
       - scripts/visual_release_gate.py
