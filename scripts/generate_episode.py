@@ -18,12 +18,8 @@ from pathlib import Path
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-TOPICS_PATH = ROOT / "topics.json"
-WEIRD_RULES_TOPICS_PATH = ROOT / "weird_rules_topics.json"
 BRAND_PATH = ROOT / "brand.json"
-SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
 PRODUCTION_TEMPLATE_PATH = ROOT / "master-animated-shorts" / "references" / "templates" / "PRODUCTION_TEMPLATE_v4.md"
-TRACK_CHOICES = ("auto", "physics", "weird_rules")
 ALLOWED_MUSIC_MOODS = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
 
 WEIRD_RULES_REFERENCE_GUIDELINE = (
@@ -1445,8 +1441,8 @@ Follow this exact 6-beat narrative structure (NO old physics-rule or weird-rule 
 # SELECTED TOPIC
 {json.dumps(topic, indent=2)}
 
-# CORE ANIMATION RULES AND STYLE FORMULA (SOURCE SKILL)
-{skill_excerpt[:6500]}
+# V2 MASTER PROMPT AUTHORITY
+Invent a completely original topic, premise, characters, escalation, explanation and payoff from scratch. Do not read or imitate any retired topic bank or legacy script-writing track.
 
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
 {production_skill[:4800]}
@@ -2037,28 +2033,20 @@ def sanitize_scene_assets(raw: object, fallback: dict, backdrop: str) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--track", choices=list(TRACK_CHOICES), default="auto", help="physics, weird_rules, or auto (alternates daily)")
-    ap.add_argument("--episode-id", help="Specific topic id from topics.json or weird_rules_topics.json")
-    ap.add_argument("--mode", choices=["short", "longform"], default="short", help="short (55-65s) or longform (chaptered 60-min draft)")
+    ap.add_argument("--mode", choices=["short", "longform"], default="short", help="short (55-68s) or longform (chaptered draft)")
     ap.add_argument("--target-minutes", type=int, default=60, help="Target runtime in minutes for longform mode (default: 60)")
     ap.add_argument("--chapters", type=int, default=10, help="Number of chapters for longform mode (default: 10)")
     ap.add_argument("--out-dir", default=str(ROOT / "build" / "current_episode"))
-    ap.add_argument("--dry-run", action="store_true", help="Write draft from queue without calling LLM API")
+    ap.add_argument("--dry-run", action="store_true", help="Write a non-publishable diagnostic draft without calling the LLM API")
     args = ap.parse_args()
 
-    physics_topics = json.loads(TOPICS_PATH.read_text(encoding="utf-8"))
-    weird_topics = (
-        json.loads(WEIRD_RULES_TOPICS_PATH.read_text(encoding="utf-8"))
-        if WEIRD_RULES_TOPICS_PATH.exists()
-        else []
-    )
     brand = json.loads(BRAND_PATH.read_text(encoding="utf-8"))
     if not PRODUCTION_TEMPLATE_PATH.is_file():
-        raise RuntimeError(f"Mandatory production execution protocol missing: {PRODUCTION_TEMPLATE_PATH}")
+        raise RuntimeError(f"Mandatory v2 production execution protocol missing: {PRODUCTION_TEMPLATE_PATH}")
     execution_protocol_text = PRODUCTION_TEMPLATE_PATH.read_text(encoding="utf-8").strip()
     if not execution_protocol_text:
-        raise RuntimeError("Mandatory production execution protocol is empty; refusing script generation.")
-    skill_text = SKILL_PATH.read_text(encoding="utf-8") if SKILL_PATH.exists() else ""
+        raise RuntimeError("Mandatory v2 production execution protocol is empty; refusing script generation.")
+
     production_skill_parts = []
     for skill_path in (
         ROOT / "references" / "skills" / "remotion-killer" / "remotion-3d" / "SKILL.md",
@@ -2068,38 +2056,30 @@ def main() -> int:
     ):
         if skill_path.exists():
             production_skill_parts.append(skill_path.read_text(encoding="utf-8")[:2600])
-    production_skill_text = "\n\n".join(production_skill_parts)
-    # Owner-supplied reference-video style guide is mandatory for both story tracks.
     reference_guide_path = ROOT / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
     if reference_guide_path.exists():
         production_skill_parts.append(
-            "# OWNER-SUPPLIED REFERENCE VIDEO STYLE GUIDE (MANDATORY)\n"
+            "# OWNER-SUPPLIED REFERENCE VIDEO STYLE GUIDE (VISUAL PACING ONLY)\n"
             + reference_guide_path.read_text(encoding="utf-8")[:9000]
         )
     else:
-        print("WARN: reference-video style guide missing; using built-in visual contracts only.", file=sys.stderr)
+        print("WARN: reference-video style guide missing; using v2 visual execution contracts only.", file=sys.stderr)
     production_skill_text = "\n\n".join(production_skill_parts)
 
-    base_slot = get_rotation_slot()
-    track = choose_track(args.track, args.episode_id, physics_topics, weird_topics, base_slot)
-    topics = weird_topics if (track == "weird_rules" and weird_topics) else physics_topics
-    if track == "weird_rules" and not weird_topics:
-        print("WARN: weird_rules_topics.json missing/empty; falling back to physics topics.json.", file=sys.stderr)
-        track = "physics"
-
-    slot = base_slot
-    if args.episode_id:
-        topic = next((t for t in topics if t["id"] == args.episode_id), None)
-        idx = next((i for i, t in enumerate(topics) if t["id"] == args.episode_id), 0)
-        slot = idx
-        theme = select_daily_theme(idx)
-    else:
-        stride = 2 if (args.track == "auto" and weird_topics) else 1
-        topic, slot = select_daily_topic(topics, slot_override=base_slot, stride_div=stride)
-        theme = select_daily_theme(slot)
-    if not topic:
-        print(f"No matching topic found for track={track} (episode_id={args.episode_id})", file=sys.stderr)
-        return 1
+    slot = get_rotation_slot()
+    theme = select_daily_theme(slot)
+    track = "v2"
+    topic = {
+        "id": f"v2-{slot}",
+        "title": "An original Kiggy story invented by the V2 generator",
+        "short_title": "A New Kiggy Story",
+        "tone": "curious",
+        "stakes": "Kiggy must solve a fresh, visually demonstrable problem.",
+        "looks_wrong": "an unexpected situation that seems impossible at first",
+        "hidden_mechanism": "a clear, verifiable mechanism discovered through the story",
+        "pinned_comment_draft": "What should Kiggy investigate next?",
+        "facts_to_verify_before_publish": [],
+    }
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -2108,134 +2088,93 @@ def main() -> int:
     default_signs = build_default_signs(topic, rival_name=default_cast[1]["name"], track=track)
     default_backdrop = pick_backdrop(topic, slot)
     default_mood = pick_music_mood(topic, track)
-    default_tags = (
-        ["shorts", "weirdrules", "animation", str(topic.get("tone") or "comedy"), "Kiggy", "WiggyKiwi"]
-        if track == "weird_rules"
-        else ["shorts", "science", "engineering", "animation", "Kiggy", "WiggyKiwi"]
-    )
-    default_desc = (
-        f"{topic.get('weird_rule') or topic.get('looks_wrong', '')} #Shorts #WeirdRules #Animation #WiggyKiwi"
-        if track == "weird_rules"
-        else f"{topic.get('looks_wrong', '')} #Shorts #Animation #Science #WiggyKiwi"
-    )
-    default_honesty = (
-        [f"Imagined scenario (Weird Rules Track 2, tone={topic.get('tone', 'mixed')}): fictional story starring Kiggy, separate from Real Physics topics.json."]
-        if track == "weird_rules"
-        else topic.get("facts_to_verify_before_publish", [])
-    )
+    default_tags = ["shorts", "animation", "originalstory", "Kiggy", "WiggyKiwi"]
+    default_desc = "A brand-new original Kiggy story. #Shorts #Animation #WiggyKiwi"
+    default_honesty = ["V2 must distinguish verified real-world explanations from dramatized story elements."]
     default_scene_assets = build_default_scene_assets(topic, default_backdrop)
-
     storytelling_style = select_storytelling_style(topic, track=track, slot=slot)
     fallback_fingerprint = {
-        "track": track,
-        "setting": f"{topic.get('id', 'unknown')} ({default_backdrop})",
+        "track": "v2",
+        "setting": f"V2-generated original setting ({default_backdrop})",
         "authority": default_cast[0]["name"],
         "rival": default_cast[1]["name"],
-        "wager_or_stakes": topic.get("stakes") or topic.get("looks_wrong", ""),
-        "tone": topic.get("tone") or "curious",
+        "wager_or_stakes": topic["stakes"],
+        "tone": topic["tone"],
         "storytelling_style": storytelling_style["id"],
-        "hook_formula": topic.get("hook_formula", ""),
+        "hook_formula": "V2-generated original hook",
     }
 
     template_fallback_used = False
     if args.mode == "longform":
         model = os.environ.get("GEMINI_MODEL", "").strip()
         episode = generate_longform_episode(
-            topic=topic,
-            brand=brand,
-            default_cast=default_cast,
-            default_signs=default_signs,
-            default_backdrop=default_backdrop,
-            default_mood=default_mood,
-            default_tags=default_tags,
-            default_desc=default_desc,
-            default_honesty=default_honesty,
-            theme=theme,
-            slot=slot,
-            track=track,
+            topic=topic, brand=brand, default_cast=default_cast,
+            default_signs=default_signs, default_backdrop=default_backdrop,
+            default_mood=default_mood, default_tags=default_tags,
+            default_desc=default_desc, default_honesty=default_honesty,
+            theme=theme, slot=slot, track=track,
             target_minutes=max(10, args.target_minutes),
-            num_chapters=max(3, args.chapters),
-            model=model,
-            dry_run=args.dry_run,
-            storytelling_style=storytelling_style,
+            num_chapters=max(3, args.chapters), model=model,
+            dry_run=args.dry_run, storytelling_style=storytelling_style,
         )
     elif args.dry_run:
         fallback_story = build_story_fallback(topic, default_cast, track=track)
         episode = {
-            "id": topic["id"],
-            "track": track,
-            "music_mood": default_mood,
-            "mode": args.mode,
-            "rotation_slot": slot,
-            "visual_theme": theme,
-            "storytelling_style": storytelling_style,
-            "backdrop": default_backdrop,
-            "scene_assets": default_scene_assets,
-            "npc_cast": default_cast,
-            "signs": default_signs,
-            "title": topic.get("short_title") or topic["title"],
-            "description": default_desc,
-            "tags": default_tags,
+            "id": topic["id"], "track": "v2", "music_mood": default_mood,
+            "mode": args.mode, "rotation_slot": slot, "visual_theme": theme,
+            "storytelling_style": storytelling_style, "backdrop": default_backdrop,
+            "scene_assets": default_scene_assets, "npc_cast": default_cast,
+            "signs": default_signs, "title": topic["short_title"],
+            "description": default_desc, "tags": default_tags,
             "first_comment": topic["pinned_comment_draft"],
             "opening_hook": build_fallback_hook(default_cast, track),
             "narration_plain": clean_narration_plain(fallback_story),
             "narration_directed": fallback_story,
             "uniqueness_fingerprint": fallback_fingerprint,
             "shots": build_fallback_shots(topic, default_cast, default_scene_assets, default_backdrop),
-            "honesty_note": default_honesty,
-            "topic": topic,
+            "honesty_note": default_honesty, "topic": topic,
         }
     else:
         model = os.environ.get("GEMINI_MODEL", "").strip()
         try:
             raw = call_gemini(
                 build_prompt(
-                    topic,
-                    brand,
-                    skill_text,
-                    avoid_topics=topics,
-                    theme=theme,
-                    mode=args.mode,
-                    default_cast=default_cast,
-                    track=track,
+                    topic, brand, "",
+                    avoid_topics=[], theme=theme, mode=args.mode,
+                    default_cast=default_cast, track=track,
                     storytelling_style=storytelling_style,
                     production_skill=production_skill_text,
                     execution_protocol=execution_protocol_text,
                 ),
-                model=model,
-                max_output_tokens=8192,
-                timeout=75,
+                model=model, max_output_tokens=8192, timeout=75,
                 required_keys=("title", "opening_hook", "narration_plain", "narration_directed"),
                 validator=(
                     lambda ep: (
                         validate_daily_short_script(
                             str(ep.get("narration_plain", "")),
-                            str(ep.get("narration_directed", "")),
-                            track,
+                            str(ep.get("narration_directed", "")), track,
                         ),
-                        None if valid_opening_hook(str(ep.get("opening_hook", "")), str(ep.get("narration_plain", "")))
-                        or valid_opening_hook(
+                        None if valid_opening_hook(
+                            str(ep.get("opening_hook", "")), str(ep.get("narration_plain", ""))
+                        ) or valid_opening_hook(
                             _first_sentence(clean_narration_plain(str(ep.get("narration_plain", "")))),
                             clean_narration_plain(str(ep.get("narration_plain", ""))),
-                        )
-                        else (_ for _ in ()).throw(ValueError("First spoken sentence must be a punchy hook of 12 words or fewer.")),
+                        ) else (_ for _ in ()).throw(
+                            ValueError("First spoken sentence must be a punchy hook of 12 words or fewer.")
+                        ),
                     )
                 ) if args.mode != "longform" else None,
             )
             episode = _parse_json_object(
-                raw,
-                required_keys=("title", "opening_hook", "narration_plain", "narration_directed"),
+                raw, required_keys=("title", "opening_hook", "narration_plain", "narration_directed")
             )
-            if not isinstance(episode.get("title"), str) or not episode["title"].strip():
-                raise ValueError("Model JSON field 'title' must be a non-empty string.")
-            if not isinstance(episode.get("narration_plain"), str) or not episode["narration_plain"].strip():
-                raise ValueError("Model JSON field 'narration_plain' must be a non-empty string.")
-            if not isinstance(episode.get("narration_directed"), str) or not episode["narration_directed"].strip():
-                raise ValueError("Model JSON field 'narration_directed' must be a non-empty string.")
+            for key in ("title", "narration_plain", "narration_directed"):
+                if not isinstance(episode.get(key), str) or not episode[key].strip():
+                    raise ValueError(f"Model JSON field '{key}' must be a non-empty string.")
             if "shots" in episode and not isinstance(episode["shots"], list):
                 raise ValueError("Model JSON field 'shots' must be an array.")
             episode["id"] = topic["id"]
-            episode["track"] = track
+            episode["track"] = "v2"
             episode["music_mood"] = pick_music_mood(topic, track, episode.get("music_mood"))
             episode["mode"] = args.mode
             episode["rotation_slot"] = slot
@@ -2243,13 +2182,13 @@ def main() -> int:
             episode["storytelling_style"] = storytelling_style
             episode["npc_cast"] = sanitize_npc_cast(episode.get("npc_cast"), default_cast)
             rival_name = episode["npc_cast"][1]["name"]
-            episode["signs"] = sanitize_signs(episode.get("signs"), build_default_signs(topic, rival_name=rival_name, track=track))
+            episode["signs"] = sanitize_signs(
+                episode.get("signs"), build_default_signs(topic, rival_name=rival_name, track=track)
+            )
             raw_bd = str(episode.get("backdrop") or "").lower().strip()
             episode["backdrop"] = raw_bd if raw_bd in BACKDROP_PRESETS else default_backdrop
             episode["scene_assets"] = sanitize_scene_assets(
-                episode.get("scene_assets"),
-                default_scene_assets,
-                episode["backdrop"],
+                episode.get("scene_assets"), default_scene_assets, episode["backdrop"]
             )
             episode["topic"] = topic
             episode["narration_plain"] = clean_narration_plain(episode.get("narration_plain", ""))
@@ -2261,48 +2200,45 @@ def main() -> int:
                 else:
                     raise ValueError("Generated narration must begin with its exact opening_hook (12 words max).")
             episode.setdefault("uniqueness_fingerprint", fallback_fingerprint)
+            episode.setdefault("description", default_desc)
+            episode.setdefault("tags", default_tags)
+            episode.setdefault("first_comment", topic["pinned_comment_draft"])
+            episode.setdefault("honesty_note", default_honesty)
         except Exception as exc:
             template_fallback_used = True
-            print(f"WARN: Gemini generation failed ({type(exc).__name__}: {exc}); template fallback is not eligible for scheduled upload.", file=sys.stderr)
+            print(
+                f"WARN: V2 generation failed ({type(exc).__name__}: {exc}); "
+                "template fallback is not eligible for scheduled upload.",
+                file=sys.stderr,
+            )
             fallback_story = build_story_fallback(topic, default_cast, track=track)
             episode = {
-                "id": topic["id"],
-                "track": track,
-                "music_mood": default_mood,
-                "mode": args.mode,
-                "rotation_slot": slot,
-                "visual_theme": theme,
-                "storytelling_style": storytelling_style,
-                "backdrop": default_backdrop,
-                "scene_assets": default_scene_assets,
-                "npc_cast": default_cast,
-                "signs": default_signs,
-                "title": topic.get("short_title") or topic["title"],
-                "description": default_desc,
-                "tags": default_tags,
+                "id": topic["id"], "track": "v2", "music_mood": default_mood,
+                "mode": args.mode, "rotation_slot": slot, "visual_theme": theme,
+                "storytelling_style": storytelling_style, "backdrop": default_backdrop,
+                "scene_assets": default_scene_assets, "npc_cast": default_cast,
+                "signs": default_signs, "title": topic["short_title"],
+                "description": default_desc, "tags": default_tags,
                 "first_comment": topic["pinned_comment_draft"],
                 "opening_hook": build_fallback_hook(default_cast, track),
                 "narration_plain": clean_narration_plain(fallback_story),
                 "narration_directed": fallback_story,
                 "uniqueness_fingerprint": fallback_fingerprint,
-                "shots": [],
-                "honesty_note": default_honesty,
-                "topic": topic,
+                "shots": [], "honesty_note": default_honesty, "topic": topic,
             }
 
     if args.mode == "short" and not args.dry_run:
         if template_fallback_used:
             raise RuntimeError(
-                "Daily episode blocked: Gemini generation failed and only a generic template was available. "
+                "Daily episode blocked: V2 generation failed and only a generic template was available. "
                 "No render or YouTube upload will be produced from fallback narration."
             )
         validate_daily_short_script(
-            episode.get("narration_plain", ""),
-            episode.get("narration_directed", ""),
-            track,
+            episode.get("narration_plain", ""), episode.get("narration_directed", ""), track
         )
 
     episode.setdefault("scene_assets", default_scene_assets)
+    episode["track"] = "v2"
     if args.mode == "short":
         episode["shots"] = enrich_shots_with_fallback(
             episode.get("shots"), topic, episode.get("npc_cast") or default_cast,
@@ -2323,30 +2259,25 @@ def main() -> int:
             f"### Chapter {c['chapter']}: {c['title']} (`mood={c['music_mood']}`, `{c.get('word_count', 0)}` words)\n{c['narration_plain']}"
             for c in episode["chapters"]
         )
-        extra_md = (
-            f"\n## Character Sheets\n{char_md}\n\n"
-            f"## Chapters ({len(episode['chapters'])}, ~{episode.get('estimated_minutes', args.target_minutes)} min)\n{ch_md}\n"
-        )
+        extra_md = f"\n## Character Sheets\n{char_md}\n\n## Chapters ({len(episode['chapters'])}, ~{episode.get('estimated_minutes', args.target_minutes)} min)\n{ch_md}\n"
     (out_dir / "script.md").write_text(
         f"# {episode['title']}\n\n"
-        f"**Track:** `{episode['track']}` | **Mode:** `{episode['mode']}` | **Music Mood:** `{episode['music_mood']}` | "
+        f"**Mode:** `{episode['mode']}` | **Music Mood:** `{episode['music_mood']}` | "
         f"**Theme:** {theme['label']} (`{theme['id']}`) | **Backdrop:** `{episode['backdrop']}`\n"
         f"**Assets:** heroProp=`{sa['heroProp']}` | groundStyle=`{sa['groundStyle']}` | stressFx=`{sa['stressFx']}` | kiggyTool=`{sa['kiggyTool']}` | nextProp=`{sa['nextProp']}`\n"
-        f"**Cast:** Kiggy + {cast_lines}\n"
-        f"{extra_md}\n"
+        f"**Cast:** Kiggy + {cast_lines}\n{extra_md}\n"
         f"## Plain Script\n{episode['narration_plain']}\n\n"
         f"## Directed Voiceover\n{episode['narration_directed']}\n\n"
         f"## First Comment\n{episode['first_comment']}\n",
         encoding="utf-8",
     )
     print(
-        f"Prepared episode {episode['id']} "
-        f"(track={track}, mode={episode['mode']}, mood={episode['music_mood']}, slot={slot}, "
+        f"Prepared V2 episode {episode['id']} "
+        f"(mode={episode['mode']}, mood={episode['music_mood']}, slot={slot}, "
         f"theme={theme['id']}, backdrop={episode['backdrop']}, "
         f"heroProp={sa['heroProp']}, ground={sa['groundStyle']}, fx={sa['stressFx']}, tool={sa['kiggyTool']}) -> {out_dir}"
     )
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
