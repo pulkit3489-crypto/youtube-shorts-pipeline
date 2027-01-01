@@ -318,8 +318,8 @@ def main() -> int:
     parser.add_argument("--blender", default=os.environ.get("BLENDER_BIN", "blender"))
     parser.add_argument("--timeout-seconds", type=int, default=900,
                         help="Total wall-clock budget for all Blender attempts and asset QA (default: 15 minutes).")
-    parser.add_argument("--max-attempts", type=int, default=2,
-                        help="Maximum full generation attempts within the total timeout.")
+    parser.add_argument("--max-attempts", type=int, default=0,
+                        help="Maximum attempts; 0 means retry continuously until the total timeout.")
     args = parser.parse_args()
 
     blender = shutil.which(args.blender) if not Path(args.blender).is_file() else args.blender
@@ -329,8 +329,8 @@ def main() -> int:
     plan = Path(args.plan)
     if not episode.is_file() or not plan.is_file():
         raise SystemExit("episode.json and asset_generation_plan.json must exist before Blender asset generation.")
-    if args.timeout_seconds < 60 or args.max_attempts < 1:
-        raise SystemExit("--timeout-seconds must be >=60 and --max-attempts must be >=1.")
+    if args.timeout_seconds < 60 or args.max_attempts < 0:
+        raise SystemExit("--timeout-seconds must be >=60 and --max-attempts must be >=0 (0 = unlimited).")
 
     import time
     out_dir = Path(args.out_dir)
@@ -343,14 +343,16 @@ def main() -> int:
     deadline = time.monotonic() + args.timeout_seconds
     errors = []
 
-    for attempt in range(1, args.max_attempts + 1):
+    attempt = 0
+    while time.monotonic() < deadline and (args.max_attempts == 0 or attempt < args.max_attempts):
+        attempt += 1
         remaining = deadline - time.monotonic()
-        attempts_left = args.max_attempts - attempt + 1
         if remaining <= 0:
             break
-        # Reserve time for a retry: first attempt receives at most half the remaining budget.
-        attempt_timeout = remaining if attempts_left == 1 else max(60, remaining / attempts_left)
-        attempt_timeout = min(remaining, attempt_timeout)
+
+        # Every attempt may use the entire remaining budget. A failed/quick attempt
+        # immediately retries; there is no arbitrary attempt-count cap by default.
+        attempt_timeout = remaining
 
         if public_dir.exists():
             shutil.rmtree(public_dir)
@@ -365,7 +367,7 @@ def main() -> int:
             "--public-dir", str(public_dir.resolve()),
         ]
         print(
-            f"Blender attempt {attempt}/{args.max_attempts}; "
+            f"Blender attempt {attempt}; "
             f"attempt_timeout={attempt_timeout:.0f}s; total_budget={args.timeout_seconds}s",
             flush=True,
         )
@@ -376,7 +378,12 @@ def main() -> int:
                 cwd=Path(__file__).resolve().parents[1],
                 timeout=attempt_timeout,
             )
+            # Include QA in the same wall-clock budget, not as extra unbounded time.
+            if time.monotonic() > deadline:
+                raise RuntimeError("Blender generation completed after the total deadline.")
             qa = qa_generated_assets(plan, manifest, public_dir)
+            if time.monotonic() > deadline:
+                raise RuntimeError("Blender asset QA exceeded the total deadline.")
             qa_report.write_text(json.dumps(qa, ensure_ascii=False, indent=2), encoding="utf-8")
             print(
                 f"BLENDER_ASSET_QA_PASS: {qa['validated_assets']} GLB assets and "
@@ -386,14 +393,14 @@ def main() -> int:
             print(f"Headless Blender stage passed on attempt {attempt}.", flush=True)
             return 0
         except subprocess.TimeoutExpired:
-            errors.append(f"attempt {attempt}: Blender exceeded {attempt_timeout:.0f}s")
+            errors.append(f"attempt {attempt}: Blender exceeded the remaining {attempt_timeout:.0f}s budget")
         except (subprocess.CalledProcessError, RuntimeError, ValueError, OSError, json.JSONDecodeError) as exc:
             errors.append(f"attempt {attempt}: {type(exc).__name__}: {exc}")
 
         print(f"BLENDER_ATTEMPT_FAILED: {errors[-1]}", file=sys.stderr, flush=True)
-        if attempt < args.max_attempts and time.monotonic() < deadline:
-            print("Retrying complete Blender generation and QA within the remaining time budget.", flush=True)
-
+        remaining = deadline - time.monotonic()
+        if remaining > 0 and (args.max_attempts == 0 or attempt < args.max_attempts):
+            print(f"Retrying complete Blender generation and QA; {remaining:.0f}s remain in the 15-minute budget.", flush=True)
     qa_report.write_text(json.dumps({
         "status": "fail",
         "attempts": len(errors),
