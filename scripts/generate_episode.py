@@ -22,15 +22,6 @@ BRAND_PATH = ROOT / "brand.json"
 PRODUCTION_TEMPLATE_PATH = ROOT / "master-animated-shorts" / "references" / "templates" / "PRODUCTION_TEMPLATE_v4.md"
 ALLOWED_MUSIC_MOODS = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
 
-WEIRD_RULES_REFERENCE_GUIDELINE = (
-    "Use emotionally vivid, high-stakes micro-drama pacing ONLY as a structural reference: "
-    "one simple everyday rule creates immediate tension, workarounds escalate with real consequences, "
-    "and a memorable twist lands hard (either funny, emotional, bittersweet, eerie/horror, or thriller). "
-    "STRICT ANTI-REPETITION: Never copy, remake, or write anything related to reference examples "
-    "(no apology-count/sorry-limit plots, no forbidden-word-summons-parent plots, no cloned characters or props). "
-    "Every episode must invent a totally fresh premise, tone, setting, cast, and ending."
-)
-
 
 THEME_PRESETS = [
     {
@@ -140,12 +131,6 @@ TOPIC_CAST_OVERRIDES = {
     "ep13-coned-train-wheels": ("Rail Director", "suit", "peaked", "#3B3140", "#221D26", "#CF9C46"),
     "ep14-bridge-gaps": ("City Mayor", "suit", "top", "#393E52", "#242733", "#A63F45"),
     "ep15-crinkle-crankle-wall": ("Estate Boss", "tweed", "bowler", "#665242", "#3A2F26", "#B86E48"),
-    "wr01-borrowed-shadows": ("Night Warden", "uniform", "peaked", "#2A2E3F", "#1B1D28", "#C48A5A"),
-    "wr02-pause-button-debt": ("Head Judge", "gent", "top", "#4C3748", "#271E26", "#D9A44B"),
-    "wr03-rented-laugh": ("Old Baker", "apron", "chef", "#6A5648", "#362D27", "#C89558"),
-    "wr04-echo-doorbell": ("Landlord", "tweed", "bowler", "#4A3A3A", "#261E1E", "#B87A4B"),
-    "wr05-gravity-tax": ("Town Mayor", "suit", "top", "#3B3E52", "#232533", "#C97A42"),
-    "wr06-last-footstep": ("Harbor Master", "uniform", "peaked", "#243A52", "#1C2430", "#D1A34B"),
 }
 SAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
@@ -250,18 +235,11 @@ def build_default_signs(topic: dict, rival_name: str = "RIVAL", track: str = "ph
     title_clean = _short_upper(title_raw, 13, "NEW TEST")
     next_raw = (topic.get("next_episode_teaser") or "next_trick").replace("_", " ")
     tid = topic.get("id", "")
-    wr_match = re.match(r"wr(\d+)", tid, re.IGNORECASE)
     ep_match = re.match(r"ep(\d+)", tid, re.IGNORECASE)
-    if track == "weird_rules" or wr_match:
-        prefix = "WR"
-        ep_num = int(wr_match.group(1)) if wr_match else 1
-        s4_sub = _short_upper(topic.get("tone") or "WEIRD RULE", 13, "WEIRD RULE")
-        s3_sub = "BROKE RULE"
-    else:
-        prefix = "EP"
-        ep_num = int(ep_match.group(1)) if ep_match else 1
-        s4_sub = "REAL PHYSICS"
-        s3_sub = "FAILS TEST"
+    prefix = "EP"
+    ep_num = int(ep_match.group(1)) if ep_match else 1
+    s4_sub = "V2 REVEAL"
+    s3_sub = "FIRST TEST"
     return {
         "show_board": False,  # In-world signage is opt-in; never add a board by default.
         "board_title": f"{rival_name.upper()} VS KIGGY"[:15],
@@ -333,7 +311,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "investigative_mystery",
         "label": "Forensic Mystery",
-        "tracks": ("physics", "weird_rules"),
         "narrative_lens": "Unfold the episode like a crisp clue-by-clue investigation where one physical anomaly or rule crack exposes the truth.",
         "opening_hook_style": "Open directly on a puzzling clue, broken readout, or impossible aftermath that begs 'how did that happen?'",
         "pacing_rhythm": "Steady curiosity → false lead eliminated → sharp clue discovery → decisive reveal.",
@@ -343,7 +320,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "ticking_clock_race",
         "label": "Ticking Clock",
-        "tracks": ("physics", "weird_rules"),
         "narrative_lens": "Frame every beat as a shrinking countdown where delay, hesitation, or wasted effort causes immediate visible cost.",
         "opening_hook_style": "Open mid-countdown with a hard deadline, warning signal, or collapsing window of time.",
         "pacing_rhythm": "Urgent brisk beats that shorten as the deadline closes in, then a crisp dead-stop pause before the turn.",
@@ -353,7 +329,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "underdog_workshop",
         "label": "Underdog Workshop",
-        "tracks": ("physics", "weird_rules"),
         "narrative_lens": "Contrast a flashy, expensive, over-engineered approach with Kiggy's scrappy, unexpectedly smart minimal fix.",
         "opening_hook_style": "Open on the crowd admiring the gleaming conventional solution while laughing off Kiggy's odd setup.",
         "pacing_rhythm": "Confidence gap → staged stress test → shiny method cracks → quiet underdog reversal.",
@@ -363,7 +338,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "public_trial",
         "label": "Public Trial",
-        "tracks": ("physics", "weird_rules"),
         "narrative_lens": "Stage the conflict like a live civic hearing or community challenge where witnesses weigh competing claims until the live test renders the verdict.",
         "opening_hook_style": "Open on an accusation, contested bet, or public rule ruling with witnesses already taking sides.",
         "pacing_rhythm": "Claim → counter-claim → witness murmur → live demonstration verdict.",
@@ -373,7 +347,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "field_expedition",
         "label": "Storm & Field Test",
-        "tracks": ("physics", "weird_rules"),
         "narrative_lens": "Treat the environment itself (wind, heat, water, terrain, or civic rule enforcement) as an unforgiving opponent that forces honesty.",
         "opening_hook_style": "Open inside active environmental stress—gusts, rising water, heat shimmer, or a harsh rule kicking in.",
         "pacing_rhythm": "Calm prep shattered by harsher waves/rounds until only the resilient idea stays standing.",
@@ -383,7 +356,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "reverse_aftermath",
         "label": "Aftermath First",
-        "tracks": ("physics", "weird_rules"),
         "narrative_lens": "Flash the surprising end-state in the opening line, then snap right back to explain the chain of choices that made it inevitable.",
         "opening_hook_style": "Open with the impossible-looking outcome already on screen, then jump straight into 'Here is the mistake that caused it.'",
         "pacing_rhythm": "Bold visual shock → rewind into tight escalation → loop cleanly back to the payoff beat.",
@@ -393,7 +365,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "quiet_human_dilemma",
         "label": "Quiet Human Dilemma",
-        "tracks": ("weird_rules",),
         "narrative_lens": "Keep the scale intimate and emotionally resonant—one ordinary relationship or promise collides with the town's strange rule.",
         "opening_hook_style": "Open on a small personal sacrifice or awkward choice that immediately reveals the rule's human price.",
         "pacing_rhythm": "Gentle tension tightening into an unforgettable emotional or bittersweet turn.",
@@ -403,7 +374,6 @@ STORYTELLING_STYLES: list[dict] = [
     {
         "id": "myth_vs_measurement",
         "label": "Myth vs Measurement",
-        "tracks": ("physics",),
         "narrative_lens": "Pit confident textbook intuition or loud workshop superstition directly against a clean, undeniable live measurement.",
         "opening_hook_style": "Open with someone declaring an 'obvious' rule that sounds 100% right—immediately followed by the measurement proving them wrong.",
         "pacing_rhythm": "Intuition feels right → first test surprises everyone → second test confirms → simple analogy clicks.",
@@ -1074,7 +1044,6 @@ def build_story_fallback(topic: dict, cast: list[dict], track: str = "reference"
     rival = cast[1]["name"]
     raw_looks = (
         topic.get("looks_wrong")
-        or topic.get("weird_rule")
         or "doing the exact opposite of what everyone expected"
     ).rstrip(".")
     looks = raw_looks[0].lower() + raw_looks[1:] if len(raw_looks) > 1 else raw_looks.lower()
@@ -1128,23 +1097,6 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
     name, geometry, material, micro = prop_catalog.get(
         prop_id, ("mechanical hero prop", "a topic-specific engineered object with a readable silhouette, bevelled edges, joints, fasteners and a visible working mechanism", "painted steel and machined alloy", "brushed grain, small scratches, edge wear, fasteners and surface relief")
     )
-    weird_prop_specs = {
-        "wr01-borrowed-shadows": ("glowing chest lantern", "a compact brass-and-glass lantern with a warm visible flame chamber, protective frame, top handle and chest strap attachment", "brass, frosted glass and dark leather", "warm emissive glow, fine brass scratches and leather stitching"),
-        "wr02-pause-button-debt": ("pepper shaker", "a small cylindrical metal pepper shaker with a perforated screw cap, visible pepper grains and a hinged flip lid", "brushed stainless steel and dark peppercorn", "tiny drilled holes, fingerprint smudges and brushed radial grain"),
-        "wr03-rented-laugh": ("joke book", "a small worn hardback joke book with rounded corners, visible spine, layered paper pages and a cloth bookmark", "aged cloth, paper and ink", "creased cover, softened page edges and visible paper fibres"),
-        "wr04-echo-doorbell": ("brass doorbell", "a round brass doorbell button mounted on a small rectangular backplate with two screws and a shallow bell housing", "aged brass and dark enamel", "finger polish around the button, tarnish in recesses and screw slots"),
-        "wr05-gravity-tax": ("heavy steel boot", "a single oversized work boot with thick steel toe, tall leather shaft, laces, treaded sole and visible heavy metal inserts", "worn leather, steel and rubber", "creased leather, scratched toe cap and deep sole tread"),
-        "wr06-last-footstep": ("paper lighthouse", "a hand-folded paper lighthouse model with tapered tower, alternating painted bands, tiny paper lantern room and folded base", "painted cardstock and paper", "fold creases, slightly frayed paper edges and brush-stroke bands"),
-        "wr07-quiet-coins": ("shouting coin", "a thick brass coin with raised rim, embossed centre emblem and fine edge ridges", "brass", "radial minting marks, worn raised relief and tiny edge nicks"),
-        "wr08-memory-receipt": ("coffee receipt", "a narrow thermal-paper receipt with curled lower edge, printed rows and a small folded corner", "thermal paper and black ink", "faint print banding, curled paper fibres and a small coffee stain"),
-        "wr09-borrowed-height": ("measuring ruler", "a rigid folding measuring ruler with engraved inch marks, brass hinge and two linked wooden sections", "painted hardwood and brass", "worn measurement marks, fine wood grain and hinge scratches"),
-        "wr10-night-bus-stops": ("night bus", "a compact city bus with front windscreen, side windows, two axles, destination panel and visible door seam", "painted steel, rubber and glass", "road dust, rubber tyre wear and soft window reflections"),
-        "wr11-truth-elevator": ("elevator doors", "a pair of brushed-metal elevator doors inside a deep frame with call button, floor indicator and central seam", "brushed stainless steel and glass", "vertical metal grain, button fingerprints and small edge scuffs"),
-        "wr12-rain-umbrella-swap": ("open umbrella", "an open umbrella with eight radial ribs, curved canopy panels, central shaft and hooked handle", "waterproof fabric, steel ribs and wood", "wet fabric sheen, stitched panel seams and tiny droplets"),
-        "wr13-honest-mirror": ("delayed mirror", "a tall framed mirror with thick glass, dark timber surround and a visible reflected hallway", "silvered glass and dark timber", "soft glass haze, fine edge wear and wood grain"),
-    }
-    if str(topic.get("track") or "").lower() == "weird_rules" and topic.get("id") in weird_prop_specs:
-        name, geometry, material, micro = weird_prop_specs[topic["id"]]
     setting = backdrop.replace("_", " ")
     authority, rival, crowd = cast[0], cast[1], cast[2]
     base_bg = {
@@ -1571,12 +1523,6 @@ TOPIC_BACKDROPS = {
     "ep13-coned-train-wheels": "highway",
     "ep14-bridge-gaps": "highway",
     "ep15-crinkle-crankle-wall": "town",
-    "wr01-borrowed-shadows": "city",
-    "wr02-pause-button-debt": "town",
-    "wr03-rented-laugh": "town",
-    "wr04-echo-doorbell": "castle",
-    "wr05-gravity-tax": "highway",
-    "wr06-last-footstep": "harbor",
 }
 TOPIC_SCENE_ASSETS = {
     "ep01-golf-dimples": {"heroProp": "dented_golf_ball", "groundStyle": "fairway", "stressFx": "airflow", "kiggyTool": "gavel"},
@@ -1609,27 +1555,7 @@ def pick_music_mood(topic: dict, track: str = "physics", raw_mood: str | None = 
         m = str(candidate or "").lower().strip()
         if m in ALLOWED_MUSIC_MOODS:
             return m
-    return "curious" if track == "physics" else "comedy"
-
-
-def choose_track(
-    requested: str,
-    episode_id: str | None,
-    physics_topics: list[dict],
-    weird_topics: list[dict],
-    slot: int,
-) -> str:
-    req = (requested or "auto").lower().strip()
-    if req in ("physics", "weird_rules"):
-        return req
-    if episode_id:
-        if any(t.get("id") == episode_id for t in weird_topics):
-            return "weird_rules"
-        if any(t.get("id") == episode_id for t in physics_topics):
-            return "physics"
-    if weird_topics and (slot % 2 == 1):
-        return "weird_rules"
-    return "physics"
+    return "curious"
 
 
 def generate_longform_episode(
@@ -1709,11 +1635,7 @@ def generate_longform_episode(
         }
 
     # Step 1: Master Outline & Deep Character Building Bible
-    rule_note = (
-        WEIRD_RULES_REFERENCE_GUIDELINE
-        if track == "weird_rules"
-        else "Keep every technical claim grounded in real verifiable physics/engineering; weave history, real-world failures, human rivalries, and intuitive analogies into a gripping documentary-fable."
-    )
+    rule_note = "Use the V2 Master Prompt as the sole writing authority. Invent an original premise and story from scratch; verify factual explanations and clearly label dramatized elements."
     outline_prompt = f"""You are the Showrunner for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}).
 Design a COMPLETE {target_minutes}-minute ({num_chapters}-chapter, ~{words_per_chapter} words/chapter) long-form script blueprint starring **Kiggy**.
 
