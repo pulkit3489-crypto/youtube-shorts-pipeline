@@ -1154,6 +1154,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const glassMap = useMemo(() => surfaceTex('glass'), []);
   return (
     <group position={base}>
+      <ScriptedSceneDetails t={t} background={spec} objects={shotAssets?.objects} characters={shotAssets?.characters} />
       {urban && [-1, 0, 1].map((i) => {
         const h = 3.2 + ((i + 1) % 3) * 1.35;
         const w = 2.2 + (i === 0 ? 0.5 : 0);
