@@ -1065,7 +1065,7 @@ type ScriptedSceneDetailsProps = {
     environmental_motion?: string[];
     dominant_colors?: string[];
   };
-  objects?: Array<{ name?: string; asset_type?: string; shape_and_details?: string; scale_and_position?: string }>;
+  objects?: Array<{ name?: string; asset_type?: string; shape_and_details?: string; geometry_and_construction?: string; colors?: string[]; scale_and_position?: string }>;
   characters?: Array<{ name_or_role?: string; appearance_and_proportions?: string; clothing_and_colors?: string; pose_and_expression?: string }>;
 };
 
