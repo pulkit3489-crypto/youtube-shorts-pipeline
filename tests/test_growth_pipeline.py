@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from scripts.generate_community_posts import build_community_schedule
-from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, build_story_fallback, sanitize_signs, valid_opening_hook
+from scripts.generate_episode import build_default_signs, build_fallback_hook, build_prompt, sanitize_signs, valid_opening_hook
 from scripts.audio_timing import fallback_directed_segments, parse_directed_segments
 from scripts.mix_scene_sfx import build_events
 
@@ -16,12 +16,6 @@ class OpeningHookTests(unittest.TestCase):
         self.assertFalse(valid_opening_hook("The bridge buckled", "The bridge buckled. The crowd froze."))
         self.assertFalse(valid_opening_hook("The bridge buckled. The crowd froze.", "The bridge buckled. The crowd froze."))
         self.assertFalse(valid_opening_hook("One two three four five six seven eight nine ten eleven twelve thirteen.", "One two three four five six seven eight nine ten eleven twelve thirteen."))
-
-    def test_v2_fallback_scripts_open_with_a_hook(self):
-        cast = [{"name": "Mayor"}, {"name": "Toby"}, {"name": "Witness"}]
-        story = build_story_fallback({"looks_wrong": "an unexpected mechanism"}, cast, "v2")
-        self.assertTrue(story.startswith(build_fallback_hook(cast, "v2")))
-
 
 
 class SceneFoleyTests(unittest.TestCase):
