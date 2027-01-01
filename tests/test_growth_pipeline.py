@@ -107,21 +107,21 @@ class StoryQualityPromptTests(unittest.TestCase):
     def test_reference_visual_language_is_assigned_to_the_correct_track(self):
         brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
         topic = {"id": "wr-test-01", "title": "The Borrowed Door", "tone": "mystery"}
-        physics = build_prompt(topic, brand, "", track="physics")
-        weird = build_prompt(topic, brand, "", track="weird_rules")
-        self.assertIn("MASTER ANIMATED SHORTS DIRECTION", physics)
-        self.assertNotIn("DARK MINIMAL CINEMATIC DIRECTION", physics)
-        self.assertIn("DARK MINIMAL CINEMATIC DIRECTION", weird)
-        self.assertNotIn("MASTER ANIMATED SHORTS DIRECTION", weird)
+        for track in ("physics", "weird_rules"):
+            prompt = build_prompt(topic, brand, "", track=track)
+            self.assertIn("STYLE_BIBLE.md", prompt)
+            self.assertIn("Pivot word \"You see,\"", prompt)
+            self.assertNotIn("STRUCTURE A — COMPETITION & PHYSICS", prompt)
+            self.assertNotIn("BASEPLATE-INSPIRED RHYTHM", prompt)
 
     def test_story_environment_uses_the_active_track_set_and_live_sky(self):
         root = Path(__file__).resolve().parents[1]
         world = (root / "episodes/ep01-golf-dimples/src/world.tsx").read_text(encoding="utf-8")
         scene = (root / "episodes/ep01-golf-dimples/src/Scene.tsx").read_text(encoding="utf-8")
-        self.assertIn("if (readWorldProps().track === 'weird_rules') return GOLF_POS;", world)
-        self.assertIn("const base = GOLF_POS;", world)
-        self.assertIn("{!isWeirdRules && <WorkshopSet t={t} />}", world)
-        self.assertNotIn("const base = n <= 2 ? GOLF_POS : TUNNEL_POS;", world)
+        self.assertNotIn("if (readWorldProps().track === 'weird_rules') return GOLF_POS;", world)
+        self.assertIn("<WeirdRulesSet t={t} base={TUNNEL_POS} />", world)
+        self.assertIn("<WeirdRulesSet t={t} base={SHOP_POS} />", world)
+        self.assertIn("<WorkshopSet t={t} />", world)
         self.assertGreaterEqual(world.count("const base = sceneBaseForShot(t);"), 2)
         self.assertIn("useBackdropPlates", scene)
         self.assertIn("const useBackdrop = Boolean(backdropTexture);", scene)

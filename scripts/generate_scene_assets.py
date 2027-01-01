@@ -23,6 +23,8 @@ ASSET_PROMPT_RULES = (
     "Camera must be continuously alive but controlled: slow push-ins during holds, smooth symmetric glides, motivated pans and cranes, occasional short impact kicks; no abrupt 3-frame camera snaps, no random handheld float, and no static dead holds. "
     "Vary shot scale, height, angle, foreground framing and subject placement across adjacent shots while preserving geography and screen direction. "
     "Make the active prop, character action and physical cause-and-effect unmistakable in a phone-sized vertical frame. "
+    "Frame every spoken hero object large, lit, and unobstructed; protect full character headroom (never crop the top of the head) and anchor grounded two-layer contact shadows directly on the y=0 floor plane so characters never float. "
+    "Never leave any shot viewing an empty flat gradient void—every shot stage must render a complete textured floor, foreground framing, midground landmarks, and atmospheric horizon. "
     "Do not invent text, signs, labels, extra props or scenery not required by the shot. "
 )
 

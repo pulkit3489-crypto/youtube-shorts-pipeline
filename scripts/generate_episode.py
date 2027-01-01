@@ -480,31 +480,23 @@ def valid_opening_hook(hook: str, narration: str, max_words: int = 12) -> bool:
 
 
 
-def validate_daily_short_script(narration_plain: str, narration_directed: str, track: str) -> None:
+def validate_daily_short_script(narration_plain: str, narration_directed: str, track: str = "reference") -> None:
     """Reject under-length daily scripts before they can reach rendering/upload."""
     clean = clean_narration_plain(narration_plain)
     words = _spoken_words(clean)
-    minimum, maximum = (180, 280) if track == "weird_rules" else (145, 245)
+    minimum, maximum = (145, 280)
     if not minimum <= len(words) <= maximum:
         raise ValueError(
-            f"Daily {track} script has {len(words)} spoken words; expected {minimum}-{maximum}. "
+            f"Daily script has {len(words)} spoken words; expected {minimum}-{maximum}. "
             "Refusing to render an underwritten or overlong episode."
         )
     if "kiggy" not in clean.casefold():
         raise ValueError("Daily script does not identify the locked Kiggy protagonist.")
-    if track == "weird_rules":
-        pauses = re.findall(r"\[pause\s+0\.4s\]", narration_directed or "", flags=re.IGNORECASE)
-        if len(pauses) != 1:
-            raise ValueError(
-                f"Weird Rules script must contain exactly one directed [pause 0.4s] beat; found {len(pauses)}."
-            )
 
 
-def build_fallback_hook(cast: list[dict], track: str) -> str:
+def build_fallback_hook(cast: list[dict], track: str = "reference") -> str:
     rival = cast[1]["name"]
-    if track == "weird_rules":
-        return f"The town's rule turned {rival}'s shortcut into a disaster."
-    return f"The stress test began, and {rival}'s perfect design buckled."
+    return f"Everyone laughed when Kiggy broke {rival}'s perfect plan."
 
 
 def _request_json_with_retry(
@@ -1380,261 +1372,49 @@ def build_prompt(
     theme_summary = {k: v for k, v in (theme or {}).items() if k in ("id", "label", "accent")}
     style_block = _format_style_block(storytelling_style)
     cast_seed = default_cast or build_default_cast(topic)
+    mood = pick_music_mood(topic, track)
+    tone = str(topic.get("tone") or "curious").lower()
     if mode == "longform":
-        target_spec = "90-110s multi-stage walkthrough (~300-360 spoken words, 3 escalating tests before the final reveal)"
+        target_spec = "90-110s vertical/longform story (~300-360 spoken words, tight conversational pacing)"
+        word_rule = "MUST be 300-360 spoken words"
     else:
-        target_spec = "55-65s vertical Short (~165-195 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+12%)"
-    if track == "weird_rules":
-        tone = str(topic.get("tone") or "comedy").lower()
-        mood = pick_music_mood(topic, track)
-        wr_spec = "75-120s (1-2 min) full vertical story (~260-390 spoken words, calibrated to Edge TTS en-US-AndrewNeural --rate=+12%)"
-        return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-Track 2: **"Weird Rules"** (fictional 1-2 minute high-concept stories spanning comedy, emotional, bittersweet, horror, and thriller tones) starring the EXACT SAME recurring hero **Kiggy** as the Real Physics track.
+        target_spec = "55-68s vertical Short (~175-225 spoken words, calibrated to Edge TTS fast conversational delivery, ~3.5-4.1 words/s)"
+        word_rule = "MUST be 175-225 spoken words (hard minimum 145 words; maximum 280 words)"
 
-EPISODE MODE: {wr_spec}
+    return f"""You are the Head Storyteller & Director for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}),
+starring the recurring hero **Kiggy** in tight, fast, visually literal vertical animated shorts modeled on the measured **STYLE_BIBLE.md** reference formula.
+
+EPISODE MODE: {target_spec}
 TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 
 # HIGH-RETENTION OPENING CONTRACT (MANDATORY)
 - Return "opening_hook" as the exact first spoken sentence of "narration_plain"; keep it to 12 words or fewer.
-- Start inside an active conflict or an immediate consequence. The first 5-7 words must make the viewer ask what happens next.
-- No greetings, introductory framing, definitions, or backstory before the hook. Reveal context after the hook.
-- **Pacing target:** after the first conflict, add a new consequence, action, clue, reaction, or reversal every 2-3 seconds. Cut exposition that does not change what the viewer understands or expects.
+- Sentence 1 is a **paradox stated as fact** — someone did something that sounds dumb, impossible, or backwards with real stakes. No setup, no greetings, no channel intro, no "did you know", no "in this video".
+- Make the viewer ask "wait, why?" inside the first 2 seconds.
 
-# STORY QUALITY GATE — WRITE A STORY, NOT A CHECKLIST
-- Before drafting, silently invent three genuinely different rule premises and choose the strongest by originality, visual clarity, emotional stakes, and a payoff that can be understood instantly. Do not output the discarded ideas.
-- Build one causal chain: rule → character goal → first mistake → escalating cost → overlooked clue → difficult choice → consequence. Every beat must cause the next; remove events that could be rearranged without changing the story.
-- Give Kiggy a concrete personal objective and a relationship at risk. The rival must pursue a believable opposing objective, not merely mock Kiggy. The authority must enforce or challenge the rule for a reason that affects the outcome.
-- Make the rule demonstrable in a single visible action. State its boundary and price clearly; never rely on unexplained magic, vague "the town punished him" narration, or a twist that changes the rule retroactively.
-- Make the three escalation beats structurally different: (1) a reasonable attempt fails for a visible reason, (2) a workaround creates a worse cost, (3) a new piece of evidence closes the obvious escape route. Do not repeat the same failure with different props.
-- The solution must be prepared by an earlier clue. Kiggy should actively choose it, and the choice should carry a cost, risk, or emotional trade-off. The ending must show the consequence rather than explain the moral.
-- Keep dialogue character-specific and short. Avoid generic lines such as "What's happening?", "We have to stop this", and "I have an idea" unless the line is made specific by the immediate action.
-- Read the narration aloud mentally: use plain conversational English, concrete nouns, active verbs, and varied sentence lengths. Replace abstract exposition with something a viewer can picture.
-- Do not pad to reach the word target. If the causal story cannot sustain the required length, reject the premise and invent a stronger one.
-- Final self-review: can a viewer explain the rule, the danger, Kiggy's mistake, the hidden clue, and why the solution works after one watch? If not, rewrite before returning JSON.
+# REFERENCE SCRIPT FORMULA (UNIFIED — FROM references/creative-style/STYLE_BIBLE.md)
+Follow this exact 6-beat narrative structure (NO old physics-rule or weird-rule dual-track templates — just this crisp, proven story engine):
+1. **Hook (Sentence 1, 10–12 words, no setup):** State the paradox or impossible consequence directly as fact.
+2. **Setting (1–2 short lines, present tense):** Ground the viewer immediately with concrete details — time of day, exact place, numbers, materials, and Kiggy in action with the key object already visible.
+3. **Escalation (3–6 distinct beats):** Others laugh, doubt, mock, or push back with 1–2 short in-character lines. Stakes climb. Each beat MUST change the situation or add a new visual consequence (never repeat the same reaction with a different prop). Include 1–2 dry understatement or exaggeration jokes.
+4. **Mystery beat (~1 per video):** One sharp question or "Wait...?" right before the answer.
+5. **Pivot word "You see," → Real explanation:** Explain the actual hidden reason/mechanism in plain spoken English using ONE everyday analogy ("Ever...?", "think about the last time...", "picture..."). No unexplained jargon.
+6. **Ironic payoff (last 1–2 short sentences):** Short visual callback to the opening that lands the twist. Video stops hard on the last word — zero CTA, zero outro, zero "like and subscribe".
 
-# DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
-{style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
-
-# REFERENCE GUIDELINE (TONE, STRUCTURE & PACING ONLY — ZERO PLOT REPETITION!)
-{WEIRD_RULES_REFERENCE_GUIDELINE}
-
-# WEIRD RULES STORYTELLING BLUEPRINT — BASEPLATE-INSPIRED RHYTHM, ORIGINAL IDEAS
-Build a highly watchable fictional micro-drama around ONE strange rule that feels instantly understandable and then becomes increasingly dangerous, costly, awkward, or emotionally complicated. Use the pacing grammar below as inspiration only; do not imitate any specific Baseplate video, plot, wording, character, setting, prop, or signature twist.
-
-1. **Conflict in the first 1.5 seconds (NON-NEGOTIABLE):** The first spoken sentence must already contain an active problem, confrontation, impossible consequence, urgent demand, or a character breaking the rule. The viewer should understand what is going wrong before 1.5 seconds have elapsed. No greetings, slow establishing exposition, generic "In this world..." throat-clearing, definitions, or setup before the conflict. Reveal the rule naturally inside that opening conflict or the immediate next line.
-2. **Invent a genuinely out-of-the-box rule:** Generate a fresh rule by combining an ordinary human behavior, object, social custom, physical condition, or civic system with one unexpected consequence. Explore unusual domains beyond the familiar "can't say a word", apology limits, number counters, shadows, mirrors, names, time pauses, or generic wishes. Ask: what if a mundane thing became a binding law, traded resource, public signal, debt, physical force, or social obligation? Make the rule specific, visual, easy to repeat in one sentence, and capable of producing several different consequences. It must have consistent internal logic; avoid random surreal events that cannot be understood or dramatized. Reject the first obvious idea and generate a less predictable alternative.
-3. **Demonstrate the rule through action, not an explanation dump:** Show at least one ordinary person suffering or adapting to it while Kiggy is already caught in the conflict. Establish the rule's boundary and cost through visible cause-and-effect. The audience should be able to predict what might happen next, but not how Kiggy will respond.
-4. **Sustain and escalate tension across the whole middle:** Do not solve the problem immediately. Build a clear escalation ladder of at least three distinct attempts, complications, or consequences. Each beat must change the situation: raise the personal stakes, narrow the available choices, expose a hidden cost, turn an ally into a liability, or make the rule harder to exploit. Let pauses, reactions, reversals, and visual reveals breathe. Avoid repetitive examples that merely restate the same rule. The conflict should feel like it is tightening toward a point where Kiggy may lose something important.
-5. **Make the Mayor, rival, and witnesses matter to the conflict:** The Mayor or local authority must appear or be directly involved, but must not feel like a mandatory cameo. Give the authority a personal stake or a consequential decision. Include a fresh named rival or opposing team and a reacting witness/crowd with distinct motives and concise natural dialogue. Do not use the name Bob. Avoid defaulting to a competition unless it genuinely strengthens this particular premise; vary the dramatic engine (public dispute, family obligation, rescue, deadline, investigation, bargain, community crisis, or personal dilemma).
-6. **Earn a counterintuitive Kiggy solution:** Kiggy should notice a hidden implication, loophole, relationship, or cost in the rule and make a surprising choice that follows the rule's own logic. The solution must not simply cancel the rule, introduce arbitrary magic, or depend on information never shown to the audience. Foreshadow the key insight with a small earlier detail.
-7. **Strict 0.4-second silence beat immediately before the decisive turn:** In "narration_directed", insert exactly one clear [pause 0.4s] immediately before the decisive reveal, choice, or twist. The music and ambience should cut to silence for that exact 0.4-second beat; no dialogue, SFX, or other audio should overlap it. Resume with the reveal/payoff. Do not place the beat at the opening or use it as a substitute for escalation. In "narration_plain", include no pause tag or stage direction; the silence is represented only in the directed version.
-8. **Payoff and hard stop:** Deliver a logical, emotionally satisfying, funny, eerie, or unsettling consequence that recontextualizes the rule or Kiggy's choice. Let the characters' reactions land. End on one memorable line of fewer than 12 words; no verbal like/subscribe/comment CTA.
-9. **Tone and audio:** Match the selected tone `{tone}` without forcing comedy into horror or melodrama into comedy. Use dialogue sparingly but distinctly. Let music build with the escalating stakes, thin out as the decisive moment approaches, then fully drop for the strict 0.4-second silence before the reveal. Choose the best matching "music_mood" from {list(ALLOWED_MUSIC_MOODS)}.
-
-PACING CHECK (must pass before returning the script):
-- Conflict is audible within the first 1.5 seconds.
-- The rule is understandable early, but its full implications unfold through action.
-- The middle contains at least three materially different escalation beats; tension keeps rising rather than resetting.
-- Add a new clue, consequence, decision, or visual reversal roughly every 8-12 seconds; every beat must advance the story.
-- The central solution is surprising but obeys the established rule.
-- Exactly one deliberate 0.4-second full-audio silence beat occurs immediately before the decisive reveal in the directed narration.
-- The final line is under 12 words and ends the story cleanly.
-
-ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not reuse the same rule mechanism, opening conflict, escalation sequence, loophole, emotional payoff, or ending across episodes. Treat sibling episode summaries below as exclusions, not templates.
-
-# DAILY UNIQUENESS & VISUAL THEME
-- Assigned visual theme preset: {json.dumps(theme_summary)}
-- Suggested default cast seed (customize names/clothes/colors to match SELECTED TOPIC — NEVER match Kiggy's colors/hair): {json.dumps(cast_seed)}
-- Do NOT mirror sibling episodes:
-{json.dumps(avoid_summary, indent=2)}
-
-# LOCKED KIGGY & NPC SEPARATION RULES
-{json.dumps(brand, indent=2)}
-
-# SELECTED WEIRD-RULE TOPIC
-{json.dumps(topic, indent=2)}
-
-# CHANNEL SCRIPT SKILL (excerpt)
-{channel_skill[:2400]}
-
-# CORE ANIMATION RULES AND STORY FORMULA (SOURCE SKILL)
-{skill_excerpt[:9000]}
-
-# MEASURED STORY FORMULA FROM THE CARTOON-3D-SHORT REFERENCE REPOSITORY
-- Use an immediate paradox or impossible-sounding consequence as the first spoken line; never open with background exposition.
-- Re-ground the viewer quickly with a concrete place, time, person, object, or number.
-- Build 3-6 distinct escalation beats. Each beat must change the situation, not repeat the same reaction.
-- Add a brief mystery/question beat before revealing the hidden mechanism.
-- Explain one central mechanism in plain language, preferably through a familiar everyday analogy; avoid unexplained jargon.
-- Finish with an ironic, visual payoff or callback to the opening, then stop cleanly.
-- Use short conversational sentences, specific physical details, and sparse character dialogue. Never narrate what the image already shows.
-- Translate this formula to the selected track and preserve that track's stricter hook, word-count, tone, pause, JSON, and continuity contracts. This is structural guidance only: never copy source scripts, characters, dialogue, shots, or signature gags.
-
-# PRODUCTION QUALITY SKILLS (MIT reference excerpts)
-{production_skill[:5200]}
-
-# PROJECT COST, STYLE & AUTOMATION GUARDRAILS
-- Do not recommend or invoke paid APIs, paid image generation, paid stock assets, or any new subscription. Keep the current free Edge TTS + Remotion + Three.js pipeline.
-- Do not add Blender, a local 3D authoring application, a new rendering service, or a new runtime dependency.
-- Build procedural geometry, material textures, parallax layers and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
-- Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
-- Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
-
-# VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
-- Make viewers care about a person, not only a clever mechanism. Give Kiggy one clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the choice in this episode.
-- Let the audience see the cost through a specific relationship: a friend, rival, family member, witness, teammate, or community member must have a distinct stake and react in a way that changes the situation. Avoid generic crowd reactions.
-- Keep Kiggy recognisably curious, kind-hearted, inventive and imperfect. Let him make a believable mistake, notice a small overlooked detail, and choose a solution that reveals character. Do not make him magically correct in every scene.
-- Build an emotional progression (for example confidence → doubt → pressure → choice → relief/regret/wonder). Show it through face, posture, hands, eye-line and timing, not narration alone.
-- Give recurring characters consistent motivations and memorable behaviour when they return. Do not force a recurring NPC into every story if it weakens the premise.
-- End with a small emotional after-effect or memorable character beat, not only an explanation of how the trick works. The final moment should make viewers want to see Kiggy again.
-- Keep the story understandable to a viewer who has never seen the channel. Avoid lore dumps, manipulative melodrama, random tragedy, and engagement bait.
-
-# STORY CONTINUITY & NARRATION-DRIVEN CINEMATOGRAPHY (NON-NEGOTIABLE)
-- Preserve the same physical location, geography, recognisable landmarks, weather, time of day, and set dressing across consecutive shots unless the narration explicitly moves to a different place or time.
-- Do NOT invent an indoor room, counter, laboratory, shop, sign, billboard, or unrelated prop merely to make a later shot look different. Every location change must be supported by an explicit narration beat.
-- Make adjacent shots visually distinct through motivated camera framing, angle, lens distance, camera movement, character blocking, prop state, and which real parts of the same environment are visible—not by teleporting the story to a new set.
-- When the story remains in one place, reuse stable environment and prop asset_ids and keep landmarks in coherent positions. A different camera-visible zone is allowed only when that zone belongs to the same established location and the narration supports showing it.
-- Introduce a new environment only when the narration clearly establishes a new location or time. Show a motivated transition and describe the new place accurately; do not infer a location change from a new sentence or shot number alone.
-- Build each shot's camera setup from its exact narration beat. Use macro/close-up for a mechanism detail, profile/tracking for movement, POV/over-shoulder for discovery, reverse angle for a reaction, and wide framing only when scale or geography matters. Do not repeat the same camera angle/move mechanically.
-- Show cause before consequence; follow hands, tools, and moving parts during interaction; keep the active subject readable and fully inside the 9:16 safe frame.
-- Lighting may shift with a motivated emotional beat, but preserve coherent weather, time-of-day direction, and colour continuity while the story stays in the same place.
-- Reject any shot whose location, props, camera, or lighting contradict the narration or established geography. Every visible element must support the exact beat.
-
-# VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
-- Every shot must have a concrete, story-specific location. Describe a complete place, not a colour gradient or generic stage: foreground occluders, usable midground set, far-background landmarks, ground plane, ceiling/sky where visible, and atmospheric depth.
-- The environment must visibly change when the story moves to a new location or the action demands it. Do not reuse a generic town/lab/workshop set merely because it is available.
-- Describe what the camera can actually see from its chosen angle. Place major landmarks and environmental layers inside the 9:16 frame; never put all scenery behind the camera or hidden behind characters.
-- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel, default board, plaque or decorative lettering. Do not generate any in-world signboards or floating text panels; convey the story through physical assets, characters and captions only.
-- Use grounded contact shadows, ambient occlusion cues, material variation, bevels, edge wear, reflections where appropriate, and foreground/midground/background separation. Keep the ground material and colour appropriate to the actual location.
-- Environmental motion must be specific and subtle (wind direction and response, moving water, rotating machinery, drifting dust, flickering practical lights, passing vehicles); do not animate everything at once.
-- Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
-- **Renderer-action compatibility is mandatory:** write each animation beat with a named subject and concrete verbs the character rig can perform (point, reveal, expose, push, pull, lift, open, close, turn, carry, grip, recoil, flinch, stumble, jump, panic, gasp, react). Do not use abstract-only directions such as "understands", "realizes", "feels tension" or "the scene becomes dramatic".
-- **No repeated character posing:** Kiggy, rival and authority must each have a different role-specific pose in every shot; specify arm direction, body lean, head/eye target and facial reaction. Across five shots, show at least three distinct action families, not merely different facial expressions.
-- **No generic or repeated backgrounds:** write a camera-visible, location-specific foreground/midground/far-background plan for every shot. Keep physical geography coherent when the location is unchanged, but change visible depth layers and framing with the camera. Name at least two recognizable physical landmarks; do not substitute colour gradients, abstract blocks, text boards or random props.
-- **Asset completeness:** every narrated physical feature must appear on the correct prop in the correct shot. Give the hero prop a readable silhouette, real thickness, visible joints/fasteners and physically plausible contact; remove assets that do not support the current action.
-- **Visual acceptance target:** compose for an honest 8.5/10 or higher across character consistency, background depth/materials, composition, narration-to-scene match, captions and polish. Never game or bypass the QA gate; if a render is weak, correct the assets and render again.
-
-# DARK MINIMAL CINEMATIC DIRECTION — WEIRD RULES
-- Use a high-contrast moody visual language for this fictional track: deep slate-blue/charcoal shadows paired with crisp sky/horizon depth, one motivated warm practical light or soft key, cool colored shadows, and a single warm danger accent. Keep silhouettes readable and layered environments clearly visible—never pitch-black #09090D voids where backgrounds disappear. Keep the world stylized 2.5D/3D and consistent with the approved Kiggy LitCard model.
-- Design each scene around ONE strong physical metaphor or story-critical prop. Alternate intimate macro/close shots with wide shots that make Kiggy feel small against the environment. Keep silhouettes readable and leave negative space around the action.
-- Change the visual idea every 1.8–2.5 seconds through a meaningful action, reaction, prop reveal, camera move, or scale change. Avoid static still-image backgrounds, generic empty stages, decorative boards, random signage, and unrelated floating UI.
-- Use motivated slow push-ins during tension, a controlled close-up for the hidden clue, and a brief clean dark beat immediately before the decisive turn. The final composition should visually echo the opening so the ending can loop naturally.
-- Keep captions, voice generation, word timing, and the existing audio pipeline unchanged. Convey the dark style through scene lighting, materials, camera composition, and physical props—not by adding a new overlay system.
-
-
-# COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
-For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
-
-# HIGH-END ASSET BUILD SPEC (MANDATORY, ALL TOPICS)
-- Objects: specify silhouette, dimensions/proportions, cross-section, topology, bevels, thickness, openings, seams, fasteners, hinges, handles, supports, internal parts, attachment points, and how parts connect. If a door, lid, panel, drawer, window, mirror, machine or mechanism appears, specify hinge side, opening direction and arc, handle position, frame depth, glass thickness, and what is visible behind it.
-- Materials: name the physical material and finish for every visible surface (stone, concrete, wood species/grain, brushed/cast metal, painted metal, rubber, fabric, ceramic, glass, water, etc.). Describe microtexture, roughness, bump/normal relief, pores, grain direction, cracks, chips, scratches, dents, rust, dust, fingerprints, seams, edge wear and dirt placement. Do not describe stone as a flat grey box: give fracture lines, chipped corners, layered strata and individual pits.
-- Optics: for glass, water, polished metal and mirrors, state reflection direction/source, reflection sharpness, tint, transparency, refraction/distortion and visible reflected objects. For mirrors, state exactly what is reflected and from which side; never use an empty generic reflection.
-- Scale and layout: provide approximate real-world dimensions or clear character-relative scale, foreground/midground/background placement, screen position, orientation, contact points, shadow direction and safe-frame visibility.
-- Animation: every visible moving object and character gets a physically readable action, start pose, end pose, direction, speed, duration, easing, secondary motion, collision/contact response and the reason it moves. Hinges rotate around their actual pivot; wheels roll around their axle; chains sag and swing link-by-link; water ripples; cloth and foliage respond to wind; impacts produce compression, recoil, particles and settling. Static objects should explicitly say static.
-- Environment: describe foreground, midground and far background as separate buildable layers; name architecture, terrain, plants, machinery, sky, atmosphere and environmental motion. Specify surface materials and texture detail for each important layer, not just a color palette.
-- Animation style: follow master-animated-shorts (SKILL.md, LIGHT.md, ACTING.md, LOOK_MOTION.md, NATURE.md, and references/nature/img/) with expressive ink-outlined 2.5D LitCard characters inside richly textured procedural 3D worlds built with Google three-live parametric kits (third_party/google-three-live/three-live/src/kit-*.ts). Never blocky cube avatars or photorealistic humans.
-- Never invent a prop that contradicts the narration. If narration mentions a physical feature or action, the corresponding feature must be modeled and visible in the correct shot.
-- Produce exactly five renderer-aligned shots. Inside each shot, provide two or three distinct timed animation beats so the story still changes visually every 2-3 seconds without creating unsupported extra scene slots.
-- The first object in each shot's objects array must be the primary hero prop used by the renderer; list every additional visible prop after it. Count the background, each character and each distinct object in asset_count.
-- Use valid six-digit hexadecimal strings (#RRGGBB) for every dominant_colors entry so the generated palette can drive real 3D set materials.
-Inside EVERY object in the "shots" array, include:
-"asset_specifications": {{
-  "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str], "architecture_and_landmarks": [str], "environmental_motion": [str]}},
-  "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
-  "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
-}}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain the master-animated-shorts 2.5D LitCard + nature/img + google/three-live procedural 3D look, never blocky cube avatars or photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
-
-Return STRICT JSON with keys:
-- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Loose Shadow 🕯️")
-- "description": 1 short human hook line + concise hashtags ending with #Shorts #WeirdRules #WiggyKiwi
-- "opening_hook": exact first spoken sentence from "narration_plain" (12 words or fewer)
-- "tags": list of 6-10 relevant tags
-- "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
-- "first_comment": short punchy choice/what-would-you-do question for viewers
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA). MUST be 200-245 spoken words (hard minimum 180 words; maximum 280 words—tight, crisp storytelling with zero filler so the Short lands cleanly around 70-85 seconds).
-- "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
-- "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "tone": str, "hook_formula": str}}
-- "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
-  {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
-  (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": metadata object for compatibility only; "show_board" must always be false. Never render board/plaque text in the 3D scene:
-  {{"show_board": bool, "board_title": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
-- "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
-# AUTOMATED VISUAL-QA PASS STANDARD (MUST BE VISIBLE IN THE FINAL RENDER)
-The finished frames are assessed against six categories: character consistency, background quality, composition, scene/story match, caption quality, and visual polish. Design every shot to satisfy all six:
-- CHARACTER CONSISTENCY: Kiggy must retain the same master-reference face, hair/headwear silhouette, body proportions, jacket, shirt, trousers and shoes in all five shots. Do not redesign him between shots. Keep face and hands visible during important actions; use the same stable asset_id for Kiggy in every shot.
-- BACKGROUND QUALITY: never use an empty gradient, flat colour plane, generic blurred image, repeated interchangeable backdrop, or text-board as the main environment. Build a topic-specific miniature 3D location with foreground, midground and far-background geometry, recognisable landmarks, material detail, atmospheric depth and motivated lighting. Each shot must show a meaningful change in location detail, camera position or environmental state.
-- COMPOSITION: keep Kiggy and the active hero prop large enough to read on a phone. Keep the full action, hands and contact point inside the 9:16 safe frame. Do not hide the mechanism behind the character, crop the head/feet accidentally, or place important details under captions. Give the main subject clear visual priority.
-- SCENE/STORY MATCH: every visible object, character pose, background feature and camera choice must directly support the exact narration beat. Show the physical cause before the consequence and show the consequence clearly. Do not add unrelated signs, props, scenery or decorative text.
-- CAPTION QUALITY: use short phrase groups, consistent typography and strong contrast; keep captions within the central safe area and away from faces, hands and the hero prop. Avoid single-word flicker, excessive line length and punctuation clutter.
-- VISUAL POLISH: follow master-animated-shorts/references/light-kit/LIGHT.md and references/nature/img/ with Google three-live parametric kit geometry (third_party/google-three-live/), rich surface textures, contact shadows, warm key + blue-violet shadow fill + rim crescents, layered depth and clean silhouettes. No blocky cube avatars, visibly intersecting geometry, floating props, or unmotivated lighting.
-- MOTION MUST BE DESIGNED, NOT IMPLIED: every shot needs visible primary character/prop movement plus at least one appropriate secondary motion (cloth, foliage, water, dust, machinery, particles or crowd reaction). Specify start/end poses, easing, contact, recoil and settling. Do not claim a still contact sheet proves smooth motion.
-- SELF-CHECK BEFORE RETURNING JSON: mentally score all six categories from 0-10. Rewrite weak shot descriptions until each category would plausibly score at least 8. Never sacrifice story accuracy or character identity to add visual decoration.
-
-# FAST, FILMIC PACING + FULL CAMERA COVERAGE (MANDATORY)
-- Keep the opening conflict immediate. After the hook, introduce a meaningful visual/story change every 2-3 seconds: new action, reaction, reveal, prop interaction, consequence, or location detail. Remove repeated explanations and filler; keep narration punchy and easy to follow.
-- The narrator should sound energetic, clear, confident, and conversational. Use short-to-medium sentences, active verbs, varied sentence lengths, and intentional brief pauses only before a reveal or impact. Do not cram words so tightly that comprehension suffers.
-- Every shot's "camera" field must specify BOTH framing and angle, plus movement and subject. Rotate deliberately across the sequence; do not repeat the same front-facing eye-level shot.
-- Use a broad cinematic vocabulary where motivated by the action: extreme wide/establishing, wide, full-body, medium, medium-close, close-up, extreme close-up/macro; eye-level, high-angle, bird's-eye/top-down, overhead, low-angle, worm's-eye/floor-level; left and right profile, three-quarter front, three-quarter rear, rear/behind-the-character, over-the-shoulder, POV/subjective, reverse angle, two-shot, insert/detail, Dutch tilt, tracking side-on, orbit/arc, crane up/down, tilt up/down, pan left/right, dolly/push-in/pull-out, rack-focus-style attention shift, and controlled whip-pan only for a motivated transition.
-- Treat camera direction as visual storytelling, not a checklist: use elevated three-quarter angles for layout, macro only when the mechanism fills the frame, low angle for scale, over-shoulder/POV for discovery, profile for movement, reverse for reactions, and wide shots to re-establish geography. Avoid vertical 90-degree top-down views unless the layout itself is the subject; keep faces, hero props and environmental depth readable.
-- Within a single shot, specify ONE camera angle/framing and one smooth primary move. Do not write a sequence of different angles (for example, 'overhead then macro') inside one shot; use a new shot for a new angle. Avoid chaotic spins, random shake, or motion sickness. Keep the hero prop, faces and location readable throughout.
-- Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
-- Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
-
-- "shots": array of exactly 5 objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_count": int, "animation": {{"beats": [{{"time": str, "subject_asset_id": str, "start_pose": str, "end_pose": str, "movement": str, "duration_and_easing": str, "secondary_motion": str, "physics_and_contact": str, "camera_sync": str, "sound_cue": str}}]}}, "sound_design": {{"ambience": str, "foley": [str], "impact_sfx": [str], "music_change": str}}, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
-- "honesty_note": list clearly stating this is an imagined fictional Weird Rules scenario separate from Real Physics topics
-- "ro_studio_lua_notes": concise scene & camera spec
-"""
-    return f"""You are the Head Storyteller for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}) —
-series "Looks Stupid. Works." starring the exact same recurring hero **Kiggy** and the exact same fast, curious, friendly human narrator voice.
-
-EPISODE MODE: {target_spec}
-
-# HIGH-RETENTION OPENING CONTRACT (MANDATORY)
-- Return "opening_hook" as the exact first spoken sentence of "narration_plain"; keep it to 12 words or fewer.
-- Start with an active failure, confrontation, impossible result, or urgent consequence—not a topic introduction.
-- Put the conflict in the first 5-7 words; give viewers a clear unanswered question before any explanation.
+**Voice & sentence craft:**
+- Average ~12–15 words per sentence, plain spoken English, contractions, active verbs, concrete numbers/objects.
+- Never narrate what the image already shows; let props carry the joke.
+- Two allowed narrative perspectives: third-person present ("He...", starring Kiggy) or direct second-person ("Imagine you're...").
+- Keep Kiggy explicitly named in the narration so character continuity stays locked.
+- Optional single `[pause 0.4s]` right before the pivot/reveal in `narration_directed` only (never in `narration_plain`).
 
 # DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
 {style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
 
-# GOLD-STANDARD STORYTELLING BLUEPRINT — TWO STORY ENGINES
-Choose ONE primary structure below based on the selected real-physics topic. Do not mechanically combine them. Both must feel like a vivid, human story with a clear objective, escalating pressure, visible cause-and-effect, and a satisfying physics-led payoff. The physics must be real and accurately explained; fictional characters, dialogue, stakes, and staging may be dramatized.
-
-## STRUCTURE A — COMPETITION & PHYSICS
-Use when the topic naturally supports two people, teams, designs, or methods trying to achieve the same measurable goal.
-1. **One shared goal, two different methods:** Establish a direct contest between Kiggy and a fresh rival. Both must solve the exact same problem or reach the same objective, but their approaches must be meaningfully different. Make the objective and stakes concrete (safety, a deadline, a contract, a record, a rescue, or public trust).
-2. **Show both approaches clearly:** Let the rival choose the conventional, polished, or intuitive method; Kiggy chooses a counterintuitive method grounded in the selected topic's actual physics. Neither method should be a straw man: explain why each initially seems plausible.
-3. **Escalating stress test:** Build anticipation toward a fair, visible test that applies the relevant physical force or condition (load, pressure, airflow, vibration, impact, heat, water, friction, or another topic-appropriate factor). Raise the intensity in stages and show the consequences building. The test—not an arbitrary judge's preference—must determine which method succeeds.
-4. **Physics decides the winner:** Reveal the result through observable cause and effect. Explain the real physical principle in plain language and connect it directly to what the viewer just saw. The rival may fail, adapt, or concede, but the outcome must follow the science rather than luck.
-5. **Human payoff:** Give the authority and crowd distinct reactions, let Kiggy's success feel earned, and end with a memorable hard-stop line under 12 words.
-
-## STRUCTURE B — CONSTRAINT LOOP & UNEXPECTED PHYSICS SOLUTION
-Use when the topic is better expressed as a trapped problem than as a fair contest.
-1. **An unbreakable constraint or strict deadline:** Put Kiggy inside a clearly defined physical limit or ticking deadline. Make the boundary concrete and unavoidable (for example, a maximum space, fixed material, limited force, one-way flow, immovable load, narrow opening, fixed temperature, or a deadline before a real consequence). State what happens if the constraint is not overcome.
-2. **Conventional fixes fail for specific reasons:** Show at least two sensible, distinct attempts that fail because of the established constraint. Each failure must teach the audience something about the problem; do not repeat the same failed attempt with cosmetic changes.
-3. **Close the trap progressively:** Add pressure as time, space, resources, or safe options run out. Make the viewer feel that the obvious solutions are exhausted. Keep the physical rules consistent; do not secretly relax the constraint.
-4. **Reverse-use a hidden physical principle:** Kiggy notices an overlooked property, force, geometry, material behavior, or side effect and uses it in an unexpected direction. The solution should feel out-of-the-box but inevitable in hindsight. It must work within the original constraint, not bypass it with magic, coincidence, a new tool, or an unintroduced fact.
-5. **Prove and explain the solution:** Demonstrate the key action visually, show why it works, and name the real physical principle once in simple language. Include one everyday analogy that makes the mechanism intuitive without replacing the actual explanation.
-6. **Human payoff:** Let the authority, rival, or witnesses react naturally to the reversal. End with a concise, satisfying hard-stop line under 12 words.
-
-## SHARED STORY AND PACING RULES
-1. **Immediate human stakes:** Start with the problem, contest, or deadline—not a generic introduction. Give viewers a reason to care within the opening moments. Avoid robotic hype language such as "unleash", "fascinating", "revolutionize", "in a world where", or "buckle up".
-2. **Fresh cast and motives:** Introduce a fresh named rival or opposing team when the chosen structure needs one, plus an authority figure and reacting witnesses when useful. Never use the name "Bob". Do not force a Mayor or competition into a premise where it does not belong.
-3. **Escalation, not repetition:** Each story beat must change the situation, increase the stakes, reveal a new consequence, or narrow the available choices. Avoid padding the middle with repeated demonstrations of the same fact.
-4. **Fair, topic-specific stress:** Make the decisive test understandable and visually legible. The relevant physical principle must genuinely explain the outcome; do not invent fake science or overstate certainty.
-5. **0.4s silence beat:** In "narration_directed", include exactly one [pause 0.4s] immediately before the decisive result, reveal, or counterintuitive move. The music and ambience must fully cut out for that beat; no dialogue or SFX may overlap. In "narration_plain", include no pause tag or stage direction. Do not use the silence as a substitute for building tension.
-6. **Everyday explanation:** After the reveal, explain the real concept plainly and use one simple analogy a 10-year-old can picture. Name the physical principle once. Keep the analogy accurate.
-7. **Earned ending:** End on a punchy line of fewer than 12 words. No verbal like/subscribe/comment CTA in "narration_plain".
-8. **Human comment hook:** Use "first_comment" to invite viewers to suggest a real-world problem, strange design, or physics challenge for Kiggy to test next.
-
-Before returning, verify that exactly one primary structure is clearly driving the episode; its beats are present; the physical constraint or shared objective is unambiguous; the stress test is fair; and the outcome is caused by the stated physics. Keep attention moving with a new clue, consequence, decision, or visual reversal roughly every 8-12 seconds; do not repeat a fact or delay the payoff with filler.
-
 # DAILY UNIQUENESS & VISUAL THEME
 - Assigned visual theme preset: {json.dumps(theme_summary)}
 - Suggested default cast seed (customize names/clothes/colors to match SELECTED TOPIC — NEVER match Kiggy's colors/hair): {json.dumps(cast_seed)}
-- Do NOT mirror the hooks or setups of sibling episodes:
+- Do NOT mirror the hooks, plots, or setups of sibling episodes:
 {json.dumps(avoid_summary, indent=2)}
 
 # LOCKED KIGGY & NPC SEPARATION RULES
@@ -1644,113 +1424,83 @@ Before returning, verify that exactly one primary structure is clearly driving t
 {json.dumps(topic, indent=2)}
 
 # CHANNEL SCRIPT SKILL (excerpt)
-{channel_skill[:3200]}
+{channel_skill[:2400]}
 
-# CORE ANIMATION RULES (excerpt)
-{skill_excerpt[:1800]}
+# CORE ANIMATION RULES AND STYLE FORMULA (SOURCE SKILL)
+{skill_excerpt[:6500]}
 
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
-{production_skill[:5200]}
+{production_skill[:4800]}
 
 # PROJECT COST, STYLE & AUTOMATION GUARDRAILS
-- Do not recommend or invoke paid APIs, paid image generation, paid stock assets, or any new subscription. Keep the current free Edge TTS + Remotion + Three.js pipeline.
-- Do not add Blender, a local 3D authoring application, a new rendering service, or a new runtime dependency.
-- Build procedural geometry, material textures, parallax layers and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
+- Keep the current free Edge TTS + Remotion + Three.js pipeline. No paid APIs, paid stock assets, Blender, or new runtime dependencies.
+- Build procedural geometry, material textures, parallax layers, and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
 - Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
-- Preserve the locked Kiggy master design and the existing upload/scheduler configuration.
+- Preserve the locked Kiggy master design and existing upload/scheduler configuration.
 
 # VIEWER ATTACHMENT & CHARACTER CONTINUITY (MANDATORY)
-- Give Kiggy a clear human-readable want, fear, promise, loyalty, embarrassment, or responsibility that drives the episode; the clever mechanism alone is not the emotional story.
-- Give at least one other character a specific personal stake. Their reaction or decision must change what Kiggy can do; avoid interchangeable crowd reactions.
-- Let Kiggy be curious, kind-hearted, inventive and imperfect. Show a believable mistake, a clue he notices, and a choice that reveals character.
-- Build an emotional progression (confidence → doubt → pressure → choice → relief, regret or wonder) through facial expression, posture, hands, eye-line and timing.
-- End with a small character after-effect that makes viewers want to see Kiggy again, not only a technical explanation.
-- Keep each episode accessible to first-time viewers. No lore dump, forced melodrama, or engagement bait.
+- Give Kiggy one clear human-readable want, curiosity, risk, embarrassment, or responsibility that drives the episode; the clever twist alone is not the emotional story.
+- Give at least one other character a concrete stake and distinct reaction that changes what Kiggy can do. Never use the name Bob.
+- Let Kiggy be curious, inventive, and imperfect — show an understandable doubt or setback before the turn.
+- Build emotional progression through face, posture, hands, eye-line, and timing — not narration alone.
+- End with a crisp character reaction or ironic visual callback, then stop cleanly.
 
 # STORY CONTINUITY & NARRATION-DRIVEN CINEMATOGRAPHY (NON-NEGOTIABLE)
 - Preserve the same physical location, geography, recognisable landmarks, weather, time of day, and set dressing across consecutive shots unless the narration explicitly moves to a different place or time.
 - Do NOT invent an indoor room, counter, laboratory, shop, sign, billboard, or unrelated prop merely to make a later shot look different. Every location change must be supported by an explicit narration beat.
-- Make adjacent shots visually distinct through motivated camera framing, angle, lens distance, camera movement, character blocking, prop state, and which real parts of the same environment are visible—not by teleporting the story to a new set.
-- When the story remains in one place, reuse stable environment and prop asset_ids and keep landmarks in coherent positions. A different camera-visible zone is allowed only when that zone belongs to the same established location and the narration supports showing it.
-- Introduce a new environment only when the narration clearly establishes a new location or time. Show a motivated transition and describe the new place accurately; do not infer a location change from a new sentence or shot number alone.
-- Build each shot's camera setup from its exact narration beat. Use macro/close-up for a mechanism detail, profile/tracking for movement, POV/over-shoulder for discovery, reverse angle for a reaction, and wide framing only when scale or geography matters. Do not repeat the same camera angle/move mechanically.
-- Show cause before consequence; follow hands, tools, and moving parts during interaction; keep the active subject readable and fully inside the 9:16 safe frame.
-- Lighting may shift with a motivated emotional beat, but preserve coherent weather, time-of-day direction, and colour continuity while the story stays in the same place.
-- Reject any shot whose location, props, camera, or lighting contradict the narration or established geography. Every visible element must support the exact beat.
+- Make adjacent shots visually distinct through motivated camera framing, angle, lens distance, camera movement, character blocking, prop state, and which real parts of the same environment are visible — NEVER repeat the same front-facing medium shot on consecutive shots!
+- **SHOW WHAT IS BEING TALKED ABOUT:** Every spoken sentence must be illustrated literally. When the narrator mentions an object, mechanism, wheel, nozzle, door, gap, or defect, that exact object MUST be large, lit, unobstructed, and clearly in frame in that shot.
+- Keep vertical 9:16 composition readable: FULL head + headroom for Kiggy (never crop the top of his head!), visible hands and contact point, and grounded feet sitting cleanly on the floor with visible contact shadows.
 
 # VISUAL WORLD & ART-DIRECTION CONTRACT (MANDATORY)
-- Every shot needs a concrete story-specific place, not a generic stage: foreground framing, usable midground set, far-background landmarks, a grounded floor, and visible sky/ceiling where appropriate.
-- Describe the actual camera-visible view. Keep landmarks inside the 9:16 frame and preserve foreground/midground/background separation.
-- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. Set signs.show_board=true only when a physical sign is essential to the plot; otherwise false.
-- Match ground colour/material to the location. Use contact shadows, ambient occlusion, bevels, localized wear, believable reflections and atmospheric perspective.
-- Animate only motivated environmental elements: wind response, moving water, rotating machinery, drifting dust, practical lights or passing vehicles. Avoid random perpetual motion.
-- Each shot needs one dominant visual idea and one readable action. Do not add clutter or props that do not support story, character or mood.
-
-# MASTER ANIMATED SHORTS DIRECTION — REAL PHYSICS
-- Choose the story structure that best fits the topic from the Master Animated Shorts types A–E: ridiculed genius, inside the system, weird recipe, escalating trickster, or build chain. Do not force Build Chain when the topic cannot support a causal chain of real problems and visible fixes.
-- Open on the strange physical result or active failure; move quickly into a clear hook → proof → reveal. For mechanism stories, make the proof event visually undeniable and give the reveal a wider view that explains the shape or mechanism.
-- Build a real, specific location rather than a generic stage: foreground framing, an active midground where the action happens, and far-background landmarks/sky. Give every important surface a distinct physical material and texture. Avoid blank white/grey floors, empty cycloramas, random billboards, decorative text, and flat still-image backdrops.
-- Use one coherent complementary palette, warm motivated key light with cooler coloured shadows, visible practical lights where appropriate, atmospheric depth, and depth of field that keeps the acting subject and proof object sharp. Shift time-of-day or colour only when the story beat motivates it.
-- Keep the camera low and cinematic where useful; use a different motivated scale or angle for adjacent beats. Prefer tracking, push-ins, fly-throughs, foreground wipes, or shape-match transitions over arbitrary cuts. Every camera move must preserve the face, hands, and proof object in the vertical frame.
-- Keep explanations inside the world: physical demonstrations, cutaways, cross-sections, in-world labels only when essential. No infographic cards or floating text overlays. Every spoken physical claim must have its matching object/action visible at that moment.
-- All motion must have a cause and a readable finish: wind moves foliage, water ripples, machinery rotates around its axis, impacts compress and settle, and loose debris lands and stays. No random perpetual motion or idle character loops.
-- Use the approved master Kiggy design exactly. Do not alter face, hair, headwear, proportions, or outfit; no leaf on the head or cap. NPCs remain visually distinct.
+- Every shot must have a concrete, story-specific 3D location: foreground framing occluder, active midground set, far-background landmarks, grounded textured floor, and atmospheric sky/horizon depth.
+- No blank white/grey floor, empty cyclorama, flat gradient void, floating text, random billboard, chalkboard, poster, UI panel, default board, plaque or decorative lettering. Set `"show_board": false` unless explicitly plot-essential.
+- Use grounded contact shadows, warm motivated key light + cool blue-violet shadow fill + rim crescents, bevels, edge wear, material variation, and foreground/midground/background depth separation.
+- **Renderer-action compatibility:** write each animation beat with a named subject and concrete verbs (point, reveal, expose, push, pull, lift, open, close, turn, carry, grip, recoil, flinch, stumble, jump, panic, gasp, react).
+- **No repeated character posing:** Kiggy, rival, and authority must have distinct poses in every shot.
 
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
-For every element visibly appearing in each scene — every character, prop/object, and background/environment — provide a detailed, render-ready visual description. Do not use vague phrases such as "normal street" or "a man"; specify the actual visible design. Treat every distinct visible prop, set dressing element, and character as an individually planned asset with a stable asset_id reused consistently across shots. State the exact asset_count per shot and list every asset; never collapse several visible objects into one vague description.
-
-# HIGH-END ASSET BUILD SPEC (MANDATORY, ALL TOPICS)
-- Objects: specify silhouette, dimensions/proportions, cross-section, topology, bevels, thickness, openings, seams, fasteners, hinges, handles, supports, internal parts, attachment points, and how parts connect. If a door, lid, panel, drawer, window, mirror, machine or mechanism appears, specify hinge side, opening direction and arc, handle position, frame depth, glass thickness, and what is visible behind it.
-- Materials: name the physical material and finish for every visible surface (stone, concrete, wood species/grain, brushed/cast metal, painted metal, rubber, fabric, ceramic, glass, water, etc.). Describe microtexture, roughness, bump/normal relief, pores, grain direction, cracks, chips, scratches, dents, rust, dust, fingerprints, seams, edge wear and dirt placement. Do not describe stone as a flat grey box: give fracture lines, chipped corners, layered strata and individual pits.
-- Optics: for glass, water, polished metal and mirrors, state reflection direction/source, reflection sharpness, tint, transparency, refraction/distortion and visible reflected objects. For mirrors, state exactly what is reflected and from which side; never use an empty generic reflection.
-- Scale and layout: provide approximate real-world dimensions or clear character-relative scale, foreground/midground/background placement, screen position, orientation, contact points, shadow direction and safe-frame visibility.
-- Animation: every visible moving object and character gets a physically readable action, start pose, end pose, direction, speed, duration, easing, secondary motion, collision/contact response and the reason it moves. Hinges rotate around their actual pivot; wheels roll around their axle; chains sag and swing link-by-link; water ripples; cloth and foliage respond to wind; impacts produce compression, recoil, particles and settling. Static objects should explicitly say static.
-- Environment: describe foreground, midground and far background as separate buildable layers; name architecture, terrain, plants, machinery, sky, atmosphere and environmental motion. Specify surface materials and texture detail for each important layer, not just a color palette.
-- Animation style: follow master-animated-shorts (SKILL.md, LIGHT.md, ACTING.md, LOOK_MOTION.md, NATURE.md, and references/nature/img/) with expressive ink-outlined 2.5D LitCard characters inside richly textured procedural 3D worlds built with Google three-live parametric kits (third_party/google-three-live/three-live/src/kit-*.ts). Never blocky cube avatars or photorealistic humans.
-- Never invent a prop that contradicts the narration. If narration mentions a physical feature or action, the corresponding feature must be modeled and visible in the correct shot.
-- Produce exactly five renderer-aligned shots. Inside each shot, provide two or three distinct timed animation beats so the story still changes visually every 2-3 seconds without creating unsupported extra scene slots.
-- The first object in each shot's objects array must be the primary hero prop used by the renderer; list every additional visible prop after it. Count the background, each character and each distinct object in asset_count.
-- Use valid six-digit hexadecimal strings (#RRGGBB) for every dominant_colors entry so the generated palette can drive real 3D set materials.
+For every element visibly appearing in each shot — background, characters, and objects — provide specific, render-ready descriptions with stable `asset_id` values reused consistently across shots. Count the background, each character, and each distinct object in `asset_count`.
+The first object in each shot's `objects` array must be the primary hero prop used by the renderer; list every additional visible prop after it.
+Use valid six-digit hex strings (#RRGGBB) for every `dominant_colors` entry.
 Inside EVERY object in the "shots" array, include:
 "asset_specifications": {{
   "background": {{"description": str, "dominant_colors": [str], "style": str, "materials_and_textures": [str], "lighting": str, "depth_layers_and_details": [str], "architecture_and_landmarks": [str], "environmental_motion": [str]}},
   "characters": [{{"asset_id": str, "name_or_role": str, "appearance_and_proportions": str, "clothing_and_colors": str, "style": str, "surface_texture": str, "pose_and_expression": str, "screen_position": str, "rig_and_animation": str}}],
   "objects": [{{"asset_id": str, "name": str, "asset_type": str, "shape_and_details": str, "geometry_and_construction": str, "colors": [str], "style": str, "materials_and_textures": [str], "surface_microdetail": str, "wear_and_damage": str, "optics_and_reflections": str, "interaction_mechanics": str, "scale_and_position": str, "condition_or_motion": str, "animation": str}}]
 }}
-List ALL visible scene elements; use empty arrays only when none are present. Keep Kiggy's approved master-reference face, hair, proportions, outfit and exact headwear consistent in every shot; never add a leaf or alter the master design. NPCs must remain visually distinct from Kiggy. Maintain the master-animated-shorts 2.5D LitCard + nature/img + google/three-live procedural 3D look, never blocky cube avatars or photorealistic humans. Descriptions must be specific enough for an artist or renderer to reproduce the shot without guessing. Repeat shared asset details consistently across shots; only describe a change when the asset actually changes.
+
+# AUTOMATED VISUAL-QA PASS STANDARD (MUST SCORE >= 8/10)
+- **character_consistency:** exact locked Kiggy design in all 5 shots; full head and hands visible; zero head-cropping.
+- **background_quality:** full layered 3D environment with textured floor and landmarks in EVERY shot — zero empty gradients or flat void backgrounds.
+- **composition:** strong camera variety across all 5 shots (wide establishing -> reverse/three-quarter -> macro/close-up on the spoken object -> low-angle/elevated reveal -> crisp payoff framing). No repetitive staging.
+- **scene_story_match:** the hero object/action described in the narration is unmistakably visible on screen in every shot.
+- **caption_quality:** clean central safe area with captions clear of faces, hands, and hero props.
+- **visual_polish:** grounded violet contact shadows under every character's feet (zero floating!), warm key + cool fill + rim lighting, rich textures.
 
 Return STRICT JSON with keys:
-- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler (e.g. "Wooden Speed 🪵")
+- "title": 1-3 punchy intrigue words + 1 trailing emoji, zero spoiler
 - "description": 1 short human hook line + concise hashtags ending with #Shorts #WiggyKiwi
 - "opening_hook": exact first spoken sentence from "narration_plain" (12 words or fewer)
 - "tags": list of 6-10 relevant tags
-- "music_mood": one of {list(ALLOWED_MUSIC_MOODS)} (use "curious" for Real Physics unless a lighter/tenser tone fits better)
-- "first_comment": short natural reality anchor + challenge asking viewers what weird trick/problem Kiggy should test next
-- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO quotes formatting tricks that confuse TTS, ZERO verbal CTA). MUST be 165-205 spoken words (hard minimum 145 words; maximum 245 words—include hook, failed test, physical mechanism proof, reveal, and crisp ending so the Short lands cleanly around 58-72 seconds).
-- "narration_directed": same script with inline [emotion] and [pause 0.4s] direction
+- "music_mood": one of {list(ALLOWED_MUSIC_MOODS)}
+- "first_comment": short natural question inviting viewers to react or suggest the next topic
+- "narration_plain": clean spoken script ONLY (ZERO timestamps, ZERO parenthetical visual cues, ZERO [emotion] tags, ZERO verbal CTA). {word_rule}.
+- "narration_directed": same script with inline [emotion] tags (and at most one optional [pause 0.4s] right before the reveal)
 - "uniqueness_fingerprint": {{"setting": str, "authority": str, "rival": str, "wager_or_stakes": str, "everyday_analogy": str, "hook_formula": str}}
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
   {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
   (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": object with "show_board": bool (default false; true ONLY when a physical sign is essential to the plot), plus short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+- "signs": object with "show_board": bool (must always be false; never render generated text boards in 3D):
   {{"show_board": bool, "board_title": str, "board_sub": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
-- "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting (houses/village -> "town", bridges/roads -> "highway", ships/coast -> "harbor", planes -> "airport", racing -> "track", towers -> "city", medieval -> "castle")
+- "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
 - "scene_assets": object choosing the matching 3D stage ground, hero prop, stress-test effect, and Kiggy's S1 tool for THIS script:
   {{"heroProp": one of {list(HERO_PROP_PRESETS)}, "groundStyle": one of {list(GROUND_STYLE_PRESETS)}, "stressFx": one of {list(STRESS_FX_PRESETS)}, "kiggyTool": one of {list(ALLOWED_KIGGY_TOOLS)}}}
-# FAST, FILMIC PACING + FULL CAMERA COVERAGE (MANDATORY)
-- Keep the opening conflict immediate. After the hook, introduce a meaningful visual/story change every 2-3 seconds: new action, reaction, reveal, prop interaction, consequence, or location detail. Remove repeated explanations and filler; keep narration punchy and easy to follow.
-- The narrator should sound energetic, clear, confident, and conversational. Use short-to-medium sentences, active verbs, varied sentence lengths, and intentional brief pauses only before a reveal or impact. Do not cram words so tightly that comprehension suffers.
-- Every shot's "camera" field must specify BOTH framing and angle, plus movement and subject. Rotate deliberately across the sequence; do not repeat the same front-facing eye-level shot.
-- Use a broad cinematic vocabulary where motivated by the action: extreme wide/establishing, wide, full-body, medium, medium-close, close-up, extreme close-up/macro; eye-level, high-angle, bird's-eye/top-down, overhead, low-angle, worm's-eye/floor-level; left and right profile, three-quarter front, three-quarter rear, rear/behind-the-character, over-the-shoulder, POV/subjective, reverse angle, two-shot, insert/detail, Dutch tilt, tracking side-on, orbit/arc, crane up/down, tilt up/down, pan left/right, dolly/push-in/pull-out, rack-focus-style attention shift, and controlled whip-pan only for a motivated transition.
-- Treat camera direction as visual storytelling, not a checklist: use overhead for layout/mechanism, macro for tiny prop details, low angle for scale/power, over-shoulder/POV for discovery, profile/tracking for movement, reverse angle for reactions, and wide shots to re-establish geography. Never force an angle that hides the hero prop or makes the action unreadable.
-- Within a single shot, describe one smooth primary camera move; avoid simultaneous chaotic spins, random shake, or motion-sickness-inducing movement. Use fast cuts only on clear action/reaction beats; hold long enough to read the visual.
-- Keep vertical 9:16 composition readable: hero face, hands, and key prop stay inside safe framing; preserve foreground/midground/background separation and leave caption-safe space.
-- Each shot must explicitly mention camera height, side/orientation, framing, movement direction/speed, and focus target. Make all camera choices different across adjacent shots unless a deliberate match cut is explained.
-
 - "shots": array of exactly 5 objects with {{"shot": int, "timestamp": str, "visual": str, "xray_or_cue": str, "camera": str, "kiggy_mood": str, "npc_reactions": str, "asset_count": int, "animation": {{"beats": [{{"time": str, "subject_asset_id": str, "start_pose": str, "end_pose": str, "movement": str, "duration_and_easing": str, "secondary_motion": str, "physics_and_contact": str, "camera_sync": str, "sound_cue": str}}]}}, "sound_design": {{"ambience": str, "foley": [str], "impact_sfx": [str], "music_change": str}}, "asset_specifications": {{"background": object, "characters": array, "objects": array}}}}
-- "honesty_note": list separating real verifiable facts from dramatized Kiggy/Rival framing
+- "honesty_note": list clearly noting what is factual vs dramatized
 - "ro_studio_lua_notes": concise scene & camera spec
 """
+
 
 
 BACKDROP_PRESETS = ("town", "track", "harbor", "airport", "city", "highway", "castle")

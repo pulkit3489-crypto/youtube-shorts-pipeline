@@ -169,27 +169,45 @@ const getShotCameraText = (shot: number): string => {
 // Map the director's natural-language shot list to the matching authored camera rig.
 // The rig remains deterministic; the script decides whether the scene is overhead,
 // profile, reverse, macro, Dutch, low-angle, wide or an orbiting reveal.
-const cameraRigIndex = (shot: number, fallback: number, count: number): number => {
+const cameraRigIndex = (shot: number, fallback: number, count: number, prevIdx = -1): number => {
   const c = getShotCameraText(shot);
+  let pick: number;
   if (!c) {
     const safeFallback = fallback % count;
-    return safeFallback === 5 ? Math.min(3, count - 1) : safeFallback;
+    pick = safeFallback === 5 ? Math.min(3, count - 1) : safeFallback;
+  } else if (/directly above|vertical top.?down|90.?degree top.?down|plan view|bird.?s.?eye|top.?down|top down/.test(c)) {
+    // Prefer elevated three-quarter over pure 90-deg flat card view unless explicitly forced;
+    // keeps both flat 2D characters and the 3D hero prop readable in vertical 9:16.
+    pick = Math.min(5, count - 1);
+  } else if (/overhead|high.?angle|crane up|crane down/.test(c)) {
+    pick = Math.min(3, count - 1);
+  } else if (/dutch|canted|tilted horizon/.test(c)) {
+    pick = Math.min(2, count - 1);
+  } else if (/over.?the.?shoulder|reverse angle|reverse shot|behind the character|rear view|from behind/.test(c)) {
+    pick = Math.min(1, count - 1);
+  } else if (/right profile|from the right|camera-right|right side/.test(c)) {
+    pick = Math.min(1, count - 1);
+  } else if (/left profile|from the left|camera-left|left side|side.?on|side profile|profile|tracking side/.test(c)) {
+    pick = Math.min(4, count - 1);
+  } else if (/macro|extreme close|close.?up|insert|detail shot/.test(c)) {
+    pick = count - 1;
+  } else if (/worm.?s.?eye|floor.?level|low.?angle/.test(c)) {
+    pick = 0;
+  } else if (/wide|establishing|pull.?back/.test(c)) {
+    pick = Math.min(3, count - 1);
+  } else if (/orbit|arc|three.?quarter|push.?in|dolly/.test(c)) {
+    pick = Math.min(4, count - 1);
+  } else if (/pov|subjective/.test(c)) {
+    pick = Math.min(1, count - 1);
+  } else {
+    pick = fallback % count;
   }
-  // Explicit bird's-eye/top-down language must select the true overhead rig.
-  // Keep generic high-angle/crane language on the shallower elevated rig.
-  if (/directly above|vertical top.?down|90.?degree top.?down|plan view|bird.?s.?eye|top.?down|top down/.test(c)) return Math.min(5, count - 1);
-  if (/overhead|high.?angle|crane up|crane down/.test(c)) return Math.min(3, count - 1);
-  if (/dutch|canted|tilted horizon/.test(c)) return Math.min(2, count - 1);
-  if (/over.?the.?shoulder|reverse angle|reverse shot|behind the character|rear view|from behind/.test(c)) return Math.min(1, count - 1);
-  if (/right profile|from the right|camera-right|right side/.test(c)) return Math.min(1, count - 1);
-  if (/left profile|from the left|camera-left|left side/.test(c)) return Math.min(4, count - 1);
-  if (/side.?on|side profile|profile|tracking side/.test(c)) return Math.min(4, count - 1);
-  if (/macro|extreme close|close.?up|insert|detail shot/.test(c)) return count - 1;
-  if (/worm.?s.?eye|floor.?level|low.?angle/.test(c)) return 0;
-  if (/wide|establishing|high.?angle|crane up|crane down|pull.?back/.test(c)) return Math.min(3, count - 1);
-  if (/orbit|arc|three.?quarter|push.?in|dolly/.test(c)) return Math.min(4, count - 1);
-  if (/pov|subjective/.test(c)) return Math.min(1, count - 1);
-  return fallback % count;
+  // Never repeat the exact same rig index on two adjacent shots.
+  if (prevIdx >= 0 && pick === prevIdx) {
+    pick = (pick + 1 + (shot % 2)) % count;
+    if (pick === 5 && !/top.?down|bird.?s.?eye/.test(c)) pick = (pick + 1) % count;
+  }
+  return pick;
 };
 
 const getCamVariant = (): number => {
@@ -208,22 +226,22 @@ const makeShot = (base: V3, t0: number, t1: number, t2: number, tpl: ShotTpl): K
   { t: t2, p: addBase(base, tpl.p2), l: addBase(base, tpl.l2), f: tpl.f2, r: tpl.r2, ap: tpl.ap2, fd: tpl.fd2 },
 ];
 
-// 5 distinct cinematic rigs per shot — guaranteed shot/reverse-shot variety and movie-like motion
+// 7 strongly differentiated cinematic rigs per shot — clear headroom, hero prop focus, and zero repetitive staging.
 const S1_RIGS: ShotTpl[] = [
-  // 0: Low crane sweep left -> center hero push
-  { p0: [-1.05, 0.85, 5.25], p1: [0.15, 1.05, 4.55], p2: [0.52, 1.18, 4.05], l0: [0.35, 1.05, -0.5], l1: [0.30, 0.92, -0.4], l2: [0.34, 0.88, -0.35], f0: 54, f1: 50, f2: 47, r0: -0.025, r1: -0.01, r2: 0, ap0: 8, ap1: 10, ap2: 11, fd0: 5.5, fd1: 4.8, fd2: 4.25 },
-  // 1: Wide right-to-left parallax slider (reveals full backdrop skyline)
-  { p0: [1.55, 1.48, 5.35], p1: [0.65, 1.24, 4.70], p2: [0.05, 1.06, 4.18], l0: [0.15, 1.12, -0.65], l1: [0.24, 0.98, -0.45], l2: [0.32, 0.90, -0.35], f0: 55, f1: 51, f2: 48, r0: 0.022, r1: 0.008, r2: 0, ap0: 9, ap1: 10, ap2: 12, fd0: 5.6, fd1: 4.9, fd2: 4.4 },
+  // 0: Low crane sweep left -> center hero push (protects full head + ground contact)
+  { p0: [-1.45, 0.72, 6.15], p1: [-0.25, 0.96, 5.25], p2: [0.32, 1.12, 4.65], l0: [0.18, 1.18, -0.45], l1: [0.22, 1.12, -0.38], l2: [0.28, 1.08, -0.35], f0: 56, f1: 52, f2: 49, r0: -0.025, r1: -0.01, r2: 0, ap0: 8, ap1: 10, ap2: 11, fd0: 6.4, fd1: 5.5, fd2: 4.9 },
+  // 1: Wide right-to-left parallax slider (reveals full backdrop skyline & grounded feet)
+  { p0: [2.15, 1.62, 6.35], p1: [0.85, 1.34, 5.45], p2: [0.05, 1.14, 4.78], l0: [0.12, 1.24, -0.65], l1: [0.20, 1.14, -0.45], l2: [0.28, 1.06, -0.35], f0: 58, f1: 53, f2: 50, r0: 0.022, r1: 0.008, r2: 0, ap0: 9, ap1: 10, ap2: 12, fd0: 6.8, fd1: 5.7, fd2: 5.0 },
   // 2: Dramatic Dutch-angle low hero punch-in
-  { p0: [0.85, 0.78, 5.05], p1: [0.45, 0.96, 4.32], p2: [0.22, 1.04, 3.88], l0: [0.26, 0.98, -0.45], l1: [0.32, 0.90, -0.35], l2: [0.36, 0.88, -0.35], f0: 52, f1: 48, f2: 45, r0: -0.042, r1: -0.018, r2: 0.0, ap0: 8, ap1: 9.5, ap2: 11, fd0: 5.2, fd1: 4.5, fd2: 4.1 },
-  // 3: High-to-low descending crane establishing shot
-  { p0: [-0.65, 2.35, 5.55], p1: [-0.15, 1.62, 4.78], p2: [0.32, 1.14, 4.15], l0: [0.22, 1.18, -0.8], l1: [0.28, 1.0, -0.5], l2: [0.32, 0.92, -0.35], f0: 56, f1: 51, f2: 47, r0: 0.015, r1: 0, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 5.9, fd1: 5.0, fd2: 4.35 },
+  { p0: [1.15, 0.68, 5.75], p1: [0.58, 0.92, 4.92], p2: [0.26, 1.05, 4.42], l0: [0.20, 1.12, -0.45], l1: [0.26, 1.08, -0.35], l2: [0.32, 1.04, -0.35], f0: 55, f1: 50, f2: 47, r0: -0.048, r1: -0.02, r2: 0.0, ap0: 8, ap1: 9.5, ap2: 11, fd0: 6.0, fd1: 5.1, fd2: 4.6 },
+  // 3: High-to-low descending crane establishing shot (shows full world geography)
+  { p0: [-0.95, 3.15, 6.85], p1: [-0.25, 2.05, 5.68], p2: [0.32, 1.24, 4.82], l0: [0.18, 1.28, -0.8], l1: [0.24, 1.14, -0.5], l2: [0.30, 1.06, -0.35], f0: 59, f1: 54, f2: 50, r0: 0.015, r1: 0, r2: 0, ap0: 9, ap1: 11, ap2: 12, fd0: 7.4, fd1: 5.9, fd2: 5.0 },
   // 4: Three-quarter side tracking glide
-  { p0: [-1.45, 1.32, 4.95], p1: [-0.55, 1.18, 4.42], p2: [0.25, 1.08, 4.02], l0: [0.28, 1.06, -0.55], l1: [0.30, 0.96, -0.4], l2: [0.35, 0.90, -0.35], f0: 53, f1: 49, f2: 46, r0: 0.03, r1: 0.012, r2: 0, ap0: 8.5, ap1: 10, ap2: 11, fd0: 5.2, fd1: 4.6, fd2: 4.2 },
-  // 5: True overhead inspection shot, looking vertically down at the hero mechanism
-  { p0: [0.35, 7.2, 0.15], p1: [0.35, 6.8, 0.05], p2: [0.35, 6.4, -0.05], l0: [0.35, 0.85, -0.35], l1: [0.35, 0.85, -0.35], l2: [0.35, 0.85, -0.35], f0: 58, f1: 56, f2: 54, r0: 0, r1: 0, r2: 0, ap0: 10, ap1: 11, ap2: 12, fd0: 6.8, fd1: 6.4, fd2: 6.0 },
-  // 6: Macro hero insert with shallow framing and precise focus on the physical defect
-  { p0: [0.72, 0.68, 2.05], p1: [0.72, 0.64, 1.82], p2: [0.72, 0.62, 1.65], l0: [0.68, 0.30, -0.35], l1: [0.68, 0.30, -0.35], l2: [0.68, 0.30, -0.35], f0: 38, f1: 35, f2: 33, r0: 0, r1: 0, r2: 0, ap0: 3.2, ap1: 2.8, ap2: 2.4, fd0: 2.3, fd1: 2.0, fd2: 1.8 },
+  { p0: [-2.25, 1.38, 5.55], p1: [-0.95, 1.22, 4.95], p2: [0.12, 1.12, 4.48], l0: [0.22, 1.16, -0.52], l1: [0.26, 1.10, -0.4], l2: [0.32, 1.05, -0.35], f0: 56, f1: 51, f2: 48, r0: 0.032, r1: 0.012, r2: 0, ap0: 8.5, ap1: 10, ap2: 11, fd0: 5.9, fd1: 5.2, fd2: 4.7 },
+  // 5: Elevated three-quarter inspection shot (keeps both character silhouette and ground layout legible)
+  { p0: [0.65, 5.6, 3.2], p1: [0.45, 4.9, 2.75], p2: [0.32, 4.3, 2.35], l0: [0.28, 0.95, -0.35], l1: [0.28, 0.95, -0.35], l2: [0.28, 0.95, -0.35], f0: 58, f1: 55, f2: 53, r0: 0, r1: 0, r2: 0, ap0: 10, ap1: 11, ap2: 12, fd0: 6.2, fd1: 5.5, fd2: 4.9 },
+  // 6: Macro hero insert with shallow framing and precise focus on the physical subject
+  { p0: [0.78, 0.78, 2.35], p1: [0.72, 0.70, 2.02], p2: [0.68, 0.64, 1.78], l0: [0.68, 0.34, -0.35], l1: [0.68, 0.32, -0.35], l2: [0.68, 0.30, -0.35], f0: 40, f1: 37, f2: 35, r0: 0, r1: 0, r2: 0, ap0: 3.4, ap1: 3.0, ap2: 2.6, fd0: 2.6, fd1: 2.2, fd2: 1.9 },
 ];
 
 const S2_RIGS: ShotTpl[] = [
@@ -298,12 +316,17 @@ const K = (): Key[] => {
   const c = (n: number) => cutOf(n);
   const end = (n: number) => cutOf(n + 1);
   const v = getCamVariant();
-  // Prime offsets ensure every episode gets a unique combination of angles across S1–S5
-  const s1 = S1_RIGS[cameraRigIndex(1, v, S1_RIGS.length)];
-  const s2 = S2_RIGS[cameraRigIndex(2, v * 2 + 1, S2_RIGS.length)];
-  const s3 = S3_RIGS[cameraRigIndex(3, v * 3 + 2, S3_RIGS.length)];
-  const s4 = S4_RIGS[cameraRigIndex(4, v * 4 + 3, S4_RIGS.length)];
-  const s5 = S5_RIGS[cameraRigIndex(5, v * 2 + 4, S5_RIGS.length)];
+  // Prime offsets + explicit adjacent deduplication ensure varied framing across consecutive shots
+  const i1 = cameraRigIndex(1, v, S1_RIGS.length, -1);
+  const i2 = cameraRigIndex(2, v * 2 + 1, S2_RIGS.length, i1);
+  const i3 = cameraRigIndex(3, v * 3 + 2, S3_RIGS.length, i2);
+  const i4 = cameraRigIndex(4, v * 4 + 3, S4_RIGS.length, i3);
+  const i5 = cameraRigIndex(5, v * 2 + 4, S5_RIGS.length, i4);
+  const s1 = S1_RIGS[i1];
+  const s2 = S2_RIGS[i2];
+  const s3 = S3_RIGS[i3];
+  const s4 = S4_RIGS[i4];
+  const s5 = S5_RIGS[i5];
 
   return [
     ...makeShot(GOLF_POS, c(1), T.smashed, end(1), s1),

@@ -306,7 +306,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       // S3 Stress Test: Rival's textbook approach fails — Rival panics clear of pink wake!
       out.push({
         id: id('pip'),
-        pos: [TUNNEL_POS[0] - 0.96, 0.14, TUNNEL_POS[2] - 1.15],
+        pos: [TUNNEL_POS[0] - 0.96, 0, TUNNEL_POS[2] - 1.15],
         facing: 1,
         ground: true,
         s: 0.94,
@@ -322,7 +322,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('rival'),
-        pos: [TUNNEL_POS[0] + 1.32, 0.24, TUNNEL_POS[2] - 1.98],
+        pos: [TUNNEL_POS[0] + 1.32, 0, TUNNEL_POS[2] - 1.98],
         facing: -1,
         ground: true,
         s: 0.88,
@@ -342,7 +342,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       const leanIn = act(t, T.trap + 0.35, 0.28, 0.18);
       out.push({
         id: id('pip'),
-        pos: [TUNNEL_POS[0] - 0.94, 0.14, TUNNEL_POS[2] - 1.15],
+        pos: [TUNNEL_POS[0] - 0.94, 0, TUNNEL_POS[2] - 1.15],
         facing: 1,
         ground: true,
         s: 0.94,
@@ -363,7 +363,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('auth'),
-        pos: [TUNNEL_POS[0] + 1.28, 0.24, TUNNEL_POS[2] - 1.98],
+        pos: [TUNNEL_POS[0] + 1.28, 0, TUNNEL_POS[2] - 1.98],
         facing: -1,
         ground: true,
         s: 0.88,
@@ -383,7 +383,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       const point = act(t, T.longer, 0.28, 0.16);
       out.push({
         id: id('pip'),
-        pos: [SHOP_POS[0] - 0.38, 0.14, SHOP_POS[2] - 1.08],
+        pos: [SHOP_POS[0] - 0.38, 0, SHOP_POS[2] - 1.08],
         facing: 1,
         ground: true,
         s: 0.94,
@@ -404,7 +404,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('auth'),
-        pos: [SHOP_POS[0] + 1.34, 0.16, SHOP_POS[2] - 1.22],
+        pos: [SHOP_POS[0] + 1.34, 0, SHOP_POS[2] - 1.22],
         facing: -1,
         ground: true,
         s: 0.84,
@@ -416,7 +416,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       out.push({
         id: id('rival'),
-        pos: [SHOP_POS[0] - 0.96, 0.14, SHOP_POS[2] - 1.56],
+        pos: [SHOP_POS[0] - 0.96, 0, SHOP_POS[2] - 1.56],
         facing: 1,
         ground: true,
         s: 0.78,

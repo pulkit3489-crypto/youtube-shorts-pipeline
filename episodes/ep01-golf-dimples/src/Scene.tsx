@@ -44,10 +44,16 @@ const blobTex = () => {
 const Contact: React.FC<{ a: Actor }> = ({ a }) => {
   const s = a.s ?? 1;
   return (
-    <mesh position={[a.pos[0], a.pos[1] + 0.012, a.pos[2]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
-      <planeGeometry args={[0.62 * s, 0.34 * s]} />
-      <meshBasicMaterial map={blobTex()} color="#1A0E38" transparent opacity={0.6} depthWrite={false} />
-    </mesh>
+    <group position={[a.pos[0], a.pos[1] + 0.015, a.pos[2]]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
+        <planeGeometry args={[1.05 * s, 0.58 * s]} />
+        <meshBasicMaterial map={blobTex()} color="#1A0E38" transparent opacity={0.34} depthWrite={false} />
+      </mesh>
+      <mesh position={[0, 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={3}>
+        <planeGeometry args={[0.72 * s, 0.38 * s]} />
+        <meshBasicMaterial map={blobTex()} color="#120926" transparent opacity={0.78} depthWrite={false} />
+      </mesh>
+    </group>
   );
 };
 const Char: React.FC<{ a: Actor; cam: V3; useActor3D: boolean }> = ({ a, cam, useActor3D }) => {

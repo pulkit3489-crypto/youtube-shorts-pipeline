@@ -82,7 +82,6 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
 // Weird Rules stays in its story-authored location; Physics uses the three-stage proof/reveal layout.
 const sceneBaseForShot = (t: number): V3 => {
   const n = shotNo(t);
-  if (readWorldProps().track === 'weird_rules') return GOLF_POS;
   return n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
 };
 
@@ -958,7 +957,7 @@ const worldWoodMap = () => ct('script-env-wood', 512, 128, (g, r) => {
 });
 
 
-const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
+const WeirdRulesSet: React.FC<{ t: number; base?: V3 }> = ({ t, base = GOLF_POS }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const accent = wp.theme?.accent || '#8C5B32';
@@ -967,7 +966,6 @@ const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
   const n = shotNo(t);
   const hasScriptedGenericHero = Boolean(spec?.objects?.length) && !inferHeroPropFromAssets(spec);
   const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
-  const base = GOLF_POS;
   const groundTint = groundStyle === 'fairway'
     ? (surf.grassTint || '#6F9D4B')
     : (surf.pad || padColorFor(groundStyle));
@@ -975,10 +973,11 @@ const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
   return (
     <group position={base}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.015, 0]} receiveShadow>
-        <planeGeometry args={[64, 48]} />
+        <planeGeometry args={[84, 68]} />
         <meshStandardMaterial map={groundTex} color={groundTint} roughness={groundStyle === 'asphalt' ? 0.94 : 0.88} />
       </mesh>
       <BackdropScenery mode={backdrop} accent={accent} t={t} spec={spec?.background} />
+      <StageFraming style={groundStyle} accent={accent} />
       {!hasScriptedGenericHero && (
         <group position={[0, 0.18, -0.35]}>
           <EpisodeProp
@@ -1529,9 +1528,19 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: bo
       {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
       {tod === 'day' && !hideSky && <SunGlow t={t} cam={cam} />}
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
-      {isWeirdRules ? <WeirdRulesSet t={t} /> : <GolfSet t={t} />}
-      {!isWeirdRules && <WindTunnelSet t={t} />}
-      {!isWeirdRules && <WorkshopSet t={t} />}
+      {isWeirdRules ? (
+        <>
+          <WeirdRulesSet t={t} base={GOLF_POS} />
+          <WeirdRulesSet t={t} base={TUNNEL_POS} />
+          <WeirdRulesSet t={t} base={SHOP_POS} />
+        </>
+      ) : (
+        <>
+          <GolfSet t={t} />
+          <WindTunnelSet t={t} />
+          <WorkshopSet t={t} />
+        </>
+      )}
       <ScriptEnvironmentDetails t={t} />
       <ScriptPropExtras t={t} />
     </>
