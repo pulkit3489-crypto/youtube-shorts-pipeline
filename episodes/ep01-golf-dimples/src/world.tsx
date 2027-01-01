@@ -244,29 +244,6 @@ const padColorFor = (style: GroundStyle, themePad?: string) => {
   }
 };
 
-const signTex = (bg: string, border: string, title: string, sub?: string, txtCol = '#FAF7F0') => {
-  const key = `sign|${bg}|${border}|${title}|${sub || ''}|${txtCol}`;
-  return ct(key, 512, 280, (g) => {
-    g.fillStyle = bg;
-    g.fillRect(0, 0, 512, 280);
-    g.strokeStyle = border;
-    g.lineWidth = 14;
-    g.strokeRect(12, 12, 488, 256);
-    g.fillStyle = txtCol;
-    const tSize = title.length > 13 ? 38 : title.length > 10 ? 42 : 46;
-    g.font = `800 ${tSize}px sans-serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText(title, 256, sub ? 110 : 142);
-    if (sub) {
-      g.fillStyle = '#F0A830';
-      const sSize = sub.length > 13 ? 32 : sub.length > 10 ? 36 : 40;
-      g.font = `700 ${sSize}px sans-serif`;
-      g.fillText(sub, 256, 190);
-    }
-  });
-};
-
 const woodTex = () => ct('walnutWood', 512, 256, (g, r) => {
   g.fillStyle = '#5D3C25';
   g.fillRect(0, 0, 512, 256);
@@ -729,7 +706,6 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
   const accent = wp.theme?.accent || '#8C5B32';
-  const signs = wp.signs ?? {};
   const { backdrop, heroProp, groundStyle } = resolveSceneAssets(wp, t);
   const shotSpec = getShotAssetSpecifications(t);
   const hasScriptedGenericHero = Boolean(shotSpec?.objects?.length) && !inferHeroPropFromAssets(shotSpec);
@@ -753,9 +729,6 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
     return g;
   }, [isFlat, isHarbor]);
   const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
-  const bTitle = signs.board_title || 'SMOOTH = FAST?';
-  const bSub = signs.board_sub || 'WAIT & SEE';
-  const board = useMemo(() => signTex('#232F2D', accent, bTitle, bSub, '#F7F3EA'), [accent, bTitle, bSub]);
   const isRevealed = t >= T.smashed;
   const hitGlow = clamp(1 - (t - T.smashed) / 0.25);
   const groundTint = groundStyle === 'fairway'
@@ -821,7 +794,6 @@ const GolfSet: React.FC<{ t: number }> = ({ t }) => {
 const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
-  const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#FFB347';
   const { heroProp, stressFx } = resolveSceneAssets(wp, t);
   const shotSpec = getShotAssetSpecifications(t);
@@ -829,12 +801,6 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
   const lc = LAB_COLORS[stressFx];
   const n = shotNo(t);
   const isFix = n === 4;
-  const sTitle = isFix ? (signs.s4_title || 'KIGGY FIX') : (signs.s3_title || 'FAILS TEST');
-  const sSub = isFix ? (signs.s4_sub || 'LOW STRESS') : (signs.s3_sub || 'HIGH DRAG');
-  const sign = useMemo(
-    () => signTex('#151936', isFix ? lc.fix : lc.rival, sTitle, sSub),
-    [isFix, lc.fix, lc.rival, sTitle, sSub],
-  );
   const isGolfBall = heroProp === 'dented_golf_ball';
 
   return (
@@ -910,18 +876,11 @@ const WindTunnelSet: React.FC<{ t: number }> = ({ t }) => {
 const WorkshopSet: React.FC<{ t: number }> = ({ t }) => {
   const wp = readWorldProps();
   const surf = wp.theme?.surfaces ?? {};
-  const signs = wp.signs ?? {};
   const accent = wp.theme?.accent || '#E06D22';
   const { heroProp, nextProp, previousProp } = resolveSceneAssets(wp, t);
   const shotSpec = getShotAssetSpecifications(t);
   const hasScriptedGenericHero = Boolean(shotSpec?.objects?.length) && !inferHeroPropFromAssets(shotSpec);
   const wood = useMemo(() => woodTex(), []);
-  const epLabel = signs.ep_label || 'EP 01';
-  const epSub = signs.ep_sub || 'NEW WIN';
-  const nextLabel = signs.next_label || 'NEXT EP';
-  const nextSub = signs.next_sub || 'COMING SOON';
-  const ep1 = useMemo(() => signTex('#1D2430', '#F0A830', epLabel, epSub), [epLabel, epSub]);
-  const ep2 = useMemo(() => signTex('#1D2430', accent, nextLabel, nextSub), [accent, nextLabel, nextSub]);
 
   return (
     <group position={SHOP_POS}>
