@@ -100,6 +100,9 @@ class StoryQualityPromptTests(unittest.TestCase):
             self.assertIn("VISUAL WORLD & ART-DIRECTION CONTRACT", prompt)
             self.assertIn("No blank white/grey floor", prompt)
             self.assertIn('"show_board": bool', prompt)
+            self.assertIn("Preserve the same physical location", prompt)
+            self.assertIn("unless the narration explicitly moves", prompt)
+            self.assertNotIn("EACH scene its own unmistakably different background environment", prompt)
 
     def test_reference_visual_language_is_assigned_to_the_correct_track(self):
         brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
@@ -115,7 +118,10 @@ class StoryQualityPromptTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         world = (root / "episodes/ep01-golf-dimples/src/world.tsx").read_text(encoding="utf-8")
         scene = (root / "episodes/ep01-golf-dimples/src/Scene.tsx").read_text(encoding="utf-8")
-        self.assertIn("if (readWorldProps().track === 'weird_rules') return n <= 2 ? GOLF_POS : TUNNEL_POS;", world)
+        self.assertIn("if (readWorldProps().track === 'weird_rules') return GOLF_POS;", world)
+        self.assertIn("const base = GOLF_POS;", world)
+        self.assertIn("{!isWeirdRules && <WorkshopSet t={t} />}", world)
+        self.assertNotIn("const base = n <= 2 ? GOLF_POS : TUNNEL_POS;", world)
         self.assertGreaterEqual(world.count("const base = sceneBaseForShot(t);"), 2)
         self.assertIn("useBackdropPlates", scene)
         self.assertIn("const useBackdrop = Boolean(backdropTexture);", scene)
