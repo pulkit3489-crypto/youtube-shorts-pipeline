@@ -2,7 +2,18 @@ name: Weekly Long-Form Draft Pipeline (Tue & Fri)
 
 on:
   # Paused: run manually only when long-form production is explicitly requested.
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Episode track (auto alternates physics & weird_rules)"
+        required: false
+        default: "auto"
+        type: choice
+        options: [auto, physics, weird_rules]
+      episode_id:
+        description: "Optional topic id from topics.json or weird_rules_topics.json"
+        required: false
+        default: ""
 
 concurrency:
   group: weekly-longform-draft
@@ -40,9 +51,20 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTERAPIKEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || '' }}
+          INPUT_TRACK: ${{ github.event.inputs.track || '' }}
+          EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
         run: |
           mkdir -p build/weekly_longform
-          GEN_ARGS=(--mode longform --target-minutes 60 --chapters 10 --out-dir build/weekly_longform)
+          if [[ -n "$INPUT_TRACK" ]]; then
+            TRACK="$INPUT_TRACK"
+          elif [[ "$(date -u +%u)" == "5" ]]; then
+            TRACK="weird_rules"
+          else
+            TRACK="physics"
+          fi
+          GEN_ARGS=(--mode longform --target-minutes 60 --chapters 10 --track "$TRACK" --out-dir build/weekly_longform)
+          if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
+          if [[ -z "${GEMINI_API_KEY:-}" && -z "${OPENROUTER_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
           python3 -u scripts/generate_episode.py "${GEN_ARGS[@]}"
           python3 -u scripts/make_longform_thumbnail.py \
             --episode-json build/weekly_longform/episode.json \
