@@ -1211,6 +1211,21 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
               {[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0.1, 0.27]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.12, 0.12, 0.08, 16]} /><meshStandardMaterial color="#252A30" roughness={0.92} /></mesh>)}
               {[-0.34, 0.34].map((x) => <mesh key={'window-' + x} position={[x, 0.43, 0.258]}><boxGeometry args={[0.24, 0.19, 0.018]} /><meshStandardMaterial color="#9CC8D8" metalness={0.35} roughness={0.2} /></mesh>)}
             </group>
+          ) : /elevator|lift|doorway|door/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.62, -0.05]} castShadow><boxGeometry args={[0.92, 1.32, 0.14]} /><meshStandardMaterial color="#555E68" metalness={0.48} roughness={0.5} /></mesh>
+              <mesh position={[-0.21, 0.62, 0.04]}><boxGeometry args={[0.39, 1.18, 0.035]} /><meshStandardMaterial color="#A8B5C0" metalness={0.62} roughness={0.3} /></mesh>
+              <mesh position={[0.21, 0.62, 0.04]}><boxGeometry args={[0.39, 1.18, 0.035]} /><meshStandardMaterial color="#8997A4" metalness={0.62} roughness={0.3} /></mesh>
+              <mesh position={[0.58, 0.68, 0.02]}><boxGeometry args={[0.12, 0.34, 0.08]} /><meshStandardMaterial color="#343B43" metalness={0.45} roughness={0.48} /></mesh>
+              <mesh position={[0.58, 0.84, 0.07]}><sphereGeometry args={[0.035, 10, 8]} /><meshBasicMaterial color="#F3C56C" /></mesh>
+            </group>
+          ) : /lighthouse|tower/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.55, 0]} castShadow><cylinderGeometry args={[0.23, 0.38, 1.1, 12]} /><meshStandardMaterial color="#E8E0D0" roughness={0.9} /></mesh>
+              {[-0.18, 0.2].map((y) => <mesh key={y} position={[0, 0.55 + y, 0]}><cylinderGeometry args={[0.3 - Math.abs(y) * 0.08, 0.3 - Math.abs(y) * 0.08, 0.16, 12]} /><meshStandardMaterial color={propColor} roughness={0.8} /></mesh>)}
+              <mesh position={[0, 1.18, 0]}><cylinderGeometry args={[0.19, 0.19, 0.18, 12]} /><meshStandardMaterial color="#4B5965" metalness={0.45} roughness={0.35} /></mesh>
+              <pointLight position={[0, 1.18, 0.2]} color="#FFE5A0" intensity={0.3} distance={1.4} />
+            </group>
           ) : (
             <group>
               <mesh castShadow><dodecahedronGeometry args={[0.42, 1]} /><meshStandardMaterial color={propColor} roughness={0.62} metalness={0.22} /></mesh>
