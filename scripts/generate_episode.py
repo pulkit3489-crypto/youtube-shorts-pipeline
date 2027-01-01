@@ -946,7 +946,7 @@ def call_gemini(
     raise gemini_err
 
 
-def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, backdrop: str) -> list[dict]:
+def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, backdrop: str, brand: dict | None = None) -> list[dict]:
     """Five render-ready fallback shots so API outages never produce an asset-less Short."""
     prop_id = str(scene_assets.get("heroProp") or "generic_beam")
     def _txt(value: object) -> str:
@@ -975,6 +975,16 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
     )
     setting = backdrop.replace("_", " ")
     authority, rival, crowd = cast[0], cast[1], cast[2]
+    host = (brand or {}).get("host", {}) if isinstance(brand, dict) else {}
+    hero_marker = str(host.get("hero_marker") or host.get("costume") or (
+        "Spiky golden-blonde hair (#F5D245), dark green varsity jacket with cream sleeves, "
+        "white T-shirt with a small kiwi logo, dark charcoal/brown trousers and green-and-white sneakers. "
+        "No cap and no leaf."
+    ))
+    hero_shape = str(host.get("head_shape") or "wide bean")
+    hero_adaptation = str(host.get("adaptation_note") or (
+        "Expressive ink-outlined 2.5D LitCard character; preserve Kiggy's approved master reference exactly."
+    ))
     base_bg = {
         "description": f"A purpose-built {setting} set with a readable horizon and a clear stage for the {name}; it must feel like a real miniature 3D location, not a flat painted backdrop.",
         "dominant_colors": ["#263B4D", "#D4A76A", "#6E8790"],
@@ -985,17 +995,33 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
         "architecture_and_landmarks": [f"recognisable {setting} architecture, scale references and topic-relevant practical structures"],
         "environmental_motion": ["subtle wind response in foliage or hanging elements where present", "slow ambient dust drift; no random motion on rigid structures"],
     }
-    character = lambda item, role: {
-        "asset_id": f"character-{str(item.get('role') or role).lower()}",
-        "name_or_role": str(item.get("name") or role),
-        "appearance_and_proportions": "Use expressive ink-outlined 2.5D rounded-bean LitCard character proportions (draw.ts + rimcard.tsx + lightkit.tsx); preserve the locked Kiggy master design exactly when the role is Kiggy.",
-        "clothing_and_colors": f"{item.get('outfit', 'topic-appropriate outfit')} with coat {item.get('coat', '#48566A')}, trousers {item.get('trousers', '#30343D')} and accent {item.get('accent', '#C99B52')}; keep all NPC colours distinct from Kiggy.",
-        "style": "polished stylized 3D toy character, not photorealistic",
-        "surface_texture": "matte molded-plastic skin, subtle roughness, clean fabric weave and visible seams on clothing",
-        "pose_and_expression": "clear readable silhouette, expressive eyebrows and hands; pose is specified per shot animation beat",
-        "screen_position": "vertical safe area, full head and hands visible, never cover the hero prop",
-        "rig_and_animation": "root, torso, head, shoulder, elbow, wrist, hip, knee and ankle pivots; anticipation, action, follow-through and settle; feet maintain ground contact",
-    }
+    def character(item: dict, role: str) -> dict:
+        name = str(item.get("name") or role)
+        role_key = str(item.get("role") or role).casefold()
+        is_kiggy = role_key in ("hero", "kiggy") or name.casefold() == "kiggy"
+        if is_kiggy:
+            return {
+                "asset_id": "character-hero",
+                "name_or_role": "Kiggy",
+                "appearance_and_proportions": f"Approved Kiggy master identity with {hero_shape} head shape; preserve the exact master-reference face, hair silhouette, proportions and expression design.",
+                "clothing_and_colors": hero_marker + " Never recolour the hair, change the jacket, add a cap, or add a leaf.",
+                "style": "Expressive thick ink-outlined 2.5D LitCard character with smooth wrap/rim lighting and grounded contact shadows; not a photorealistic or fully 3D toy character.",
+                "surface_texture": "Clean illustrated LitCard finish with crisp ink contours and subtle painted shading; retain the approved master-reference appearance.",
+                "pose_and_expression": "Distinct readable action pose tied to the shot beat; preserve Kiggy's face and hair identity.",
+                "screen_position": "Keep full head, hair silhouette, hands and feet inside the 9:16 safe frame; never crop or obscure the hero prop.",
+                "rig_and_animation": "Use the existing Kiggy LitCard rig and established body proportions; animate anticipation, action, follow-through and grounded settle.",
+            }
+        return {
+            "asset_id": f"character-{role_key}",
+            "name_or_role": name,
+            "appearance_and_proportions": "Distinct expressive ink-outlined 2.5D LitCard supporting character; never resemble Kiggy's face, hair silhouette or signature outfit.",
+            "clothing_and_colors": f"{item.get('outfit', 'topic-appropriate outfit')} with coat {item.get('coat', '#48566A')}, trousers {item.get('trousers', '#30343D')} and accent {item.get('accent', '#C99B52')}; keep all NPC colours distinct from Kiggy.",
+            "style": "Expressive ink-outlined 2.5D LitCard character with smooth wrap/rim lighting and grounded contact shadows.",
+            "surface_texture": "Crisp illustrated ink contours, subtle painted shading and clean fabric detail.",
+            "pose_and_expression": "Clear readable silhouette, expressive eyebrows and hands; pose is specified per shot animation beat.",
+            "screen_position": "Vertical safe area, full head, hands and feet visible; never cover the hero prop.",
+            "rig_and_animation": "Articulate torso, head, shoulders, elbows, wrists, hips, knees and ankles; use anticipation, action, follow-through and grounded settle.",
+        }
     shot_templates = [
         ("Hook: show the impossible result immediately", "extreme close-up from low front-left, camera at prop height; fast controlled push-in ending on the key defect", "hero prop jolts into frame, Kiggy recoils half a step, rival points at the flaw", "0.0-2.0s", "sharp impact, short whoosh, crowd gasp"),
         ("Show the conventional attempt failing", "side-on medium two-shot at waist height; lateral tracking move from rival to the failing mechanism", "rival applies force, the weak part bends or slips, loose pieces vibrate and settle", "2.0-4.0s", "mechanical strain, creak, clatter"),
@@ -1087,10 +1113,11 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
 
 
 def enrich_shots_with_fallback(
-    raw_shots: object, topic: dict, cast: list[dict], scene_assets: dict, backdrop: str
+    raw_shots: object, topic: dict, cast: list[dict], scene_assets: dict, backdrop: str,
+    brand: dict | None = None,
 ) -> list[dict]:
     """Fill missing per-shot assets/animation while preserving model-authored detail."""
-    fallback = build_fallback_shots(topic, cast, scene_assets, backdrop)
+    fallback = build_fallback_shots(topic, cast, scene_assets, backdrop, brand=brand)
     if isinstance(raw_shots, list) and raw_shots:
         shots = raw_shots[:5]
         while len(shots) < 5:
@@ -1140,8 +1167,28 @@ def enrich_shots_with_fallback(
                     bg[field] = [*authored, *fallback_bg[field]][:4]
         spec["background"] = bg
         # Every character needs an actionable, readable pose and a grounded articulated rig.
+        host = (brand or {}).get("host", {}) if isinstance(brand, dict) else {}
+        hero_marker = str(host.get("hero_marker") or host.get("costume") or (
+            "Spiky golden-blonde hair (#F5D245), dark green varsity jacket with cream sleeves, "
+            "white T-shirt with a small kiwi logo, dark charcoal/brown trousers and green-and-white sneakers. "
+            "No cap and no leaf."
+        ))
+        hero_shape = str(host.get("head_shape") or "wide bean")
+        hero_adaptation = str(host.get("adaptation_note") or (
+            "Expressive ink-outlined 2.5D LitCard character; preserve Kiggy's approved master reference exactly."
+        ))
         for char in spec.get("characters") or []:
             if isinstance(char, dict):
+                name = str(char.get("name_or_role") or "").casefold()
+                asset_id = str(char.get("asset_id") or "").casefold()
+                if name == "kiggy" or "kiggy" in name or asset_id == "character-hero":
+                    # Enforce the brand file's locked host identity even when the model omits or contradicts it.
+                    char["asset_id"] = "character-hero"
+                    char["name_or_role"] = "Kiggy"
+                    char["appearance_and_proportions"] = f"Approved Kiggy master identity with {hero_shape} head shape; preserve the exact master-reference face, hair silhouette and proportions. {hero_adaptation}"
+                    char["clothing_and_colors"] = hero_marker + " Never recolour the hair, change the jacket, add a cap, or add a leaf."
+                    char["style"] = "Expressive thick ink-outlined 2.5D LitCard character with smooth wrap/rim lighting and grounded contact shadows; not a photorealistic or fully 3D toy character."
+                    char["surface_texture"] = "Clean illustrated LitCard finish with crisp ink contours and subtle painted shading; retain the approved master-reference appearance."
                 char.setdefault("pose_and_expression", "Use a distinct, readable action pose tied to this shot's beat; show hands, face and body direction clearly.")
                 char.setdefault("screen_position", "Keep the full head, hands and feet inside the 9:16 safe frame; preserve clear separation from the hero prop.")
                 char.setdefault("rig_and_animation", "Articulate torso, head, shoulders, elbows, wrists, hips, knees and ankles; use anticipation, a clear action, follow-through and a grounded settle.")
@@ -1884,7 +1931,7 @@ def main() -> int:
             "narration_plain": clean_narration_plain(fallback_story),
             "narration_directed": fallback_story,
             "uniqueness_fingerprint": fallback_fingerprint,
-            "shots": build_fallback_shots(topic, default_cast, default_scene_assets, default_backdrop),
+            "shots": build_fallback_shots(topic, default_cast, default_scene_assets, default_backdrop, brand=brand),
             "honesty_note": default_honesty, "topic": topic,
         }
     else:
@@ -1996,6 +2043,7 @@ def main() -> int:
         episode["shots"] = enrich_shots_with_fallback(
             episode.get("shots"), topic, episode.get("npc_cast") or default_cast,
             episode["scene_assets"], episode.get("backdrop") or default_backdrop,
+            brand=brand,
         )
         if not args.dry_run:
             validate_physical_execution_contract(episode["shots"])
