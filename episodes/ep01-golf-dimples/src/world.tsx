@@ -1212,13 +1212,31 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
               {[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0.1, 0.27]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.12, 0.12, 0.08, 16]} /><meshStandardMaterial color="#252A30" roughness={0.92} /></mesh>)}
               {[-0.34, 0.34].map((x) => <mesh key={'window-' + x} position={[x, 0.43, 0.258]}><boxGeometry args={[0.24, 0.19, 0.018]} /><meshStandardMaterial color="#9CC8D8" metalness={0.35} roughness={0.2} /></mesh>)}
             </group>
-          ) : /elevator|lift|doorway|door/.test(propText) ? (
+          ) : /elevator|lift|shaft|cabin/.test(propText) ? (
             <group>
-              <mesh position={[0, 0.62, -0.05]} castShadow><boxGeometry args={[0.92, 1.32, 0.14]} /><meshStandardMaterial color="#555E68" metalness={0.48} roughness={0.5} /></mesh>
-              <mesh position={[-0.21, 0.62, 0.04]}><boxGeometry args={[0.39, 1.18, 0.035]} /><meshStandardMaterial color="#A8B5C0" metalness={0.62} roughness={0.3} /></mesh>
-              <mesh position={[0.21, 0.62, 0.04]}><boxGeometry args={[0.39, 1.18, 0.035]} /><meshStandardMaterial color="#8997A4" metalness={0.62} roughness={0.3} /></mesh>
-              <mesh position={[0.58, 0.68, 0.02]}><boxGeometry args={[0.12, 0.34, 0.08]} /><meshStandardMaterial color="#343B43" metalness={0.45} roughness={0.48} /></mesh>
-              <mesh position={[0.58, 0.84, 0.07]}><sphereGeometry args={[0.035, 10, 8]} /><meshBasicMaterial color="#F3C56C" /></mesh>
+              {/* Open elevator car with a deep cabin floor, structural corner posts, split doors and suspension cables. */}
+              <mesh position={[0, 0.06, 0]} castShadow receiveShadow><boxGeometry args={[1.72, 0.16, 1.42]} /><meshStandardMaterial map={metalMap} color="#596674" metalness={0.72} roughness={0.38} /></mesh>
+              <mesh position={[0, 0.16, 0]}><boxGeometry args={[1.48, 0.045, 1.18]} /><meshStandardMaterial color="#343D47" metalness={0.45} roughness={0.62} /></mesh>
+              {[-0.78, 0.78].map((x) => [-0.62, 0.62].map((z) => <mesh key={x + ':' + z} position={[x, 0.86, z]} castShadow><boxGeometry args={[0.11, 1.52, 0.11]} /><meshStandardMaterial map={metalMap} color="#8D9BA7" metalness={0.76} roughness={0.32} /></mesh>))}
+              {[-0.7, 0.7].map((x) => <mesh key={'top-' + x} position={[x, 1.62, 0]} castShadow><boxGeometry args={[0.12, 0.12, 1.38]} /><meshStandardMaterial map={metalMap} color="#AAB5BE" metalness={0.76} roughness={0.32} /></mesh>)}
+              {[-0.58, 0, 0.58].map((z) => <mesh key={'rear-' + z} position={[0, 0.92, z]} castShadow><boxGeometry args={[1.45, 0.1, 0.09]} /><meshStandardMaterial map={metalMap} color="#778693" metalness={0.68} roughness={0.4} /></mesh>)}
+              <mesh position={[-0.34, 0.84, 0.64]} castShadow><boxGeometry args={[0.62, 1.36, 0.055]} /><meshStandardMaterial map={metalMap} color="#A9B6C0" metalness={0.74} roughness={0.28} /></mesh>
+              <mesh position={[0.34, 0.84, 0.64]} castShadow><boxGeometry args={[0.62, 1.36, 0.055]} /><meshStandardMaterial map={metalMap} color="#7D8B98" metalness={0.74} roughness={0.3} /></mesh>
+              <mesh position={[0, 1.72, 0]} castShadow><boxGeometry args={[1.84, 0.12, 1.5]} /><meshStandardMaterial map={metalMap} color="#687783" metalness={0.72} roughness={0.36} /></mesh>
+              {[-0.55, 0.55].map((x) => [-0.42, 0.42].map((z) => <mesh key={'cable-' + x + ':' + z} position={[x, 2.35, z]}><cylinderGeometry args={[0.025, 0.025, 1.18, 8]} /><meshStandardMaterial color="#252D35" metalness={0.88} roughness={0.24} /></mesh>))}
+              <mesh position={[0, 2.98, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.24, 0.055, 10, 24]} /><meshStandardMaterial color="#D3A85C" metalness={0.86} roughness={0.22} /></mesh>
+            </group>
+          ) : /counterweight|concrete slab|concrete block/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.38, 0]} castShadow receiveShadow><boxGeometry args={[1.08, 0.72, 0.58]} /><meshStandardMaterial map={stoneMap} color="#8B8D89" bumpMap={stoneMap} bumpScale={0.055} roughness={0.96} /></mesh>
+              {[-0.28, 0.28].map((x) => <group key={x} position={[x, 0.78, 0]}><mesh position={[0, 0.12, 0]}><torusGeometry args={[0.105, 0.026, 8, 14]} /><meshStandardMaterial color="#4B555D" metalness={0.78} roughness={0.32} /></mesh><mesh position={[0, 0.035, 0]}><cylinderGeometry args={[0.035, 0.035, 0.18, 8]} /><meshStandardMaterial color="#4B555D" metalness={0.8} roughness={0.3} /></mesh></group>)}
+            </group>
+          ) : /motor|winch|hoist|winding drum/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.48, 0]} rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.48, 0.48, 0.92, 28]} /><meshStandardMaterial map={metalMap} color="#34495A" metalness={0.76} roughness={0.34} /></mesh>
+              <mesh position={[0, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><torusGeometry args={[0.42, 0.055, 10, 28} /><meshStandardMaterial color="#C4A36A" metalness={0.86} roughness={0.22} /></mesh>
+              {[-0.62, 0.62].map((x) => <mesh key={x} position={[x, 0.48, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.28, 0.28, 0.12, 24]} /><meshStandardMaterial color="#26323D" metalness={0.78} roughness={0.3} /></mesh>)}
+              <mesh position={[0, 0.1, 0]} castShadow><boxGeometry args={[1.55, 0.18, 0.82]} /><meshStandardMaterial color="#242D36" metalness={0.62} roughness={0.42} /></mesh>
             </group>
           ) : /lighthouse|tower/.test(propText) ? (
             <group>
@@ -1265,6 +1283,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const rock = /rock|stone|cliff|boulder|mountain|rubble|canyon/.test(description);
   const glass = /glass|mirror|window|glazed|transparent/.test(description);
   const industrial = /machine|factory|industrial|pipe|pipeline|crane|steel|workshop|engine/.test(description);
+  const elevator = /elevator|lift|shaft|hoist|counterweight/.test(description);
   const water = /water|ocean|sea|river|lake|harbor|harbour|wave|dock|canal/.test(description);
   const stoneMap = useMemo(() => surfaceTex('stone'), []);
   const metalMap = useMemo(() => surfaceTex('metal'), []);
@@ -1272,6 +1291,17 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   return (
     <group position={base}>
       <ScriptedSceneDetails t={t} background={spec} objects={shotAssets?.objects} characters={shotAssets?.characters} />
+      {elevator && (
+        <group>
+          {[-1.35, 1.35].map((x) => <group key={'lift-guide-' + x} position={[x, 2.8, -8.8]}>
+            <mesh castShadow><boxGeometry args={[0.16, 5.6, 0.18]} /><meshStandardMaterial map={metalMap} color="#586A78" metalness={0.72} roughness={0.38} /></mesh>
+            {[-2.1, -0.7, 0.7, 2.1].map((y) => <mesh key={y} position={[0, y, 0.12]}><boxGeometry args={[0.34, 0.09, 0.12]} /><meshStandardMaterial color="#A5B0B8" metalness={0.7} roughness={0.4} /></mesh>)}
+          </group>)}
+          {[-1.1, 1.1].map((x) => <mesh key={'lift-cable-' + x} position={[x, 4.3, -8.55]}><cylinderGeometry args={[0.035, 0.035, 8.2, 8]} /><meshStandardMaterial color="#242B32" metalness={0.9} roughness={0.22} /></mesh>)}
+          <mesh position={[0, 5.25, -8.7]} castShadow><boxGeometry args={[3.5, 0.34, 0.48]} /><meshStandardMaterial map={metalMap} color="#384B59" metalness={0.72} roughness={0.36} /></mesh>
+          <mesh position={[0, 5.48, -8.7]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.72, 0.12, 12, 28]} /><meshStandardMaterial color="#C6A66B" metalness={0.86} roughness={0.22} /></mesh>
+        </group>
+      )}
       {urban && [-1, 0, 1].map((i) => {
         const h = 3.2 + ((i + 1) % 3) * 1.35;
         const w = 2.2 + (i === 0 ? 0.5 : 0);
