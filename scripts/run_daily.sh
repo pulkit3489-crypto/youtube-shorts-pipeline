@@ -17,8 +17,9 @@ fi
 export PYTHONUNBUFFERED=1
 mkdir -p "$BUILD_DIR" "$RENDER_DIR"
 
-echo "==> [1/5] Generating original episode with the V2 script engine"
-GEN_ARGS=(--out-dir "$BUILD_DIR")
+echo "==> [1/5] Generating episode script & metadata (track=${TRACK:-auto})"
+GEN_ARGS=(--out-dir "$BUILD_DIR" --track "${TRACK:-auto}")
+if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
 if [[ -z "${GEMINI_API_KEY:-}" && -z "${GROQ_API_KEY:-}" && -z "${OPENROUTER_API_KEY:-}" && -z "${OPENROUTERAPIKEY:-}" ]]; then
   echo "ERROR: At least one of GEMINI_API_KEY, GROQ_API_KEY, or OPENROUTER_API_KEY is required for production script generation; refusing a dry-run/template upload." >&2
   exit 1
@@ -307,7 +308,7 @@ if [[ "${VISUAL_APPROVED:-0}" != "1" ]]; then
 fi
 
 echo "==> [5/5] Uploading render to YouTube Data API v3 (privacy=$PRIVACY)"
-# Daily schedule has two V2 generation slots: 04:00 UTC and 14:00 UTC.
+# Daily schedule has two slots: 04:00 UTC (09:30 IST Physics) and 14:00 UTC (19:30 IST Weird Rules).
 PUBLISH_JITTER_MIN_MIN="${PUBLISH_JITTER_MIN_MIN:-12}"
 PUBLISH_JITTER_MAX_MIN="${PUBLISH_JITTER_MAX_MIN:-28}"
 COMMENT_DELAY_MIN_SEC="${COMMENT_DELAY_MIN_SEC:-180}"
