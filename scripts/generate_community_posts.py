@@ -20,17 +20,11 @@ ROUTINES = {
     },
 }
 
-PHYSICS_POLL_OPTIONS = [
-    "The opening problem",
-    "The stress test",
-    "Kiggy's unexpected fix",
-    "The physics behind it",
-]
-FICTION_POLL_OPTIONS = [
-    "The rule's hidden cost",
-    "The escalating trouble",
-    "Kiggy's turning point",
-    "The final twist",
+V2_POLL_OPTIONS = [
+    "The opening mystery",
+    "The biggest turning point",
+    "Kiggy's clever move",
+    "The final reveal",
 ]
 
 
@@ -48,8 +42,7 @@ def build_community_schedule(
     if not title:
         raise ValueError("Episode metadata must include a non-empty title.")
 
-    is_fiction = str(episode.get("track") or "").lower() == "weird_rules"
-    options = FICTION_POLL_OPTIONS if is_fiction else PHYSICS_POLL_OPTIONS
+    options = V2_POLL_OPTIONS
     poll_title = title if len(title) <= 43 else f"{title[:40].rstrip()}..."
     return {
         "routine": {
