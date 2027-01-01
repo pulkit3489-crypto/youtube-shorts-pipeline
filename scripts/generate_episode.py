@@ -22,6 +22,7 @@ TOPICS_PATH = ROOT / "topics.json"
 WEIRD_RULES_TOPICS_PATH = ROOT / "weird_rules_topics.json"
 BRAND_PATH = ROOT / "brand.json"
 SKILL_PATH = ROOT / "master-animated-shorts" / "SKILL.md"
+PRODUCTION_TEMPLATE_PATH = ROOT / "master-animated-shorts" / "references" / "templates" / "PRODUCTION_TEMPLATE_v4.md"
 TRACK_CHOICES = ("auto", "physics", "weird_rules")
 ALLOWED_MUSIC_MOODS = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
 
@@ -1353,6 +1354,7 @@ def build_prompt(
     track: str = "physics",
     storytelling_style: dict | None = None,
     production_skill: str = "",
+    execution_protocol: str = "",
 ) -> str:
     avoid_summary = [
         {"id": t.get("id"), "title": t.get("title"), "story_type": t.get("story_type"), "hook_formula": t.get("hook_formula")}
@@ -1421,6 +1423,10 @@ Follow this exact 6-beat narrative structure (NO old physics-rule or weird-rule 
 
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
 {production_skill[:4800]}
+
+# MANDATORY PRODUCTION EXECUTION PROTOCOL — v2 MASTER PROMPT + TEMPLATE v4
+This protocol is authoritative for every shot. Follow its requirements in actual choreography fields; do not merely mention compliance.
+{execution_protocol[:14000]}
 
 # PROJECT COST, STYLE & AUTOMATION GUARDRAILS
 - Keep the current free Edge TTS + Remotion + Three.js pipeline. No paid APIs, paid stock assets, Blender, or new runtime dependencies.
@@ -2020,6 +2026,11 @@ def main() -> int:
         else []
     )
     brand = json.loads(BRAND_PATH.read_text(encoding="utf-8"))
+    if not PRODUCTION_TEMPLATE_PATH.is_file():
+        raise RuntimeError(f"Mandatory production execution protocol missing: {PRODUCTION_TEMPLATE_PATH}")
+    execution_protocol_text = PRODUCTION_TEMPLATE_PATH.read_text(encoding="utf-8").strip()
+    if not execution_protocol_text:
+        raise RuntimeError("Mandatory production execution protocol is empty; refusing script generation.")
     skill_text = SKILL_PATH.read_text(encoding="utf-8") if SKILL_PATH.exists() else ""
     channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
     channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
@@ -2165,6 +2176,7 @@ def main() -> int:
                     track=track,
                     storytelling_style=storytelling_style,
                     production_skill=production_skill_text,
+                    execution_protocol=execution_protocol_text,
                 ),
                 model=model,
                 max_output_tokens=8192,
