@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BRAND_PATH = ROOT / "brand.json"
 PRODUCTION_TEMPLATE_PATH = ROOT / "master-animated-shorts" / "references" / "templates" / "PRODUCTION_TEMPLATE_v4.md"
 ALLOWED_MUSIC_MOODS = ("curious", "comedy", "emotional", "horror", "thriller", "bittersweet")
+V2_DIAGNOSTIC_HOOK = "V2 script generation has not completed."
 
 
 THEME_PRESETS = [
@@ -116,23 +117,7 @@ AUTHORITY_ROLES = [
     ("Foreman", "overalls", "workcap", "#4C5866", "#2E3640", "#C97A40"),
     ("Lead Judge", "gent", "top", "#3F3547", "#241E2B", "#C7A652"),
 ]
-TOPIC_CAST_OVERRIDES = {
-    "ep02-f1-skid-plank": ("Race Steward", "uniform", "cap", "#7A2828", "#2B2D36", "#E0B64A"),
-    "ep03-anchor-chain": ("Harbor Master", "uniform", "peaked", "#243A52", "#1C2430", "#D1A34B"),
-    "ep04-round-plane-windows": ("Air Inspector", "suit", "peaked", "#303D54", "#1F2633", "#C79B46"),
-    "ep05-skyscraper-pendulum": ("City Mayor", "suit", "top", "#3D354A", "#25212E", "#C9963B"),
-    "ep06-tiny-jeans-pocket": ("Factory Boss", "tweed", "bowler", "#6B5240", "#382D24", "#C78D4B"),
-    "ep07-rumble-strips": ("Highway Chief", "overalls", "workcap", "#4F5A66", "#2E353D", "#D98A3C"),
-    "ep08-lightening-holes": ("Wing Inspector", "tunic", "cap", "#434E5E", "#282E38", "#D1A04D"),
-    "ep09-lighthouse-stripes": ("Coast Captain", "uniform", "peaked", "#223952", "#1A222E", "#DF6B52"),
-    "ep10-spiral-stairs-clockwise": ("Castle Lord", "gent", "top", "#542B36", "#2B1E22", "#D4AE58"),
-    "ep11-ground-pin-longer": ("Safety Chief", "suit", "fedora", "#3E4A5C", "#242A33", "#E0A84A"),
-    "ep12-bulbous-bow": ("Fleet Admiral", "uniform", "peaked", "#23344D", "#19212E", "#D6B05A"),
-    "ep13-coned-train-wheels": ("Rail Director", "suit", "peaked", "#3B3140", "#221D26", "#CF9C46"),
-    "ep14-bridge-gaps": ("City Mayor", "suit", "top", "#393E52", "#242733", "#A63F45"),
-    "ep15-crinkle-crankle-wall": ("Estate Boss", "tweed", "bowler", "#665242", "#3A2F26", "#B86E48"),
-}
-SAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+TOPIC_CAST_OVERRIDES = {}\nSAFE_HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
 def _safe_hex(val: str, fallback: str) -> str:
@@ -307,90 +292,17 @@ def select_daily_theme(slot: int | None = None, now_utc: dt.datetime | None = No
     return THEME_PRESETS[slot % len(THEME_PRESETS)]
 
 
-STORYTELLING_STYLES: list[dict] = [
-    {
-        "id": "investigative_mystery",
-        "label": "Forensic Mystery",
-        "narrative_lens": "Unfold the episode like a crisp clue-by-clue investigation where one physical anomaly or rule crack exposes the truth.",
-        "opening_hook_style": "Open directly on a puzzling clue, broken readout, or impossible aftermath that begs 'how did that happen?'",
-        "pacing_rhythm": "Steady curiosity → false lead eliminated → sharp clue discovery → decisive reveal.",
-        "dialogue_flavor": "Short observational questions, skeptical double-takes, and understated realizations.",
-        "visual_motif": "Close-ups on evidence marks, gauges, chalk diagrams, or overlooked small details.",
-    },
-    {
-        "id": "ticking_clock_race",
-        "label": "Ticking Clock",
-        "narrative_lens": "Frame every beat as a shrinking countdown where delay, hesitation, or wasted effort causes immediate visible cost.",
-        "opening_hook_style": "Open mid-countdown with a hard deadline, warning signal, or collapsing window of time.",
-        "pacing_rhythm": "Urgent brisk beats that shorten as the deadline closes in, then a crisp dead-stop pause before the turn.",
-        "dialogue_flavor": "Clipped, practical exchanges under pressure; zero rambling explanations.",
-        "visual_motif": "Timers, rising tide/load lines, narrowing gaps, and rapid reaction cuts.",
-    },
-    {
-        "id": "underdog_workshop",
-        "label": "Underdog Workshop",
-        "narrative_lens": "Contrast a flashy, expensive, over-engineered approach with Kiggy's scrappy, unexpectedly smart minimal fix.",
-        "opening_hook_style": "Open on the crowd admiring the gleaming conventional solution while laughing off Kiggy's odd setup.",
-        "pacing_rhythm": "Confidence gap → staged stress test → shiny method cracks → quiet underdog reversal.",
-        "dialogue_flavor": "Polished boasting from the rival contrasted with dry, calm two-word answers from Kiggy.",
-        "visual_motif": "Side-by-side split staging comparing complex glossy gear against one clever simple shape.",
-    },
-    {
-        "id": "public_trial",
-        "label": "Public Trial",
-        "narrative_lens": "Stage the conflict like a live civic hearing or community challenge where witnesses weigh competing claims until the live test renders the verdict.",
-        "opening_hook_style": "Open on an accusation, contested bet, or public rule ruling with witnesses already taking sides.",
-        "pacing_rhythm": "Claim → counter-claim → witness murmur → live demonstration verdict.",
-        "dialogue_flavor": "Formal authority verdicts undercut by sharp witness remarks and honest crowd reactions.",
-        "visual_motif": "Wide crowd framing, authority podium/board, and a clear center stage where the truth plays out.",
-    },
-    {
-        "id": "field_expedition",
-        "label": "Storm & Field Test",
-        "narrative_lens": "Treat the environment itself (wind, heat, water, terrain, or civic rule enforcement) as an unforgiving opponent that forces honesty.",
-        "opening_hook_style": "Open inside active environmental stress—gusts, rising water, heat shimmer, or a harsh rule kicking in.",
-        "pacing_rhythm": "Calm prep shattered by harsher waves/rounds until only the resilient idea stays standing.",
-        "dialogue_flavor": "Grounded, vivid sensory lines about force, sound, weight, and sudden silence.",
-        "visual_motif": "Dynamic weather/motion streaks, shifting shadows, and stressed props bending or vibrating.",
-    },
-    {
-        "id": "reverse_aftermath",
-        "label": "Aftermath First",
-        "narrative_lens": "Flash the surprising end-state in the opening line, then snap right back to explain the chain of choices that made it inevitable.",
-        "opening_hook_style": "Open with the impossible-looking outcome already on screen, then jump straight into 'Here is the mistake that caused it.'",
-        "pacing_rhythm": "Bold visual shock → rewind into tight escalation → loop cleanly back to the payoff beat.",
-        "dialogue_flavor": "Tight narrator momentum paired with memorable one-line character reactions.",
-        "visual_motif": "Match-cut transition from final prop state back to the untouched starting setup.",
-    },
-    {
-        "id": "quiet_human_dilemma",
-        "label": "Quiet Human Dilemma",
-        "narrative_lens": "Keep the scale intimate and emotionally resonant—one ordinary relationship or promise collides with the town's strange rule.",
-        "opening_hook_style": "Open on a small personal sacrifice or awkward choice that immediately reveals the rule's human price.",
-        "pacing_rhythm": "Gentle tension tightening into an unforgettable emotional or bittersweet turn.",
-        "dialogue_flavor": "Warm, honest, sparse dialogue where what characters hold back matters as much as what they say.",
-        "visual_motif": "Warm practical lighting, close-up eye-lines, and a recurring personal keepsake prop.",
-    },
-    {
-        "id": "myth_vs_measurement",
-        "label": "Myth vs Measurement",
-        "narrative_lens": "Pit confident textbook intuition or loud workshop superstition directly against a clean, undeniable live measurement.",
-        "opening_hook_style": "Open with someone declaring an 'obvious' rule that sounds 100% right—immediately followed by the measurement proving them wrong.",
-        "pacing_rhythm": "Intuition feels right → first test surprises everyone → second test confirms → simple analogy clicks.",
-        "dialogue_flavor": "Confident predictions turning into stunned silence and honest curiosity.",
-        "visual_motif": "High-contrast callout numbers, side-by-side arrow overlays, and unmistakable cause-and-effect motion.",
-    },
-]
-
-
-def select_storytelling_style(topic: dict, track: str = "reference", slot: int = 0) -> dict:
-    """Pick a rotating storytelling lens aligned with the unified STYLE_BIBLE.md formula."""
-    explicit = str(topic.get("storytelling_style") or "").strip().lower()
-    if explicit:
-        for style in STORYTELLING_STYLES:
-            if style["id"] == explicit:
-                return style
-    return STORYTELLING_STYLES[slot % len(STORYTELLING_STYLES)]
+def select_storytelling_style(topic: dict, track: str = "v2", slot: int = 0) -> dict:
+    """Return neutral metadata; V2 determines the narrative structure."""
+    return {
+        "id": "v2_dynamic",
+        "label": "V2 Dynamic Storytelling",
+        "narrative_lens": "Determined by the V2 Master Prompt for the newly invented premise.",
+        "opening_hook_style": "Determined by the V2 Master Prompt.",
+        "pacing_rhythm": "Determined by the V2 Master Prompt.",
+        "dialogue_flavor": "Natural, character-specific dialogue for the new story.",
+        "visual_motif": "Story-authored visual motifs; no fixed legacy template.",
+    }
 
 
 def _format_style_block(style: dict | None) -> str:
@@ -456,11 +368,6 @@ def validate_daily_short_script(narration_plain: str, narration_directed: str, t
         )
     if "kiggy" not in clean.casefold():
         raise ValueError("Daily script does not identify the locked Kiggy protagonist.")
-
-
-def build_fallback_hook(cast: list[dict], track: str = "reference") -> str:
-    rival = cast[1]["name"]
-    return f"Everyone laughed when Kiggy broke {rival}'s perfect plan."
 
 
 def _request_json_with_retry(
@@ -1460,43 +1367,7 @@ DEFAULT_GROUND_BY_BACKDROP = {
     "city": "plaza",
     "castle": "cobble",
 }
-TOPIC_BACKDROPS = {
-    "ep01-golf-dimples": "town",
-    "ep02-f1-skid-plank": "track",
-    "ep03-anchor-chain": "harbor",
-    "ep04-round-plane-windows": "airport",
-    "ep05-skyscraper-pendulum": "city",
-    "ep06-tiny-jeans-pocket": "town",
-    "ep07-rumble-strips": "highway",
-    "ep08-lightening-holes": "airport",
-    "ep09-lighthouse-stripes": "harbor",
-    "ep10-spiral-stairs-clockwise": "castle",
-    "ep11-ground-pin-longer": "town",
-    "ep12-bulbous-bow": "harbor",
-    "ep13-coned-train-wheels": "highway",
-    "ep14-bridge-gaps": "highway",
-    "ep15-crinkle-crankle-wall": "town",
-}
-TOPIC_SCENE_ASSETS = {
-    "ep01-golf-dimples": {"heroProp": "dented_golf_ball", "groundStyle": "fairway", "stressFx": "airflow", "kiggyTool": "gavel"},
-    "ep02-f1-skid-plank": {"heroProp": "wooden_f1_plank", "groundStyle": "asphalt", "stressFx": "load", "kiggyTool": "pointer"},
-    "ep03-anchor-chain": {"heroProp": "heavy_anchor_chain", "groundStyle": "dock", "stressFx": "wave", "kiggyTool": "rope"},
-    "ep04-round-plane-windows": {"heroProp": "round_plane_window", "groundStyle": "runway", "stressFx": "load", "kiggyTool": "pencil"},
-    "ep05-skyscraper-pendulum": {"heroProp": "tuned_mass_damper", "groundStyle": "plaza", "stressFx": "vibration", "kiggyTool": "pointer"},
-    "ep06-tiny-jeans-pocket": {"heroProp": "brass_pocket_watch", "groundStyle": "street", "stressFx": "load", "kiggyTool": "pencil"},
-    "ep07-rumble-strips": {"heroProp": "rumble_strip_block", "groundStyle": "asphalt", "stressFx": "vibration", "kiggyTool": "gavel"},
-    "ep08-lightening-holes": {"heroProp": "aircraft_wing_rib", "groundStyle": "runway", "stressFx": "load", "kiggyTool": "pencil"},
-    "ep09-lighthouse-stripes": {"heroProp": "striped_lighthouse_model", "groundStyle": "dock", "stressFx": "visibility", "kiggyTool": "telescope"},
-    "ep10-spiral-stairs-clockwise": {"heroProp": "stone_stair_wedge", "groundStyle": "cobble", "stressFx": "load", "kiggyTool": "pointer"},
-    "ep11-ground-pin-longer": {"heroProp": "earth_pin_plug", "groundStyle": "street", "stressFx": "electric", "kiggyTool": "pointer"},
-    "ep12-bulbous-bow": {"heroProp": "ship_bulbous_bow", "groundStyle": "dock", "stressFx": "wave", "kiggyTool": "telescope"},
-    "ep13-coned-train-wheels": {"heroProp": "train_coned_wheel", "groundStyle": "asphalt", "stressFx": "vibration", "kiggyTool": "pointer"},
-    "ep14-bridge-gaps": {"heroProp": "bridge_expansion_comb", "groundStyle": "asphalt", "stressFx": "load", "kiggyTool": "gavel"},
-    "ep15-crinkle-crankle-wall": {"heroProp": "wavy_brick_wall", "groundStyle": "fairway", "stressFx": "load", "kiggyTool": "gavel"},
-}
-
-
-def pick_backdrop(topic: dict, slot: int = 0) -> str:
+TOPIC_BACKDROPS = {}\nTOPIC_SCENE_ASSETS = {}\n\ndef pick_backdrop(topic: dict, slot: int = 0) -> str:
     explicit = str(topic.get("backdrop") or "").lower().strip()
     if explicit in BACKDROP_PRESETS:
         return explicit
@@ -1557,7 +1428,7 @@ def generate_longform_episode(
             "target_minutes": target_minutes,
             "estimated_minutes": target_minutes,
             "word_count": 0,
-            "opening_hook": build_fallback_hook(default_cast, track),
+            "opening_hook": V2_DIAGNOSTIC_HOOK,
             "rotation_slot": slot,
             "visual_theme": theme,
             "storytelling_style": style,
@@ -1661,7 +1532,7 @@ Return STRICT JSON with keys:
         print(f"WARN: Longform outline failed validation ({type(exc).__name__}: {exc}); using a safe chapter plan.", file=sys.stderr)
         outline = {
             "title": str(topic.get("title") or "Kiggy's Physics Challenge"),
-            "opening_hook": build_fallback_hook(default_cast, track),
+            "opening_hook": V2_DIAGNOSTIC_HOOK,
             "character_sheets": [],
             "chapters_plan": [],
         }
@@ -1685,7 +1556,7 @@ Return STRICT JSON with keys:
         )
     opening_hook = str(outline.get("opening_hook") or "").strip()
     if not valid_opening_hook(opening_hook, opening_hook):
-        opening_hook = build_fallback_hook(default_cast, track)
+        opening_hook = V2_DIAGNOSTIC_HOOK
 
     # Step 2: Write each chapter sequentially with recap continuity (~950-1,050 words each -> ~60+ min total)
     chapters: list[dict] = []
@@ -2002,7 +1873,7 @@ def main() -> int:
             "signs": default_signs, "title": topic["short_title"],
             "description": default_desc, "tags": default_tags,
             "first_comment": topic["pinned_comment_draft"],
-            "opening_hook": build_fallback_hook(default_cast, track),
+            "opening_hook": V2_DIAGNOSTIC_HOOK,
             "narration_plain": clean_narration_plain(fallback_story),
             "narration_directed": fallback_story,
             "uniqueness_fingerprint": fallback_fingerprint,
@@ -2095,7 +1966,7 @@ def main() -> int:
                 "signs": default_signs, "title": topic["short_title"],
                 "description": default_desc, "tags": default_tags,
                 "first_comment": topic["pinned_comment_draft"],
-                "opening_hook": build_fallback_hook(default_cast, track),
+                "opening_hook": V2_DIAGNOSTIC_HOOK,
                 "narration_plain": clean_narration_plain(fallback_story),
                 "narration_directed": fallback_story,
                 "uniqueness_fingerprint": fallback_fingerprint,
