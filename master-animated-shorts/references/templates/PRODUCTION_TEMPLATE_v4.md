@@ -24,6 +24,64 @@ Extra instructions from the user for this short (verbatim):
 
 ---
 
+
+
+## 0A. Mandatory v2 scene-execution protocol (applies to every generated video)
+
+This is an execution contract, not optional creative guidance. Every generated shot and every visible story-critical asset must be authored against it. The protocol is loaded by the episode generator on every production run. Do not omit a requirement because a shot is short or visually simple.
+
+### A. Asset retention and scene reset
+- Before the first shot, explicitly remove unused starter props, default clutter, placeholder boards, and unrelated scenery.
+- Declare persistent hero-character and story-prop asset IDs once and reuse the same IDs across cuts. Preserve identity, geometry, materials, scale, and state unless the story explicitly changes or destroys them.
+- Do not silently respawn, replace, reset, duplicate, or teleport a retained asset between shots. Any intentional reset, break, hand-off, or replacement must be described as a story event with a visible transition.
+- Each shot must list only visible, story-relevant assets and state where each belongs: foreground (FG), midground (MG), or background (BG).
+
+### B. Collisional bounding — mandatory spatial contact
+- Use the exact execution term **collisional bounding** in the choreography for every beat that includes a character/object interaction, support, impact, landing, grip, push, pull, pour, or other physical contact.
+- Define the contacting asset IDs, contact surfaces/points, expected contact state, and grounded support surface. State whether contact is touching, gripping, supporting, compressing, separating, or colliding.
+- Bound the interaction with explicit collision/contact envelopes (shape or region, relative position, and expected overlap/tolerance). Prevent visible gaps, interpenetration, floating, sliding through surfaces, or feet/props hovering above the ground.
+- State contact start, maintained-contact interval, and release/separation moment in beat timing. If no contact is intended, explicitly state “no contact”.
+- Do not claim a collision has been solved by descriptive wording alone. The finished render must visibly show the declared contact.
+
+### C. Raycast occlusion — dynamic camera visibility
+- Use the exact execution term **raycast occlusion** whenever the camera moves, reframes, racks focus, or a foreground object can pass between the lens and a required subject.
+- Define the camera-to-target ray (camera origin, target asset ID / focus point), expected occluder asset IDs, and whether each occlusion is intentional or prohibited.
+- Re-evaluate visibility over the camera move, not only at the start frame. Keep the active face, hands, contact point, and story-critical prop readable unless an intentional occlusion is specified.
+- For intentional occlusion, describe entry, duration, and exit. For prohibited occlusion, change camera path or staging so the required subject is not hidden.
+- The finished render must match the declared visibility and focus path. A required subject disappearing behind an unintended object is a failure.
+
+### D. Material state transitions — reactive object physics
+- Use the exact execution term **material state transitions** for every reactive material event, including liquid flow/splash, glass fracture, bending, crumpling, tearing, melting, deformation, dust, debris, or particle release.
+- For each affected asset ID, define initial state, trigger, intermediate state(s), final state, and the time window/order of each transition.
+- Specify visible material properties before and after the event (e.g. liquid volume/shape and wet surface; intact glass to crack network to separated shards; rigid panel to bent/crumpled geometry). Include persistent residue, fragments, or deformation when required.
+- State what must remain unchanged on other assets. Do not reset a changed material to its initial state on the next cut unless explicitly repaired or replaced.
+- If no reactive event occurs, explicitly state “no material state transition”.
+
+### E. Continuous motion and spatial staging
+- Every beat specifies subject asset ID, start/end pose/state, continuous movement, duration/easing, secondary motion, contact physics, and camera synchronisation.
+- Anchor FG/MG/BG, screen position, facing, eye-line, ground plane, and camera focus. Keep geography coherent across cuts unless the script explicitly changes location or time.
+- Camera movement must be motivated by the narration/action and have explicit start/end framing and focus target. No static placeholder posing in place of an authored action.
+
+### F. Finished-render validation — hard rejection gate
+- Validate the finished rendered animation, not only the prompt, JSON, asset plan, or a still description.
+- Compare rendered frames across each beat's declared event window against authored contact envelopes, raycast-occlusion visibility, and material state transitions. Check asset persistence and continuity across cuts.
+- Reject the scene/video if visible contact breaks, collision gaps or penetration appear, a required subject is unintentionally occluded, a material transition is missing/out of order/reset, an asset changes identity or disappears without a story event, or rendered action contradicts choreography.
+- Any physical-state mismatch is a **hard fail**. Do not average it away with a high overall visual score, convert it to a warning, or upload/publish the failed render. Repair and re-render before release.
+- A text prompt or successful JSON parse is never evidence that the renderer executed the action. QA must inspect actual rendered output.
+- If automated QA can only inspect sampled frames, report that limitation honestly; do not claim continuous collision or motion has been mathematically proven. Reject every visible violation it can detect; unresolved required physical states remain a QA hold.
+
+### G. Existing schema mapping (do not break the episode JSON contract)
+Use current episode JSON fields; do not invent a new top-level schema:
+- `animation.beats[].physics_and_contact`: collisional bounding, contact IDs/envelopes, grounding, contact timing, material state transitions.
+- `animation.beats[].camera_sync` and `camera`: raycast occlusion, camera-to-target, expected occluders, visibility/focus path.
+- `asset_specifications.objects[].interaction_mechanics`, `condition_or_motion`, and `animation`: object-specific collision/contact and material-state behavior.
+- `asset_specifications.characters[].screen_position` and `rig_and_animation`: persistent identity, grounding, staging, and continuous action.
+- `asset_specifications.background.depth_layers_and_details` and `environmental_motion`: FG/MG/BG separation and continuous environmental motion.
+
+The required terms must appear in actual shot choreography, not only a general note. Every beat explicitly covers contact, camera occlusion, and material-state applicability (including an explicit “none” where not applicable).
+
+---
+
 ## 1. Basics
 
 - **Topic:** [ ]
