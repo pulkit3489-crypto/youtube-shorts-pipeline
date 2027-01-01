@@ -4,7 +4,8 @@ from __future__ import annotations
 import argparse, base64, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
-MIN_SCORE = 8.0
+MIN_SCORE = 8.0  # minimum release threshold
+TARGET_SCORE = 8.5  # preferred quality target; reported separately, never faked as a pass
 MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-flash-latest").strip() or "gemini-flash-latest"
 FALLBACK_MODELS = (
     "gemini-3.5-flash-lite",
@@ -67,15 +68,15 @@ def _gemini_audit_once(api_key: str, model: str, prompt: str, image_b64: str) ->
         raise RuntimeError("Visual audit response was not a JSON object")
     return result
 
-def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path) -> tuple[dict, str]:
+def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single_attempt: bool = False) -> tuple[dict, str]:
     image_b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
     candidates: list[str] = []
-    for candidate in (model, *FALLBACK_MODELS):
+    for candidate in ((model,) if single_attempt else (model, *FALLBACK_MODELS)):
         if candidate and candidate not in candidates:
             candidates.append(candidate)
     last_error: Exception | None = None
     for candidate in candidates:
-        for attempt in range(2):
+        for attempt in range(1 if single_attempt else 2):
             try:
                 return _gemini_audit_once(api_key, candidate, prompt, image_b64), candidate
             except urllib.error.HTTPError as exc:
@@ -104,22 +105,30 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path) -> tup
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--video", required=True)
-    ap.add_argument("--episode-json", required=True)
+    ap.add_argument("--episode-json")
     ap.add_argument("--report", required=True)
+    ap.add_argument("--reference-calibration", action="store_true",
+                    help="Score an owner-supplied reference clip against the generic quality rubric, not an episode brief.")
+    ap.add_argument("--single-attempt", action="store_true",
+                    help="Use only the configured vision model once; no fallback-model retries.")
     args = ap.parse_args()
-    video, episode_path, report_path = Path(args.video), Path(args.episode_json), Path(args.report)
+    video = Path(args.video)
+    episode_path = Path(args.episode_json) if args.episode_json else None
+    report_path = Path(args.report)
+    if not args.reference_calibration and episode_path is None:
+        raise RuntimeError("--episode-json is required unless --reference-calibration is enabled")
     report_path.parent.mkdir(parents=True, exist_ok=True)
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         raise RuntimeError("GEMINI_API_KEY is required; visual release audit fails closed without it")
-    if not video.is_file() or not episode_path.is_file():
-        raise RuntimeError("Rendered video or episode brief is missing")
+    if not video.is_file() or (not args.reference_calibration and (episode_path is None or not episode_path.is_file())):
+        raise RuntimeError("Rendered video or required episode brief is missing")
     probe = json.loads(command(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                 "-of", "json", str(video)]))
     duration = float(probe.get("format", {}).get("duration", 0))
     if duration < 8:
         raise RuntimeError(f"Video duration too short for visual QA: {duration:.2f}s")
-    ep = json.loads(episode_path.read_text(encoding="utf-8"))
+    ep = json.loads(episode_path.read_text(encoding="utf-8")) if episode_path else {}
     brand_path = Path(__file__).resolve().parent.parent / "brand.json"
     brand = json.loads(brand_path.read_text(encoding="utf-8")) if brand_path.is_file() else {}
     host = brand.get("host") or {}
@@ -138,35 +147,55 @@ def main() -> int:
                    "background": (sh.get("asset_specifications") or {}).get("background", {})}
                   for sh in (ep.get("shots") or []) if isinstance(sh, dict)]
     }
-    prompt = (
-        "Strictly review this 3x3 contact sheet sampled across a finished vertical animated Short. "
-        "The channel uses an approved 2.5D Hybrid style: thick ink-outlined illustrated LitCard characters "
-        "(with smooth wrap lighting, rim highlights, and grounded contact shadows) inside richly textured, "
-        "layered 3D diorama worlds. Do NOT penalize characters simply for being stylized 2.5D illustrated cards. "
-        "Compare frames with the episode brief. Score 0-10: character_consistency (same hero identity, "
-        "outfit, hair, no leaf on head, and proportions matching the brief; clean ink-outlined 2.5D art); "
-        "background_quality (rich layered story-relevant 3D setting with grounded floor and real materials, "
-        "not blank/flat/untextured slabs or random text boards); composition (hero/action readable, not "
-        "unintentionally cropped, buried, or tiny); scene_story_match; caption_quality (readable phrase groups "
-        "and safe placement, no awkward flicker); visual_polish (lighting, rim contrast, contact shadows, "
-        "depth, coherent palette). Inspect the 3x3 sheet for shot-to-shot variety: camera framing and angle "
-        "should change when the action changes, while the same physical location keeps coherent geography. "
-        "Backgrounds must show layered foreground, midground, and far-ground depth with grounded, story-specific "
-        "materials; reject flat colour slabs, empty repeated backdrops, random decorative geometry, or props "
-        "that do not belong in the scene. Captions should be short (about 1-3 words per phrase), high contrast, "
-        "well timed, and clear of faces and key action. Set hard_fail=true for blank/placeholder background, unrelated random "
-        "text/sign board, severely cropped or missing hero, unlit floating sticker with no contact shadow, "
-        "inconsistent main character (wrong hair/jacket or leaf on head), or major mismatch to brief. "
-        "Do NOT infer motion smoothness from stills; set motion_review_required=true. Be conservative; if unsure REJECT. "
-        "Return ONLY JSON with keys overall_score (number), category_scores (object with the six category names), "
-        "hard_fail (boolean), motion_review_required (boolean), defects (array of short strings), decision (PASS or REJECT). "
-        "PASS only if overall_score >= 8, every category >= 7, and hard_fail is false.\n\nEPISODE BRIEF:\n"
-        + json.dumps(brief, ensure_ascii=False)[:14000]
-    )
+    if args.reference_calibration:
+        prompt = (
+            "Strictly review this 3x3 contact sheet from an owner-supplied reference Short. "
+            "This is a QA calibration test, not an episode production review. Judge only transferable "
+            "craft quality visible in the clip: coherent and consistent subjects/characters, story-relevant "
+            "environment, composition and subject readability, visual continuity between shots, caption "
+            "readability/safe placement, lighting/material/depth polish. Do not require the owner's Kiggy "
+            "character, the pipeline's exact art style, or any particular story/setting. Do not reward the "
+            "clip merely because it is a reference. Score conservatively from 0-10. Set hard_fail=true for "
+            "severe cropping, unreadable action, broken/blank scenes, major visual inconsistency, or "
+            "unusable captions. Do NOT infer motion smoothness from stills; set motion_review_required=true. "
+            "Return ONLY JSON with keys overall_score (number), category_scores (object with the six category "
+            "names: character_consistency, background_quality, composition, scene_story_match, caption_quality, "
+            "visual_polish), hard_fail (boolean), motion_review_required (boolean), defects (array of short "
+            "strings), decision (PASS or REJECT). PASS only if overall_score >= 8, every category >= 7, "
+            "and hard_fail is false. This calibration pass checks whether the QA rubric can recognize a "
+            "strong reference; it does not certify generated videos or replace human review."
+        )
+    else:
+        prompt = (
+            "Strictly review this 3x3 contact sheet sampled across a finished vertical animated Short. "
+            "The channel uses an approved 2.5D Hybrid style: thick ink-outlined illustrated LitCard characters "
+            "(with smooth wrap lighting, rim highlights, and grounded contact shadows) inside richly textured, "
+            "layered 3D diorama worlds. Do NOT penalize characters simply for being stylized 2.5D illustrated cards. "
+            "Compare frames with the episode brief. Score 0-10: character_consistency (same hero identity, "
+            "outfit, hair, no leaf on head, and proportions matching the brief; clean ink-outlined 2.5D art); "
+            "background_quality (rich layered story-relevant 3D setting with grounded floor and real materials, "
+            "not blank/flat/untextured slabs or random text boards); composition (hero/action readable, not "
+            "unintentionally cropped, buried, or tiny); scene_story_match; caption_quality (readable phrase groups "
+            "and safe placement, no awkward flicker); visual_polish (lighting, rim contrast, contact shadows, "
+            "depth, coherent palette). Inspect the 3x3 sheet for shot-to-shot variety: camera framing and angle "
+            "should change when the action changes, while the same physical location keeps coherent geography. "
+            "Backgrounds must show layered foreground, midground, and far-ground depth with grounded, story-specific "
+            "materials; reject flat colour slabs, empty repeated backdrops, random decorative geometry, or props "
+            "that do not belong in the scene. Captions should be short (about 1-3 words per phrase), high contrast, "
+            "well timed, and clear of faces and key action. Set hard_fail=true for blank/placeholder background, unrelated random "
+            "text/sign board, severely cropped or missing hero, unlit floating sticker with no contact shadow, "
+            "inconsistent main character (wrong hair/jacket or leaf on head), or major mismatch to brief. "
+            "Do NOT infer motion smoothness from stills; set motion_review_required=true. Be conservative; if unsure REJECT. "
+            "Return ONLY JSON with keys overall_score (number), category_scores (object with the six category names), "
+            "hard_fail (boolean), motion_review_required (boolean), defects (array of short strings), decision (PASS or REJECT). "
+            "PASS only if overall_score >= 8, every category >= 7, and hard_fail is false. "
+            "Treat 8.5 or higher as the preferred target, but never lower the minimum pass threshold of 8.0.\\n\\nEPISODE BRIEF:\\n"
+            + json.dumps(brief, ensure_ascii=False)[:14000]
+        )
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
         contact = Path(tmp) / "contact-sheet.jpg"
         make_contact_sheet(video, duration, contact)
-        result, used_model = gemini_audit(key, MODEL, prompt, contact)
+        result, used_model = gemini_audit(key, MODEL, prompt, contact, single_attempt=args.single_attempt)
     scores = result.get("category_scores") or {}
     names = ("character_consistency", "background_quality", "composition",
              "scene_story_match", "caption_quality", "visual_polish")
@@ -178,7 +207,7 @@ def main() -> int:
     passed = (str(result.get("decision", "")).upper() == "PASS"
               and result.get("hard_fail") is False and overall >= MIN_SCORE and min(vals) >= 7)
     report = {"video": str(video), "duration_seconds": round(duration, 2), "model": used_model,
-              "threshold": {"overall": MIN_SCORE, "each_category": 7.0}, "passed": passed,
+              "threshold": {"overall_minimum": MIN_SCORE, "overall_target": TARGET_SCORE, "each_category": 7.0}, "passed": passed, "reference_calibration_only": args.reference_calibration,
               "audit": result, "limitations": [
                   "Contact-sheet review cannot verify smooth motion, flicker, audio sync, or every frame.",
                   "Automated model judgment is a screening layer, not a guarantee.",
