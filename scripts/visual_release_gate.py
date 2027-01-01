@@ -93,6 +93,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
     for candidate in ((model,) if single_attempt else (model, *FALLBACK_MODELS)):
         if candidate and candidate not in candidates:
             candidates.append(candidate)
+    print(f"Visual QA model order: {', '.join(candidates)}", file=sys.stderr)
     last_error: Exception | None = None
     for candidate in candidates:
         for attempt in range(1 if (single_attempt or fallback_once) else 2):
