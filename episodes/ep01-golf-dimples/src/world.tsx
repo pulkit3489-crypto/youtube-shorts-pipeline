@@ -1174,7 +1174,7 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
           ) : /bus|vehicle|van/.test(propText) ? (
             <group>
               <mesh position={[0, 0.32, 0]} castShadow><boxGeometry args={[1.15, 0.55, 0.5]} /><meshStandardMaterial color={propColor} roughness={0.62} /></mesh>
-              {[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0.1, 0.27]}><cylinderGeometry args={[0.12, 0.12, 0.08, 16]} rotation={[Math.PI / 2, 0, 0]} /><meshStandardMaterial color="#252A30" roughness={0.92} /></mesh>)}
+              {[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0.1, 0.27]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.12, 0.12, 0.08, 16]} /><meshStandardMaterial color="#252A30" roughness={0.92} /></mesh>)}
               {[-0.34, 0.34].map((x) => <mesh key={'window-' + x} position={[x, 0.43, 0.258]}><boxGeometry args={[0.24, 0.19, 0.018]} /><meshStandardMaterial color="#9CC8D8" metalness={0.35} roughness={0.2} /></mesh>)}
             </group>
           ) : (
