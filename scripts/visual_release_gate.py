@@ -6,6 +6,7 @@ from pathlib import Path
 
 MIN_SCORE = 8.0  # minimum release threshold
 TARGET_SCORE = 8.5  # preferred quality target; reported separately, never faked as a pass
+GEMINI_TIMEOUT_SECONDS = max(30, int(os.environ.get("GEMINI_TIMEOUT_SECONDS", "180")))
 MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-flash-latest").strip() or "gemini-flash-latest"
 FALLBACK_MODELS = (
     "gemini-3.5-flash-lite",
@@ -26,7 +27,7 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
     from PIL import Image, ImageDraw
     stamps = sorted(set(max(0.1, min(duration - 0.1, duration * p)) for p in
                         (0.01, 0.12, 0.25, 0.38, 0.50, 0.62, 0.75, 0.88, 0.97)))
-    tw, th, lh = 360, 640, 34
+    tw, th, lh = 256, 455, 26
     sheet = Image.new("RGB", (tw * 3, (th + lh) * 3), (18, 22, 30))
     draw = ImageDraw.Draw(sheet)
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
@@ -34,7 +35,7 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
             frame = Path(tmp) / f"frame-{i:02d}.jpg"
             command(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss",
                      f"{seconds:.3f}", "-i", str(video), "-frames:v", "1",
-                     "-vf", "scale=360:640:force_original_aspect_ratio=decrease,pad=360:640:(ow-iw)/2:(oh-ih)/2",
+                     "-vf", "scale=256:455:force_original_aspect_ratio=decrease,pad=256:455:(ow-iw)/2:(oh-ih)/2",
                      "-q:v", "3", str(frame)])
             if not frame.exists():
                 raise RuntimeError(f"Could not extract QA frame at {seconds:.2f}s")
@@ -42,7 +43,7 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
                 x, y = (i % 3) * tw, (i // 3) * (th + lh)
                 sheet.paste(im.convert("RGB"), (x, y))
                 draw.text((x + 8, y + th + 7), f"Frame {i + 1} | {seconds:.1f}s", fill=(245, 245, 245))
-    sheet.save(target, format="JPEG", quality=88, optimize=True)
+    sheet.save(target, format="JPEG", quality=80, optimize=True, progressive=True)
 
 def _gemini_audit_once(api_key: str, model: str, prompt: str, image_b64: str) -> dict:
     payload = {"contents": [{"parts": [
@@ -52,7 +53,7 @@ def _gemini_audit_once(api_key: str, model: str, prompt: str, image_b64: str) ->
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"),
                                  headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=90) as response:
+    with urllib.request.urlopen(req, timeout=GEMINI_TIMEOUT_SECONDS) as response:
         data = json.loads(response.read().decode("utf-8"))
     try:
         answer = data["candidates"][0]["content"]["parts"][0]["text"].strip()
@@ -100,7 +101,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
                     time.sleep(2)
                     continue
                 print(f"WARN: Visual QA model '{candidate}' failed ({type(exc).__name__}); switching model.", file=sys.stderr)
-    raise RuntimeError(f"Gemini visual audit unavailable across models {candidates}: {last_error}")
+    raise RuntimeError(f"Gemini visual audit unavailable across models {candidates} (timeout={GEMINI_TIMEOUT_SECONDS}s): {last_error}")
 
 def main() -> int:
     ap = argparse.ArgumentParser()
