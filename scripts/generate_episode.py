@@ -1114,9 +1114,8 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
         "wr12-rain-umbrella-swap": ("open umbrella", "an open umbrella with eight radial ribs, curved canopy panels, central shaft and hooked handle", "waterproof fabric, steel ribs and wood", "wet fabric sheen, stitched panel seams and tiny droplets"),
         "wr13-honest-mirror": ("delayed mirror", "a tall framed mirror with thick glass, dark timber surround and a visible reflected hallway", "silvered glass and dark timber", "soft glass haze, fine edge wear and wood grain"),
     }
-    if track_is_weird := str(topic.get("track") or "").lower() == "weird_rules":
-        if topic.get("id") in weird_prop_specs:
-            name, geometry, material, micro = weird_prop_specs[topic["id"]]
+    if str(topic.get("track") or "").lower() == "weird_rules" and topic.get("id") in weird_prop_specs:
+        name, geometry, material, micro = weird_prop_specs[topic["id"]]
     setting = backdrop.replace("_", " ")
     authority, rival, crowd = cast[0], cast[1], cast[2]
     base_bg = {
