@@ -1038,38 +1038,6 @@ def call_gemini(
     raise gemini_err
 
 
-def build_story_fallback(topic: dict, cast: list[dict], track: str = "reference") -> str:
-    """Create a tight 6-beat STYLE_BIBLE.md story fallback when LLM quota is unavailable."""
-    authority = cast[0]["name"]
-    rival = cast[1]["name"]
-    raw_looks = (
-        topic.get("looks_wrong")
-        or "doing the exact opposite of what everyone expected"
-    ).rstrip(".")
-    looks = raw_looks[0].lower() + raw_looks[1:] if len(raw_looks) > 1 else raw_looks.lower()
-    stakes = (
-        topic.get("stakes")
-        or f"Right in front of the {authority}, {rival} bet the whole project that Kiggy's version would collapse"
-    ).rstrip(".")
-    mechanism = (
-        topic.get("hidden_mechanism")
-        or topic.get("twist")
-        or "the hidden force actually worked in the opposite direction once real pressure kicked in"
-    ).rstrip(".")
-    return (
-        f"{build_fallback_hook(cast, track)} "
-        f"It is noon on a packed test floor, and Kiggy is standing beside his bizarre build, {looks}. "
-        f"{rival} shows off a glossy textbook version and laughs. "
-        f"The {authority} shakes their head. \"That thing will fail in two seconds,\" they say. "
-        f"{stakes}. "
-        f"Wait — why didn't it break when the pressure hit? "
-        f"You see, {mechanism}. "
-        f"Think of it like pushing against a doorway that only opens when you pull. "
-        f"Dead silent crowd. One smug grin from Kiggy. "
-        f"Turns out the ugly plan was the only one that worked."
-    )
-
-
 def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, backdrop: str) -> list[dict]:
     """Five render-ready fallback shots so API outages never produce an asset-less Short."""
     prop_id = str(scene_assets.get("heroProp") or "generic_beam")
@@ -1818,7 +1786,7 @@ Return STRICT JSON:
             ch_title = str(ch_data.get("title") or ch.get("title") or f"Chapter {ch_num}")
         except Exception as exc:
             print(f"WARN: Longform chapter {ch_num} failed ({type(exc).__name__}: {exc}); writing compact fallback.", file=sys.stderr)
-            plain = clean_narration_plain(build_story_fallback(topic, default_cast, track=track))
+            plain = "V2 long-form chapter placeholder; generation was not completed."
             if ch_num == 1 and not valid_opening_hook(opening_hook, plain):
                 fallback_tail = re.sub(r"^.*?[.!?]\s*", "", plain, count=1)
                 plain = f"{opening_hook} {fallback_tail}".strip()
@@ -2025,7 +1993,7 @@ def main() -> int:
             dry_run=args.dry_run, storytelling_style=storytelling_style,
         )
     elif args.dry_run:
-        fallback_story = build_story_fallback(topic, default_cast, track=track)
+        fallback_story = "V2 diagnostic placeholder only; never eligible for rendering or upload."
         episode = {
             "id": topic["id"], "track": "v2", "music_mood": default_mood,
             "mode": args.mode, "rotation_slot": slot, "visual_theme": theme,
@@ -2118,7 +2086,7 @@ def main() -> int:
                 "template fallback is not eligible for scheduled upload.",
                 file=sys.stderr,
             )
-            fallback_story = build_story_fallback(topic, default_cast, track=track)
+            fallback_story = "V2 diagnostic placeholder only; never eligible for rendering or upload."
             episode = {
                 "id": topic["id"], "track": "v2", "music_mood": default_mood,
                 "mode": args.mode, "rotation_slot": slot, "visual_theme": theme,
