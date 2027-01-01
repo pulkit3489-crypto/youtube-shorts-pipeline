@@ -1519,28 +1519,14 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
-  const isWeirdRules = readWorldProps().track === 'weird_rules';
+export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam }) => {
   const n = shotNo(t);
   const tod = todOf(n);
   return (
     <>
-      {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
-      {tod === 'day' && !hideSky && <SunGlow t={t} cam={cam} />}
+      {/* No generic sky, default sets, fallback floors, scenery packs, props or trophy placeholders.
+          Only script-authored environment details and objects are allowed to enter the world. */}
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
-      {isWeirdRules ? (
-        <>
-          <WeirdRulesSet t={t} base={GOLF_POS} />
-          <WeirdRulesSet t={t} base={TUNNEL_POS} />
-          <WeirdRulesSet t={t} base={SHOP_POS} />
-        </>
-      ) : (
-        <>
-          <GolfSet t={t} />
-          <WindTunnelSet t={t} />
-          <WorkshopSet t={t} />
-        </>
-      )}
       <ScriptEnvironmentDetails t={t} />
       <ScriptPropExtras t={t} />
     </>
