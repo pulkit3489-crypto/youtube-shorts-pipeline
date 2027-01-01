@@ -1342,6 +1342,37 @@ def enrich_shots_with_fallback(
     return enriched
 
 
+def validate_physical_execution_contract(shots: list[dict]) -> None:
+    """Fail closed when generated shot choreography omits mandatory physical execution terms."""
+    if not isinstance(shots, list) or not shots:
+        raise ValueError("Physical execution contract: no shots were generated.")
+    failures: list[str] = []
+    for shot_index, shot in enumerate(shots, start=1):
+        animation = shot.get("animation") if isinstance(shot, dict) else None
+        beats = animation.get("beats") if isinstance(animation, dict) else None
+        if not isinstance(beats, list) or not beats:
+            failures.append(f"shot {shot_index}: missing animation beats")
+            continue
+        for beat_index, beat in enumerate(beats, start=1):
+            if not isinstance(beat, dict):
+                failures.append(f"shot {shot_index} beat {beat_index}: malformed beat")
+                continue
+            physics = str(beat.get("physics_and_contact") or "").casefold()
+            camera = str(beat.get("camera_sync") or "").casefold()
+            if "collisional bounding" not in physics:
+                failures.append(f"shot {shot_index} beat {beat_index}: missing collisional bounding")
+            if "material state transitions" not in physics:
+                failures.append(f"shot {shot_index} beat {beat_index}: missing material state transitions (or explicit none)")
+            if "raycast occlusion" not in camera:
+                failures.append(f"shot {shot_index} beat {beat_index}: missing raycast occlusion")
+    if failures:
+        detail = "; ".join(failures[:20])
+        raise ValueError(
+            "Mandatory v2 physical execution contract failed; refusing this episode before rendering: "
+            + detail
+        )
+
+
 def build_prompt(
     topic: dict,
     brand: dict,
@@ -2284,6 +2315,8 @@ def main() -> int:
             episode.get("shots"), topic, episode.get("npc_cast") or default_cast,
             episode["scene_assets"], episode.get("backdrop") or default_backdrop,
         )
+        if not args.dry_run:
+            validate_physical_execution_contract(episode["shots"])
     sa = episode["scene_assets"]
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
     cast_lines = ", ".join(f"{c['role']}={c['name']} ({c['outfit']})" for c in episode["npc_cast"])
