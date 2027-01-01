@@ -13,18 +13,21 @@ from pathlib import Path
 from typing import Any
 
 ASSET_PROMPT_RULES = (
-    "Build a distinct, story-specific scene asset, never a generic reusable backdrop. "
-    "Preserve stable asset identity, proportions, palette and material language across shots. "
-    "Describe visible geometry and spatial placement rather than mood-only adjectives. "
-    "Separate foreground, midground and far background with real occlusion and parallax depth. "
-    "Use motivated environmental motion only: specify what moves, direction, speed and cause; "
-    "rigid architecture stays still. Make the active prop and character interaction readable in a phone-sized vertical frame. "
-    "Do not invent extra props, text, signs, people or scenery not required by the shot. "
-    "Avoid repeating the same camera composition in adjacent shots; vary framing and viewpoint to reveal new information. "
+    "Build a distinct, story-specific animated 3D environment for every location; never reuse a generic flat backdrop. "
+    "Use the inherited measured visual bible in references/creative-style/STYLE_BIBLE.md and all seven reports in references/creative-style/reports/ as the mandatory visual contract. "
+    "Render simple, expressive, flat-colour 2D toon characters with dark plum hand-drawn outlines inside richly painted, saturated 3D environments; characters must receive scene lighting and cast grounded contact shadows. "
+    "Construct three clearly separated depth planes: foreground framing/occluders, readable midground action, and atmospheric far background; use real perspective, occlusion, parallax and selective depth of field. "
+    "Paint materials as deliberate colour fields with fine, narrow seams and restrained micro-detail; avoid noisy procedural grain, oversized repeated patterns, muddy dark materials, flat clouds and black crushed surfaces. "
+    "Use a motivated warm key light, cool blue-violet shadow family, bright readable horizon, atmospheric depth and story-driven lighting changes. "
+    "Animate environmental elements that should move: leaves and branches respond to wind, grass bends, water ripples and flows, smoke/dust drifts, machinery moves only when mechanically driven; specify direction, speed, amplitude and cause. "
+    "Camera must be continuously alive but controlled: slow push-ins during holds, smooth symmetric glides, motivated pans and cranes, occasional short impact kicks; no abrupt 3-frame camera snaps, no random handheld float, and no static dead holds. "
+    "Vary shot scale, height, angle, foreground framing and subject placement across adjacent shots while preserving geography and screen direction. "
+    "Make the active prop, character action and physical cause-and-effect unmistakable in a phone-sized vertical frame. "
+    "Do not invent text, signs, labels, extra props or scenery not required by the shot. "
 )
 
 
-REFERENCE_VIDEO_GUIDE_PATH = Path(__file__).resolve().parents[1] / "references" / "videos" / "REFERENCE_STYLE_GUIDE.md"
+REFERENCE_VIDEO_GUIDE_PATH = Path(__file__).resolve().parents[1] / "references" / "creative-style" / "STYLE_BIBLE.md"
 REFERENCE_VIDEO_FILES = [
     f"references/videos/{index}.mp4" for index in range(1, 9)
 ]
@@ -36,13 +39,14 @@ REFERENCE_VIDEO_STYLE = (
 )
 
 STYLE_LOCK = (
-    "master-animated-shorts visual style: crisp ink-outlined 2.5D rounded-bean LitCard characters "
-    "(draw.ts + rimcard.tsx + lightkit.tsx) inside richly textured, layered procedural 3D environments "
-    "inspired by master-animated-shorts/references/nature/img/ (stylized oak/olive foliage, cloud sky, "
-    "weathered surfaces, warm key + blue-violet shadows, strong rim lighting); build architectural, "
-    "industrial, furniture, landscape, mechanical, and science props using Google three-live parametric "
-    "domain kits (third_party/google-three-live/three-live/src/kit-*.ts); vertical 9:16 safe composition; "
-    "never blocky cube avatars, never photorealistic humans, never flat unlit backdrops"
+    "Inherited cartoon-3D visual direction: flat expressive 2D character cards with clean dark-plum ink "
+    "and readable silhouettes, integrated into richly painted 3D environments with strong perspective, "
+    "layered foreground/midground/background, atmospheric depth, hand-painted colour-field materials, "
+    "warm motivated key light and cool blue-violet shadows. Follow references/creative-style/STYLE_BIBLE.md "
+    "and references/creative-style/reports/{motion,depth,textures,characters,lighting,outlines,grade}.md. "
+    "Use the existing Three.js/Remotion procedural asset system and its domain kits; do not introduce a "
+    "separate renderer, paid image/video service, or large downloaded asset pack. Keep vertical 9:16 framing. "
+    "Never use photorealistic humans, generic flat backdrops, static poster-like scenes, or decorative signboards."
 )
 
 THREE_LIVE_ROOT = "third_party/google-three-live/three-live/src"
