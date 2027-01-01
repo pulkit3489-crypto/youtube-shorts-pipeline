@@ -91,7 +91,7 @@ class StoryQualityPromptTests(unittest.TestCase):
         brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
         topic = {"id": "v2-test", "title": "A new Kiggy story", "tone": "curious"}
         prompt = build_prompt(topic, brand, "", track="v2")
-        self.assertIn("V2 MASTER PROMPT AUTHORITY", prompt)
+        self.assertIn("V2 STORY GENERATION CONTRACT", prompt)
         self.assertIn("Invent a completely original topic", prompt)
         self.assertIn("VIEWER ATTACHMENT & CHARACTER CONTINUITY", prompt)
         self.assertIn("VISUAL WORLD & ART-DIRECTION CONTRACT", prompt)
