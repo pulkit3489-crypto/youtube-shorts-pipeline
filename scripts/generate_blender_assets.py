@@ -236,7 +236,7 @@ def main():
             print(f"BLENDER_ASSET_OK shot={shot_index} id={asset.get('asset_id', stem)} glb={glb_path.name} png={image_path.name}", flush=True)
 
     Path(args.public_dir).mkdir(parents=True, exist_ok=True)
-    manifest_path = Path(args.public_dir).parent.parent.parent / "blender_assets.json"
+    manifest_path = Path(args.plan).parent / "blender_assets.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"BLENDER_ASSET_MANIFEST={manifest_path}", flush=True)
 
@@ -287,7 +287,7 @@ def main() -> int:
         raise SystemExit("Blender completed but generated zero usable assets.")
     for asset in data["assets"]:
         for field in ("src", "preview"):
-            file_path = Path(args.public_dir).parent.parent.parent / asset[field]
+            file_path = Path(args.public_dir).parent.parent / asset[field]
             if not file_path.is_file() or file_path.stat().st_size < 1000:
                 raise SystemExit(f"Blender asset output is missing or invalid: {file_path}")
     print(f"Headless Blender stage passed: {len(data['assets'])} GLB models and transparent previews.", flush=True)
