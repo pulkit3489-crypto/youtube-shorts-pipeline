@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Pick the next queued episode from topics.json, generate the episode script,
+Generate a completely original episode with the V2 Master Prompt, then create the episode script,
 directed ElevenLabs voiceover text, structured episode JSON, YouTube metadata,
 first comment, and a lightweight Ro-Studio Luau companion script.
 
@@ -1340,7 +1340,6 @@ def build_prompt(
         if t.get("id") != topic.get("id")
     ]
     theme_summary = {k: v for k, v in (theme or {}).items() if k in ("id", "label", "accent")}
-    style_block = _format_style_block(storytelling_style)
     cast_seed = default_cast or build_default_cast(topic)
     mood = pick_music_mood(topic, track)
     tone = str(topic.get("tone") or "curious").lower()
@@ -1352,7 +1351,7 @@ def build_prompt(
         word_rule = "MUST be 175-225 spoken words (hard minimum 145 words; maximum 280 words)"
 
     return f"""You are the Head Storyteller & Director for {brand.get('channel', {}).get('name', 'Wiggy Kiwi')} ({brand.get('channel', {}).get('handle', '@wiggykiwi')}),
-starring the recurring hero **Kiggy** in tight, fast, visually literal vertical animated shorts modeled on the measured **STYLE_BIBLE.md** reference formula.
+starring the recurring hero **Kiggy**. The V2 Master Prompt is the only active story-writing authority; invent a fresh premise on every generation.
 
 EPISODE MODE: {target_spec}
 TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
@@ -1362,24 +1361,13 @@ TARGET TONE: {tone} | DEFAULT MUSIC MOOD: {mood}
 - Sentence 1 is a **paradox stated as fact** — someone did something that sounds dumb, impossible, or backwards with real stakes. No setup, no greetings, no channel intro, no "did you know", no "in this video".
 - Make the viewer ask "wait, why?" inside the first 2 seconds.
 
-# REFERENCE SCRIPT FORMULA (UNIFIED — FROM references/creative-style/STYLE_BIBLE.md)
-Follow this exact 6-beat narrative structure (NO old physics-rule or weird-rule dual-track templates — just this crisp, proven story engine):
-1. **Hook (Sentence 1, 10–12 words, no setup):** State the paradox or impossible consequence directly as fact.
-2. **Setting (1–2 short lines, present tense):** Ground the viewer immediately with concrete details — time of day, exact place, numbers, materials, and Kiggy in action with the key object already visible.
-3. **Escalation (3–6 distinct beats):** Others laugh, doubt, mock, or push back with 1–2 short in-character lines. Stakes climb. Each beat MUST change the situation or add a new visual consequence (never repeat the same reaction with a different prop). Include 1–2 dry understatement or exaggeration jokes.
-4. **Mystery beat (~1 per video):** One sharp question or "Wait...?" right before the answer.
-5. **Pivot word "You see," → Real explanation:** Explain the actual hidden reason/mechanism in plain spoken English using ONE everyday analogy ("Ever...?", "think about the last time...", "picture..."). No unexplained jargon.
-6. **Ironic payoff (last 1–2 short sentences):** Short visual callback to the opening that lands the twist. Video stops hard on the last word — zero CTA, zero outro, zero "like and subscribe".
-
-**Voice & sentence craft:**
-- Average ~12–15 words per sentence, plain spoken English, contractions, active verbs, concrete numbers/objects.
-- Never narrate what the image already shows; let props carry the joke.
-- Two allowed narrative perspectives: third-person present ("He...", starring Kiggy) or direct second-person ("Imagine you're...").
-- Keep Kiggy explicitly named in the narration so character continuity stays locked.
-- Optional single `[pause 0.4s]` right before the pivot/reveal in `narration_directed` only (never in `narration_plain`).
-
-# DYNAMIC STORYTELLING STYLE (ANTI-REPETITION LENS)
-{style_block or '- Choose a fresh narrative lens distinct from recent episodes.'}
+# V2 STORY GENERATION CONTRACT
+- Follow the V2 Master Prompt and the mandatory V2 production execution protocol below.
+- Invent a completely new premise, setting, stakes, supporting cast, escalation, visual reveals, and ending on every run.
+- Do not use retired topic banks, old story tracks, legacy script-writing skills, or the former fixed story formula.
+- Keep Kiggy's approved master-character identity exactly unchanged.
+- Make the opening immediately intriguing, the story easy to understand, and every spoken beat visually actionable.
+- Keep narration natural and concise for the requested runtime. The V2 prompt determines the story structure; do not impose a separate legacy template.
 
 # DAILY UNIQUENESS & VISUAL THEME
 - Assigned visual theme preset: {json.dumps(theme_summary)}
@@ -1392,9 +1380,6 @@ Follow this exact 6-beat narrative structure (NO old physics-rule or weird-rule 
 
 # SELECTED TOPIC
 {json.dumps(topic, indent=2)}
-
-# V2 MASTER PROMPT AUTHORITY
-Invent a completely original topic, premise, characters, escalation, explanation and payoff from scratch. Do not read or imitate any retired topic bank or legacy script-writing track.
 
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
 {production_skill[:4800]}
