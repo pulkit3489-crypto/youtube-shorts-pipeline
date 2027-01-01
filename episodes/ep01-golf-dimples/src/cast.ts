@@ -485,5 +485,14 @@ export function castAt(t: number, _cam: V3): Actor[] {
       actor.spec = spec;
     }
   }
-  return out;
+  const input = typeof getInputProps === 'function' ? (getInputProps() as { npcCast?: NpcInput[] }) : {};
+  const scriptedCharacters = getShotAssetSpecifications(t)?.characters ?? [];
+  const describedNpcCount = scriptedCharacters.filter((character) =>
+    !/kiggy|hero|main character/i.test(character.name_or_role || ''),
+  ).length;
+  const npcCount = Math.min(3, Math.max(input.npcCast?.length ?? 0, describedNpcCount));
+  const npcRoles = ['auth', 'rival', 'crowd'];
+  return out.filter((actor) =>
+    actor.id.startsWith('pip') || npcRoles.slice(0, npcCount).some((role) => actor.id.startsWith(role)),
+  );
 }
