@@ -298,8 +298,8 @@ def sanitize_signs(raw_signs: object, fallback: dict) -> dict:
     out = {}
     for k, mx in limits.items():
         out[k] = _short_upper(str(raw_signs.get(k) or ""), mx, fallback[k])
-    # Only show physical signage when the generated story explicitly needs it.
-    out["show_board"] = raw_signs.get("show_board") is True
+    # In-world boards are disabled globally; never allow generated default signage.
+    out["show_board"] = False
     return out
 
 
@@ -1494,7 +1494,7 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 - Every shot must have a concrete, story-specific location. Describe a complete place, not a colour gradient or generic stage: foreground occluders, usable midground set, far-background landmarks, ground plane, ceiling/sky where visible, and atmospheric depth.
 - The environment must visibly change when the story moves to a new location or the action demands it. Do not reuse a generic town/lab/workshop set merely because it is available.
 - Describe what the camera can actually see from its chosen angle. Place major landmarks and environmental layers inside the 9:16 frame; never put all scenery behind the camera or hidden behind characters.
-- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel or decorative lettering. In-world text/signage is forbidden unless a physical sign is essential to the plot; set show_board=true only in that case and specify its exact real-world placement and purpose.
+- No blank white/grey floor, empty cyclorama, floating text, random billboard, chalkboard, poster, UI panel, default board, plaque or decorative lettering. Do not generate any in-world signboards or floating text panels; convey the story through physical assets, characters and captions only.
 - Use grounded contact shadows, ambient occlusion cues, material variation, bevels, edge wear, reflections where appropriate, and foreground/midground/background separation. Keep the ground material and colour appropriate to the actual location.
 - Environmental motion must be specific and subtle (wind direction and response, moving water, rotating machinery, drifting dust, flickering practical lights, passing vehicles); do not animate everything at once.
 - Every shot should have one dominant visual idea and one readable action. Avoid clutter, repeated generic props, and decorative assets that do not support story or mood.
@@ -1548,7 +1548,7 @@ Return STRICT JSON with keys:
 - "npc_cast": array of EXACTLY 3 objects in order [authority, rival, crowd], each with:
   {{"role": "authority"|"rival"|"crowd", "name": str, "outfit": one of {list(ALLOWED_NPC_OUTFITS)}, "hat": one of {list(ALLOWED_NPC_HATS)}, "coat": "#RRGGBB", "trousers": "#RRGGBB", "accent": "#RRGGBB", "glasses": bool, "mustache": bool, "prop": one of {list(ALLOWED_NPC_PROPS)}}}
   (NEVER use #F5D245, #1E6B38, #92C96B, or #83BE3F for any NPC!)
-- "signs": object with "show_board": bool (default false; true ONLY when a physical sign is essential to the plot), plus short UPPERCASE strings (max 14 chars each) for in-world boards & plaques:
+- "signs": metadata object for compatibility only; "show_board" must always be false. Never render board/plaque text in the 3D scene:
   {{"show_board": bool, "board_title": str, "s3_title": str, "s3_sub": str, "s4_title": str, "s4_sub": str, "ep_label": str, "ep_sub": str, "next_label": str, "next_sub": str}}
 - "backdrop": one of ["town", "track", "harbor", "airport", "city", "highway", "castle"] matching the setting
 # AUTOMATED VISUAL-QA PASS STANDARD (MUST BE VISIBLE IN THE FINAL RENDER)
