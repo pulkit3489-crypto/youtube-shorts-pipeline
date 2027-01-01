@@ -357,6 +357,40 @@ const BackdropScenery: React.FC<{
           ))}
         </group>
       );
+    case 'park':
+      return (
+        <group>
+          {/* Dedicated public-park layout: winding path, planted borders, trees and period lamps. */}
+          <mesh position={[0, 0.045, -8.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[3.2, 19]} />
+            <meshStandardMaterial color="#B7A58A" roughness={0.96} />
+          </mesh>
+          {[-1, 1].map((side) => (
+            <group key={'park-border-' + side}>
+              {[-10, -7, -4, -1, 2, 5].map((z, i) => (
+                <group key={'park-tree-' + side + '-' + i} position={[side * (3.4 + (i % 2) * 0.55), 0, z]}>
+                  <mesh position={[0, 1.05, 0]} castShadow><cylinderGeometry args={[0.13, 0.22, 2.1, 8]} /><meshStandardMaterial color="#68472F" roughness={0.96} /></mesh>
+                  <mesh position={[0, 2.45, 0]} castShadow><icosahedronGeometry args={[0.92 + (i % 2) * 0.12, 1]} /><meshStandardMaterial color={i % 2 ? '#3F8050' : '#568C4E'} roughness={0.94} /></mesh>
+                  <mesh position={[0.38, 2.2, 0.12]} castShadow><icosahedronGeometry args={[0.48, 1]} /><meshStandardMaterial color="#679A58" roughness={0.94} /></mesh>
+                </group>
+              ))}
+              {[-6, 1].map((z) => (
+                <group key={'park-lamp-' + side + '-' + z} position={[side * 2.25, 0, z]}>
+                  <mesh position={[0, 1.4, 0]} castShadow><cylinderGeometry args={[0.045, 0.075, 2.8, 8]} /><meshStandardMaterial color="#343B43" metalness={0.65} roughness={0.48} /></mesh>
+                  <mesh position={[0, 2.88, 0]} castShadow><boxGeometry args={[0.38, 0.32, 0.38]} /><meshStandardMaterial color="#343B43" metalness={0.6} roughness={0.42} /></mesh>
+                  <mesh position={[0, 2.88, 0]}><boxGeometry args={[0.22, 0.18, 0.22]} /><meshBasicMaterial color="#FFE2A2" toneMapped={false} /></mesh>
+                </group>
+              ))}
+            </group>
+          ))}
+          {[-1, 1].map((side) => (
+            <mesh key={'park-planter-' + side} position={[side * 1.95, 0.18, -3.6]} castShadow receiveShadow>
+              <boxGeometry args={[0.85, 0.34, 1.15]} />
+              <meshStandardMaterial color="#786B59" roughness={0.94} />
+            </mesh>
+          ))}
+        </group>
+      );
     case 'town':
       return (
         <group>
@@ -1021,8 +1055,205 @@ const toStringList = (v: unknown): string[] =>
       ? [v.trim()]
       : [];
 
+type ScriptedSceneDetailsProps = {
+  t: number;
+  background?: {
+    description?: string;
+    style?: string;
+    architecture_and_landmarks?: string[];
+    depth_layers_and_details?: string[];
+    environmental_motion?: string[];
+    dominant_colors?: string[];
+  };
+  objects?: Array<{ name?: string; asset_type?: string; shape_and_details?: string; geometry_and_construction?: string; colors?: string[]; scale_and_position?: string }>;
+  characters?: Array<{ name_or_role?: string; appearance_and_proportions?: string; clothing_and_colors?: string; pose_and_expression?: string }>;
+};
+
+/** Additive, script-triggered scene dressing. Every animation is deterministic by video time. */
+export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, background, objects = [], characters = [] }) => {
+  const text = [
+    background?.description, background?.style,
+    ...(background?.architecture_and_landmarks ?? []),
+    ...(background?.depth_layers_and_details ?? []),
+    ...(background?.environmental_motion ?? []),
+    ...objects.flatMap((o) => [o.name, o.asset_type, o.shape_and_details]),
+    ...characters.flatMap((c) => [c.name_or_role, c.appearance_and_proportions, c.clothing_and_colors]),
+  ].filter(Boolean).join(' ').toLowerCase();
+  const colors = (background?.dominant_colors ?? []).filter((c) => /^#[0-9a-f]{6}$/i.test(c));
+  const winter = /snow|snowy|snowfall|snowflake|arctic|winter|ice-covered|frost/.test(text);
+  const park = /park|garden|green space|public square|playground/.test(text);
+  const bench = /bench|park bench/.test(text) || (park && /sitting|resting|waiting/.test(text));
+  const nurse = /nurse|medic|medical staff|paramedic/.test(text);
+  const snowColor = colors.find((c) => /snow|ice|winter|arctic/.test(text)) ?? '#EAF4FA';
+  const primary = objects[0];
+  const propText = [primary?.name, primary?.asset_type, primary?.shape_and_details, primary?.geometry_and_construction].filter(Boolean).join(' ').toLowerCase();
+  const propColor = (primary?.colors ?? []).find((c) => /^#[0-9a-f]{6}$/i.test(c)) ?? '#B47A42';
+  const propPosition: [number, number, number] = [-0.15, 0.72, -1.05];
+  return (
+    <group>
+      {winter ? (
+        <group>
+          {/* Thin snow cover over the ground plane; raised just enough to avoid z-fighting. */}
+          <mesh position={[0, 0.028, -1]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[64, 48]} />
+            <meshStandardMaterial color={snowColor} roughness={0.98} />
+          </mesh>
+          {/* Snow banks frame the set without covering the main action. */}
+          {[-1, 1].map((side) => (
+            <mesh key={'snowbank-' + side} position={[side * 4.1, 0.11, -4.8]} scale={[1.8, 0.22, 1.0]} receiveShadow>
+              <sphereGeometry args={[1, 18, 10]} />
+              <meshStandardMaterial color={snowColor} roughness={0.96} />
+            </mesh>
+          ))}
+          {Array.from({ length: 54 }, (_, i) => {
+            const x = Math.sin(i * 17.13) * 6.2;
+            const z = -10 + ((i * 7) % 15);
+            const y = 1.1 + ((i * 13) % 42) / 10;
+            const fall = (t * (0.55 + (i % 5) * 0.08) + i * 0.37) % 5.4;
+            return (
+              <mesh key={'snowfall-' + i} position={[x + Math.sin(t * 0.35 + i) * 0.12, Math.max(0.18, y - fall), z]}>
+                <sphereGeometry args={[0.018 + (i % 3) * 0.008, 6, 5]} />
+                <meshBasicMaterial color="#FFFFFF" transparent opacity={0.72} depthWrite={false} />
+              </mesh>
+            );
+          })}
+          {[-1, 1].map((side) => (
+            <mesh key={'snow-cap-' + side} position={[side * 4.1, 0.27, -4.8]} scale={[1.78, 0.13, 0.98]}>
+              <sphereGeometry args={[1, 18, 10]} />
+              <meshStandardMaterial color="#FFFFFF" roughness={0.9} />
+            </mesh>
+          ))}
+        </group>
+      ) : null}
+      {bench ? (
+        <group position={[-2.0, 0, -2.8]} rotation={[0, 0.16, 0]}>
+          {/* Recognisable wooden park bench with backrest, seat slats and metal legs. */}
+          {[-0.28, -0.12, 0.04, 0.20].map((y, i) => (
+            <mesh key={'bench-back-' + i} position={[0, 0.92 + y, -0.25]} castShadow>
+              <boxGeometry args={[1.85, 0.11, 0.075]} />
+              <meshStandardMaterial color={i % 2 ? '#805331' : '#A16B3D'} roughness={0.82} />
+            </mesh>
+          ))}
+          {[-0.25, -0.08, 0.09, 0.26].map((z, i) => (
+            <mesh key={'bench-seat-' + i} position={[0, 0.52, z]} castShadow receiveShadow>
+              <boxGeometry args={[1.85, 0.09, 0.13]} />
+              <meshStandardMaterial color={i % 2 ? '#8A5A34' : '#B17A48'} roughness={0.82} />
+            </mesh>
+          ))}
+          {[-0.72, 0.72].map((x) => (
+            <group key={'bench-leg-' + x} position={[x, 0.28, 0]}>
+              <mesh position={[0, 0.16, 0]} castShadow><boxGeometry args={[0.09, 0.55, 0.62]} /><meshStandardMaterial color="#424B55" metalness={0.58} roughness={0.5} /></mesh>
+              <mesh position={[0, 0.63, -0.25]} castShadow><boxGeometry args={[0.09, 0.94, 0.08]} /><meshStandardMaterial color="#424B55" metalness={0.58} roughness={0.5} /></mesh>
+            </group>
+          ))}
+        </group>
+      ) : null}
+      {nurse ? (
+        <group position={[2.65, 0, -6.1]} scale={0.82}>
+          {/* Small background medic silhouette; deliberately kept behind the hero. */}
+          <mesh position={[0, 1.05, 0]} castShadow><capsuleGeometry args={[0.25, 0.78, 5, 10]} /><meshStandardMaterial color="#F2F4F5" roughness={0.82} /></mesh>
+          <mesh position={[0, 1.12, 0.255]}><boxGeometry args={[0.09, 0.12, 0.018]} /><meshBasicMaterial color="#D94343" /></mesh>
+          <mesh position={[0, 1.12, 0.268]}><boxGeometry args={[0.22, 0.045, 0.018]} /><meshBasicMaterial color="#D94343" /></mesh>
+          <mesh position={[0, 1.83, 0]} castShadow><sphereGeometry args={[0.27, 18, 14]} /><meshStandardMaterial color="#C98F70" roughness={0.8} /></mesh>
+          <mesh position={[0, 2.08, 0]} castShadow><cylinderGeometry args={[0.29, 0.29, 0.12, 18]} /><meshStandardMaterial color="#F6F7F8" roughness={0.72} /></mesh>
+          <mesh position={[0, 2.16, 0]}><boxGeometry args={[0.13, 0.035, 0.035]} /><meshBasicMaterial color="#D94343" /></mesh>
+          <mesh position={[0, 0.38, 0]}><capsuleGeometry args={[0.075, 0.55, 4, 8]} /><meshStandardMaterial color="#283B50" roughness={0.9} /></mesh>
+          {[-0.12, 0.12].map((x) => <mesh key={x} position={[x, 0.12, 0]}><boxGeometry args={[0.11, 0.12, 0.2]} /><meshStandardMaterial color="#202832" roughness={0.9} /></mesh>)}
+        </group>
+      ) : null}
+      {primary ? (
+        <group position={propPosition} scale={0.82}>
+          {/lantern|lamp|torch/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.35, 0]} castShadow><boxGeometry args={[0.58, 0.68, 0.42]} /><meshStandardMaterial color="#5A4938" metalness={0.68} roughness={0.42} /></mesh>
+              <mesh position={[0, 0.35, 0.23]}><boxGeometry args={[0.39, 0.48, 0.018]} /><meshStandardMaterial color="#FFD58A" emissive="#FF9B38" emissiveIntensity={0.75} transparent opacity={0.72} /></mesh>
+              <mesh position={[0, 0.78, 0]}><cylinderGeometry args={[0.18, 0.25, 0.12, 12]} /><meshStandardMaterial color="#4B3C31" metalness={0.72} roughness={0.38} /></mesh>
+              <mesh position={[0, 0.93, 0]}><torusGeometry args={[0.19, 0.035, 8, 16, Math.PI]} /><meshStandardMaterial color="#4B3C31" metalness={0.72} roughness={0.38} /></mesh>
+              <pointLight position={[0, 0.35, 0.45]} color="#FFB65C" intensity={0.55} distance={2.2} />
+            </group>
+          ) : /bell|doorbell/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.34, 0]} castShadow><cylinderGeometry args={[0.12, 0.38, 0.55, 24, 1, false]} /><meshStandardMaterial color="#B87935" metalness={0.78} roughness={0.28} /></mesh>
+              <mesh position={[0, 0.65, 0]}><sphereGeometry args={[0.12, 16, 12]} /><meshStandardMaterial color="#D8A24E" metalness={0.72} roughness={0.26} /></mesh>
+              <mesh position={[0, 0.03, 0]}><sphereGeometry args={[0.07, 12, 10]} /><meshStandardMaterial color="#3D3025" metalness={0.65} roughness={0.4} /></mesh>
+            </group>
+          ) : /umbrella/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.66, 0]} rotation={[Math.PI, 0, 0]} castShadow><coneGeometry args={[0.72, 0.42, 12, 1, true]} /><meshStandardMaterial color={propColor} side={THREE.DoubleSide} roughness={0.7} /></mesh>
+              <mesh position={[0, 0.27, 0]}><cylinderGeometry args={[0.025, 0.025, 0.82, 8]} /><meshStandardMaterial color="#49372A" roughness={0.72} /></mesh>
+              <mesh position={[0.04, -0.12, 0]}><torusGeometry args={[0.09, 0.025, 8, 12, Math.PI]} /><meshStandardMaterial color="#49372A" roughness={0.72} /></mesh>
+            </group>
+          ) : /mirror|glass panel|reflective/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.45, -0.04]} castShadow><boxGeometry args={[0.78, 1.05, 0.12]} /><meshStandardMaterial color="#765039" roughness={0.68} /></mesh>
+              <mesh position={[0, 0.45, 0.035]}><boxGeometry args={[0.62, 0.87, 0.025]} /><meshStandardMaterial color="#9CC8D8" metalness={0.82} roughness={0.16} /></mesh>
+              <mesh position={[0, 0.45, 0.055]}><boxGeometry args={[0.045, 0.72, 0.01]} /><meshBasicMaterial color="#DDF5FF" transparent opacity={0.38} /></mesh>
+            </group>
+          ) : /book|receipt|paper|letter|document/.test(propText) ? (
+            <group rotation={[0.08, -0.16, -0.12]}>
+              <mesh position={[0, 0.06, 0]} castShadow><boxGeometry args={[0.68, 0.9, 0.1]} /><meshStandardMaterial color={/book/.test(propText) ? '#75472F' : '#E8E0CB'} roughness={0.88} /></mesh>
+              <mesh position={[0, 0.06, 0.058]}><boxGeometry args={[0.58, 0.8, 0.018]} /><meshStandardMaterial color="#F4EEDC" roughness={0.92} /></mesh>
+              {[-0.22, -0.08, 0.06, 0.2].map((y) => <mesh key={y} position={[0, y + 0.06, 0.072]}><boxGeometry args={[0.4, 0.012, 0.008]} /><meshBasicMaterial color="#776E60" /></mesh>)}
+            </group>
+          ) : /pepper shaker|shaker|salt cellar/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.32, 0]} castShadow><cylinderGeometry args={[0.22, 0.28, 0.62, 20]} /><meshStandardMaterial color="#AAB2B8" metalness={0.82} roughness={0.3} /></mesh>
+              <mesh position={[0, 0.68, 0]}><cylinderGeometry args={[0.2, 0.2, 0.1, 20]} /><meshStandardMaterial color="#59636C" metalness={0.84} roughness={0.28} /></mesh>
+              {Array.from({ length: 7 }, (_, i) => <mesh key={i} position={[(i % 3 - 1) * 0.075, 0.74, (Math.floor(i / 3) - 1) * 0.07]}><sphereGeometry args={[0.014, 6, 5]} /><meshBasicMaterial color="#1D1A18" /></mesh>)}
+            </group>
+          ) : /ruler|measuring stick|yardstick/.test(propText) ? (
+            <group rotation={[0, 0, -0.12]}>
+              <mesh position={[-0.2, 0.12, 0]} castShadow><boxGeometry args={[0.78, 0.1, 0.14]} /><meshStandardMaterial color="#B88A4F" roughness={0.82} /></mesh>
+              <mesh position={[0.42, 0.12, 0]} castShadow><boxGeometry args={[0.42, 0.1, 0.14]} /><meshStandardMaterial color="#C79B5E" roughness={0.82} /></mesh>
+              <mesh position={[0.2, 0.18, 0.08]}><cylinderGeometry args={[0.045, 0.045, 0.025, 12]} /><meshStandardMaterial color="#B6BEC6" metalness={0.82} roughness={0.26} /></mesh>
+              {Array.from({ length: 8 }, (_, i) => <mesh key={i} position={[-0.48 + i * 0.13, 0.18, 0.076]}><boxGeometry args={[0.012, 0.035 + (i % 2) * 0.02, 0.008]} /><meshBasicMaterial color="#43362A" /></mesh>)}
+            </group>
+          ) : /coin|token|medallion/.test(propText) ? (
+            <group rotation={[0.12, 0.2, 0.18]}>
+              <mesh castShadow><cylinderGeometry args={[0.38, 0.38, 0.095, 32]} /><meshStandardMaterial color={propColor} metalness={0.82} roughness={0.26} /></mesh>
+              <mesh position={[0, 0.055, 0]}><torusGeometry args={[0.27, 0.018, 8, 32]} /><meshStandardMaterial color="#F4D58B" metalness={0.8} roughness={0.24} /></mesh>
+            </group>
+          ) : /boot|shoe|footwear/.test(propText) ? (
+            <group rotation={[0, 0, -0.08]}>
+              <mesh position={[0, 0.22, 0]} castShadow><boxGeometry args={[0.34, 0.58, 0.32]} /><meshStandardMaterial color={propColor} roughness={0.82} /></mesh>
+              <mesh position={[0.17, -0.08, 0.12]} castShadow><boxGeometry args={[0.62, 0.18, 0.42]} /><meshStandardMaterial color="#302B28" roughness={0.92} /></mesh>
+            </group>
+          ) : /bus|vehicle|van/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.32, 0]} castShadow><boxGeometry args={[1.15, 0.55, 0.5]} /><meshStandardMaterial color={propColor} roughness={0.62} /></mesh>
+              {[-0.34, 0.34].map((x) => <mesh key={x} position={[x, 0.1, 0.27]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.12, 0.12, 0.08, 16]} /><meshStandardMaterial color="#252A30" roughness={0.92} /></mesh>)}
+              {[-0.34, 0.34].map((x) => <mesh key={'window-' + x} position={[x, 0.43, 0.258]}><boxGeometry args={[0.24, 0.19, 0.018]} /><meshStandardMaterial color="#9CC8D8" metalness={0.35} roughness={0.2} /></mesh>)}
+            </group>
+          ) : /elevator|lift|doorway|door/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.62, -0.05]} castShadow><boxGeometry args={[0.92, 1.32, 0.14]} /><meshStandardMaterial color="#555E68" metalness={0.48} roughness={0.5} /></mesh>
+              <mesh position={[-0.21, 0.62, 0.04]}><boxGeometry args={[0.39, 1.18, 0.035]} /><meshStandardMaterial color="#A8B5C0" metalness={0.62} roughness={0.3} /></mesh>
+              <mesh position={[0.21, 0.62, 0.04]}><boxGeometry args={[0.39, 1.18, 0.035]} /><meshStandardMaterial color="#8997A4" metalness={0.62} roughness={0.3} /></mesh>
+              <mesh position={[0.58, 0.68, 0.02]}><boxGeometry args={[0.12, 0.34, 0.08]} /><meshStandardMaterial color="#343B43" metalness={0.45} roughness={0.48} /></mesh>
+              <mesh position={[0.58, 0.84, 0.07]}><sphereGeometry args={[0.035, 10, 8]} /><meshBasicMaterial color="#F3C56C" /></mesh>
+            </group>
+          ) : /lighthouse|tower/.test(propText) ? (
+            <group>
+              <mesh position={[0, 0.55, 0]} castShadow><cylinderGeometry args={[0.23, 0.38, 1.1, 12]} /><meshStandardMaterial color="#E8E0D0" roughness={0.9} /></mesh>
+              {[-0.18, 0.2].map((y) => <mesh key={y} position={[0, 0.55 + y, 0]}><cylinderGeometry args={[0.3 - Math.abs(y) * 0.08, 0.3 - Math.abs(y) * 0.08, 0.16, 12]} /><meshStandardMaterial color={propColor} roughness={0.8} /></mesh>)}
+              <mesh position={[0, 1.18, 0]}><cylinderGeometry args={[0.19, 0.19, 0.18, 12]} /><meshStandardMaterial color="#4B5965" metalness={0.45} roughness={0.35} /></mesh>
+              <pointLight position={[0, 1.18, 0.2]} color="#FFE5A0" intensity={0.3} distance={1.4} />
+            </group>
+          ) : (
+            <group>
+              <mesh castShadow><dodecahedronGeometry args={[0.42, 1]} /><meshStandardMaterial color={propColor} roughness={0.62} metalness={0.22} /></mesh>
+              <mesh position={[0, 0.38, 0]}><torusGeometry args={[0.24, 0.035, 8, 20]} /><meshStandardMaterial color="#D8DCE2" metalness={0.62} roughness={0.34} /></mesh>
+            </group>
+          )}
+        </group>
+      ) : null}
+    </group>
+  );
+};
+
 const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
-  const spec = getShotAssetSpecifications(t)?.background;
+  const shotAssets = getShotAssetSpecifications(t);
+  const spec = shotAssets?.background;
   const envMotion = toStringList(spec?.environmental_motion);
   const description = [
     spec?.description, spec?.style, ...toStringList(spec?.architecture_and_landmarks),
@@ -1052,6 +1283,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const glassMap = useMemo(() => surfaceTex('glass'), []);
   return (
     <group position={base}>
+      <ScriptedSceneDetails t={t} background={spec} objects={shotAssets?.objects} characters={shotAssets?.characters} />
       {urban && [-1, 0, 1].map((i) => {
         const h = 3.2 + ((i + 1) % 3) * 1.35;
         const w = 2.2 + (i === 0 ? 0.5 : 0);
