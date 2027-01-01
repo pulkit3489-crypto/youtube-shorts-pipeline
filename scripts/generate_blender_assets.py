@@ -140,9 +140,17 @@ def make_prop(label, prompt):
     bpy.context.view_layer.update()
     verts = [obj.matrix_world @ Vector(corner) for obj in parts if obj.type == "MESH" for corner in obj.bound_box]
     if verts:
-        centre = sum(verts, Vector()) / len(verts)
+        # Export a ground-pivoted asset: horizontal centre at the origin and
+        # the lowest point exactly on local Y=0. Remotion can then place it on
+        # the scene ground without guessing a vertical offset.
+        min_x = min(vertex.x for vertex in verts)
+        max_x = max(vertex.x for vertex in verts)
+        min_y = min(vertex.y for vertex in verts)
+        min_z = min(vertex.z for vertex in verts)
+        max_z = max(vertex.z for vertex in verts)
+        anchor = Vector(((min_x + max_x) * 0.5, min_y, (min_z + max_z) * 0.5))
         for obj in parts:
-            obj.location -= centre
+            obj.location -= anchor
     return parts
 
 def setup_camera_and_lights():
