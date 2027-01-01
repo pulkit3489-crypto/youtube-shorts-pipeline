@@ -67,7 +67,7 @@ jobs:
         run: |
           sudo apt-get update -o Acquire::Retries=3 -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender libegl1 libgl1 python3-numpy
-          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)" --quit
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)"
           blender --version | head -n 1
 
       - name: Setup Node
