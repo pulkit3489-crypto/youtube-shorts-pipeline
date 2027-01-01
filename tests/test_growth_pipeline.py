@@ -127,11 +127,20 @@ class StoryQualityPromptTests(unittest.TestCase):
         self.assertIn("const useBackdrop = Boolean(backdropTexture);", scene)
         self.assertIn("!hasAuthoredBackground", scene)
 
-    def test_signage_is_disabled_unless_story_explicitly_requests_it(self):
+    def test_generated_signage_is_always_disabled(self):
         fallback = build_default_signs({"id": "wr-test-01", "title": "A Door"}, track="weird_rules")
         self.assertFalse(fallback["show_board"])
         self.assertFalse(sanitize_signs({"board_title": "RANDOM TEXT"}, fallback)["show_board"])
-        self.assertTrue(sanitize_signs({"show_board": True, "board_title": "EXIT"}, fallback)["show_board"])
+        self.assertFalse(sanitize_signs({"show_board": True, "board_title": "EXIT"}, fallback)["show_board"])
+
+    def test_scripted_lift_assets_replace_generic_plinths_and_signboards(self):
+        from pathlib import Path
+        world = (Path(__file__).resolve().parents[1] / "episodes/ep01-golf-dimples/src/world.tsx").read_text(encoding="utf-8")
+        self.assertIn("/elevator|lift|shaft|cabin/", world)
+        self.assertIn("/counterweight|concrete slab|concrete block/", world)
+        self.assertIn("lift-guide-", world)
+        self.assertIn("{isGolfBall && (", world)
+        self.assertNotIn("signs.show_board === true", world)
 
 
     def test_physics_stage_ground_does_not_force_white_for_every_non_fairway_surface(self):
