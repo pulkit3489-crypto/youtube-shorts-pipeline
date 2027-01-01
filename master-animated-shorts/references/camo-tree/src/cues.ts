@@ -265,9 +265,24 @@ const JOLTS = () => [T.helmet, T.shot1, T.shot2, T.shot3, T.lunch, ...sawStrokes
 export const camAt = (t: number) => {
   const sh = shotOf(t);
   const n = shotNo(t);
-  const p = herm(sh, t, (x) => x.p) as V3;
+  let p = herm(sh, t, (x) => x.p) as V3;
   let l = herm(sh, t, (x) => x.l) as V3;
   const [f, r, ap] = herm(sh, t, (x) => [x.f, x.r ?? 0, x.ap ?? 12]);
+
+  // Narrative framing pass: preserve each shot's authored path, but give its
+  // composition a deliberate lens-distance profile. Close beats tighten on
+  // faces/evidence; reveal and geography beats breathe wider. The transform is
+  // constant within a cut, so the existing monotone Hermite path stays smooth.
+  const CLOSE = new Set([1, 6, 10, 14, 19, 21, 27]);
+  const WIDE = new Set([4, 13, 16, 28]);
+  if (!povOf(t)) {
+    const dolly = CLOSE.has(n) ? 0.88 : WIDE.has(n) ? 1.13 : 1;
+    p = [
+      l[0] + (p[0] - l[0]) * dolly,
+      l[1] + (p[1] - l[1]) * dolly,
+      l[2] + (p[2] - l[2]) * dolly,
+    ];
+  }
   const hasFd = sh.some((x) => x.fd !== undefined);
   let fd = hasFd ? herm(sh, t, (x) => [x.fd ?? Math.hypot(x.l[0] - x.p[0], x.l[1] - x.p[1], x.l[2] - x.p[2])])[0] : Math.hypot(l[0] - p[0], l[1] - p[1], l[2] - p[2]);
   // a sniper's scope breathes; a hand-held spyglass wanders more
