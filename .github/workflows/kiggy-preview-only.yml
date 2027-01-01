@@ -58,10 +58,16 @@ jobs:
           python-version: "3.12"
 
       - name: Python syntax validation
-        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py scripts/agnes_video_pilot.py
+        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/generate_blender_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py scripts/agnes_video_pilot.py
 
       - name: Run Python unit tests
         run: python -m unittest discover -s tests -v
+
+      - name: Install headless Blender for 3D asset integration test
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender
+          blender --version | head -n 1
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -127,6 +133,33 @@ jobs:
             }]
           }
           JSON
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("episodes/ep01-golf-dimples/preview-output/props.json")
+          data = json.loads(source.read_text(encoding="utf-8"))
+          Path("episodes/ep01-golf-dimples/preview-output/episode.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+          python3 scripts/generate_scene_assets.py \
+            --episode-json episodes/ep01-golf-dimples/preview-output/episode.json \
+            --out-dir episodes/ep01-golf-dimples/preview-output
+          python3 scripts/generate_blender_assets.py \
+            --episode-json episodes/ep01-golf-dimples/preview-output/episode.json \
+            --plan episodes/ep01-golf-dimples/preview-output/asset_generation_plan.json \
+            --out-dir episodes/ep01-golf-dimples/preview-output \
+            --public-dir episodes/ep01-golf-dimples/public/episode-assets/blender
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("episodes/ep01-golf-dimples/preview-output")
+          props = json.loads((root / "props.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root / "blender_assets.json").read_text(encoding="utf-8"))
+          props["blenderAssets"] = manifest["assets"]
+          (root / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+          print(f"Preview props include {len(manifest['assets'])} Blender-generated models.")
+          PY
           PROPS="$(cat preview-output/props.json)"
           for FRAME in 0 60 120 180 300; do
             npx remotion still src/index.ts Film "preview-output/kiggy-frame-${FRAME}.png" --frame="${FRAME}" --gl=swangle --props="$PROPS" --log=error
