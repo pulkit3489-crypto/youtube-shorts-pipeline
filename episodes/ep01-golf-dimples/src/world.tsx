@@ -79,7 +79,7 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
 };
 
 // Match all script-authored environment details and extra props to the actual active set.
-// Weird Rules uses two locations; Physics uses the three-stage proof/reveal layout.
+// Weird Rules stays in its story-authored location; Physics uses the three-stage proof/reveal layout.
 const sceneBaseForShot = (t: number): V3 => {
   const n = shotNo(t);
   if (readWorldProps().track === 'weird_rules') return GOLF_POS;
