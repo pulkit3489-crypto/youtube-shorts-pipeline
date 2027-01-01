@@ -1457,8 +1457,18 @@ ANTI-REPETITION: Never reproduce or lightly reskin any reference story. Do not r
 # CHANNEL SCRIPT SKILL (excerpt)
 {channel_skill[:2400]}
 
-# CORE ANIMATION RULES (excerpt)
-{skill_excerpt[:1400]}
+# CORE ANIMATION RULES AND STORY FORMULA (SOURCE SKILL)
+{skill_excerpt[:9000]}
+
+# MEASURED STORY FORMULA FROM THE CARTOON-3D-SHORT REFERENCE REPOSITORY
+- Use an immediate paradox or impossible-sounding consequence as the first spoken line; never open with background exposition.
+- Re-ground the viewer quickly with a concrete place, time, person, object, or number.
+- Build 3-6 distinct escalation beats. Each beat must change the situation, not repeat the same reaction.
+- Add a brief mystery/question beat before revealing the hidden mechanism.
+- Explain one central mechanism in plain language, preferably through a familiar everyday analogy; avoid unexplained jargon.
+- Finish with an ironic, visual payoff or callback to the opening, then stop cleanly.
+- Use short conversational sentences, specific physical details, and sparse character dialogue. Never narrate what the image already shows.
+- Translate this formula to the selected track and preserve that track's stricter hook, word-count, tone, pause, JSON, and continuity contracts. This is structural guidance only: never copy source scripts, characters, dialogue, shots, or signature gags.
 
 # PRODUCTION QUALITY SKILLS (MIT reference excerpts)
 {production_skill[:5200]}
