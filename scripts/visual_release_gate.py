@@ -33,12 +33,30 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
         for i, seconds in enumerate(stamps):
             frame = Path(tmp) / f"frame-{i:02d}.jpg"
-            command(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss",
-                     f"{seconds:.3f}", "-i", str(video), "-frames:v", "1",
-                     "-vf", "scale=256:455:force_original_aspect_ratio=decrease,pad=256:455:(ow-iw)/2:(oh-ih)/2",
-                     "-q:v", "3", str(frame)])
-            if not frame.exists():
-                raise RuntimeError(f"Could not extract QA frame at {seconds:.2f}s")
+            base = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
+            seek = f"{seconds:.3f}"
+            vf = "scale=256:455:force_original_aspect_ratio=decrease,pad=256:455:(ow-iw)/2:(oh-ih)/2"
+            attempts = (
+                [*base, "-ss", seek, "-i", str(video), "-map", "0:v:0", "-an", "-sn", "-dn",
+                 "-frames:v", "1", "-vf", vf, "-q:v", "3", str(frame)],
+                [*base, "-i", str(video), "-ss", seek, "-map", "0:v:0", "-an", "-sn", "-dn",
+                 "-frames:v", "1", "-vf", vf, "-q:v", "3", str(frame)],
+            )
+            errors = []
+            for extract_args in attempts:
+                try:
+                    frame.unlink(missing_ok=True)
+                    subprocess.run(extract_args, check=True, capture_output=True, text=True)
+                    if frame.is_file() and frame.stat().st_size > 0:
+                        break
+                except (subprocess.CalledProcessError, OSError) as exc:
+                    detail = (exc.stderr or str(exc)).strip()[-1200:]
+                    errors.append(detail)
+            else:
+                raise RuntimeError(
+                    f"Could not extract QA frame at {seconds:.2f}s after fast and accurate seek: "
+                    + " | ".join(errors)
+                )
             with Image.open(frame) as im:
                 x, y = (i % 3) * tw, (i // 3) * (th + lh)
                 sheet.paste(im.convert("RGB"), (x, y))
