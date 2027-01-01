@@ -1055,6 +1055,11 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
     <group>
       {winter ? (
         <group>
+          {/* Thin snow cover over the ground plane; raised just enough to avoid z-fighting. */}
+          <mesh position={[0, 0.028, -1]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[64, 48]} />
+            <meshStandardMaterial color={snowColor} roughness={0.98} />
+          </mesh>
           {/* Snow banks frame the set without covering the main action. */}
           {[-1, 1].map((side) => (
             <mesh key={'snowbank-' + side} position={[side * 4.1, 0.11, -4.8]} scale={[1.8, 0.22, 1.0]} receiveShadow>
