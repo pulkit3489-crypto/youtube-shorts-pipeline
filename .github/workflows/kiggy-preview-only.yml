@@ -137,26 +137,26 @@ jobs:
           python3 - <<'PY'
           import json
           from pathlib import Path
-          source = Path("episodes/ep01-golf-dimples/preview-output/props.json")
+          source = Path("preview-output/props.json")
           data = json.loads(source.read_text(encoding="utf-8"))
-          Path("episodes/ep01-golf-dimples/preview-output/episode.json").write_text(
+          Path("preview-output/episode.json").write_text(
               json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
           )
           PY
-          python3 scripts/generate_scene_assets.py \
-            --episode-json episodes/ep01-golf-dimples/preview-output/episode.json \
-            --out-dir episodes/ep01-golf-dimples/preview-output
-          python3 scripts/generate_blender_assets.py \
-            --episode-json episodes/ep01-golf-dimples/preview-output/episode.json \
-            --plan episodes/ep01-golf-dimples/preview-output/asset_generation_plan.json \
-            --out-dir episodes/ep01-golf-dimples/preview-output \
-            --public-dir episodes/ep01-golf-dimples/public/episode-assets/blender \
+          python3 ../../scripts/generate_scene_assets.py \
+            --episode-json preview-output/episode.json \
+            --out-dir preview-output
+          python3 ../../scripts/generate_blender_assets.py \
+            --episode-json preview-output/episode.json \
+            --plan preview-output/asset_generation_plan.json \
+            --out-dir preview-output \
+            --public-dir public/episode-assets/blender \
             --timeout-seconds 900 \
             --max-attempts 2
           python3 - <<'PY'
           import json
           from pathlib import Path
-          root = Path("episodes/ep01-golf-dimples/preview-output")
+          root = Path("preview-output")
           props = json.loads((root / "props.json").read_text(encoding="utf-8"))
           manifest = json.loads((root / "blender_assets.json").read_text(encoding="utf-8"))
           props["blenderAssets"] = manifest["assets"]
@@ -173,6 +173,6 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: kiggy-preview-only
-          path: episodes/ep01-golf-dimples/preview-output/
+          path: preview-output/
           if-no-files-found: warn
           retention-days: 7
