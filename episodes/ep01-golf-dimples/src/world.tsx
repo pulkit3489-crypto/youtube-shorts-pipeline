@@ -82,7 +82,7 @@ const resolveSceneAssets = (wp: WorldProps, t = 0) => {
 // Weird Rules uses two locations; Physics uses the three-stage proof/reveal layout.
 const sceneBaseForShot = (t: number): V3 => {
   const n = shotNo(t);
-  if (readWorldProps().track === 'weird_rules') return n <= 2 ? GOLF_POS : TUNNEL_POS;
+  if (readWorldProps().track === 'weird_rules') return GOLF_POS;
   return n <= 2 ? GOLF_POS : n <= 4 ? TUNNEL_POS : SHOP_POS;
 };
 
@@ -1020,7 +1020,7 @@ const WeirdRulesSet: React.FC<{ t: number }> = ({ t }) => {
   const n = shotNo(t);
   const hasScriptedGenericHero = Boolean(spec?.objects?.length) && !inferHeroPropFromAssets(spec);
   const groundTex = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
-  const base = n <= 2 ? GOLF_POS : TUNNEL_POS;
+  const base = GOLF_POS;
   const groundTint = groundStyle === 'fairway'
     ? (surf.grassTint || '#6F9D4B')
     : (surf.pad || padColorFor(groundStyle));
@@ -1551,7 +1551,7 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: bo
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
       {isWeirdRules ? <WeirdRulesSet t={t} /> : <GolfSet t={t} />}
       {!isWeirdRules && <WindTunnelSet t={t} />}
-      <WorkshopSet t={t} />
+      {!isWeirdRules && <WorkshopSet t={t} />}
       <ScriptEnvironmentDetails t={t} />
       <ScriptPropExtras t={t} />
     </>
