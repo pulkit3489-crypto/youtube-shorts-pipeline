@@ -244,6 +244,71 @@ if __name__ == "__main__":
     main()
 '''
 
+def _expected_asset_count(plan: dict) -> int:
+    total = 0
+    for shot in plan.get("shots", []):
+        objects = [a for a in shot.get("assets", []) if a.get("kind") == "object"]
+        total += max(1, len(objects))
+    return total
+
+
+def _qa_asset(path: Path, kind: str) -> dict:
+    if not path.is_file() or path.stat().st_size < 1000:
+        raise RuntimeError(f"{kind} is missing or suspiciously small: {path}")
+    if kind == "GLB":
+        raw = path.read_bytes()
+        if raw[:4] != b"glTF":
+            raise RuntimeError(f"Invalid GLB magic header: {path}")
+        version, declared_length = __import__("struct").unpack_from("<II", raw, 4)
+        if version != 2 or declared_length != len(raw):
+            raise RuntimeError(f"Invalid GLB version/length: {path}")
+        chunk_length, chunk_type = __import__("struct").unpack_from("<II", raw, 12)
+        if chunk_type != 0x4E4F534A or 20 + chunk_length > len(raw):
+            raise RuntimeError(f"GLB JSON chunk is invalid: {path}")
+        gltf = json.loads(raw[20:20 + chunk_length].decode("utf-8").rstrip(" \t\r\n\0"))
+        meshes = gltf.get("meshes", [])
+        nodes = gltf.get("nodes", [])
+        if not meshes or not nodes:
+            raise RuntimeError(f"GLB has no mesh/node geometry: {path}")
+        if not any(mesh.get("primitives") for mesh in meshes):
+            raise RuntimeError(f"GLB meshes contain no primitives: {path}")
+        return {"kind": kind, "bytes": len(raw), "meshes": len(meshes), "nodes": len(nodes)}
+    if kind == "PNG":
+        header = path.read_bytes()[:24]
+        if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+            raise RuntimeError(f"Invalid PNG header: {path}")
+        width, height = __import__("struct").unpack(">II", header[16:24])
+        if width < 64 or height < 64:
+            raise RuntimeError(f"PNG preview dimensions are too small ({width}x{height}): {path}")
+        return {"kind": kind, "bytes": path.stat().st_size, "width": width, "height": height}
+    raise ValueError(f"Unknown QA kind: {kind}")
+
+
+def qa_generated_assets(plan_path: Path, manifest_path: Path, public_dir: Path) -> dict:
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    if not manifest_path.is_file():
+        raise RuntimeError("Blender did not produce blender_assets.json.")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assets = manifest.get("assets", [])
+    expected = _expected_asset_count(plan)
+    if expected < 1 or len(assets) != expected:
+        raise RuntimeError(f"Asset count mismatch: expected {expected}, got {len(assets)}.")
+    checked = []
+    for asset in assets:
+        for field, kind in (("src", "GLB"), ("preview", "PNG")):
+            relative = Path(str(asset.get(field, "")))
+            if relative.is_absolute() or ".." in relative.parts:
+                raise RuntimeError(f"Unsafe asset path in manifest: {relative}")
+            checked.append(_qa_asset(public_dir.parent.parent / relative, kind))
+    return {
+        "status": "pass",
+        "engine": "blender-headless",
+        "expected_assets": expected,
+        "validated_assets": len(assets),
+        "checks": checked,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--episode-json", required=True)
@@ -251,6 +316,10 @@ def main() -> int:
     parser.add_argument("--out-dir", required=True, help="Build/current_episode directory")
     parser.add_argument("--public-dir", required=True, help="Remotion public/episode-assets/blender directory")
     parser.add_argument("--blender", default=os.environ.get("BLENDER_BIN", "blender"))
+    parser.add_argument("--timeout-seconds", type=int, default=900,
+                        help="Total wall-clock budget for all Blender attempts and asset QA (default: 15 minutes).")
+    parser.add_argument("--max-attempts", type=int, default=2,
+                        help="Maximum full generation attempts within the total timeout.")
     args = parser.parse_args()
 
     blender = shutil.which(args.blender) if not Path(args.blender).is_file() else args.blender
@@ -260,38 +329,82 @@ def main() -> int:
     plan = Path(args.plan)
     if not episode.is_file() or not plan.is_file():
         raise SystemExit("episode.json and asset_generation_plan.json must exist before Blender asset generation.")
+    if args.timeout_seconds < 60 or args.max_attempts < 1:
+        raise SystemExit("--timeout-seconds must be >=60 and --max-attempts must be >=1.")
 
+    import time
     out_dir = Path(args.out_dir)
     public_dir = Path(args.public_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    if public_dir.exists():
-        shutil.rmtree(public_dir)
-    public_dir.mkdir(parents=True, exist_ok=True)
-
+    manifest = out_dir / "blender_assets.json"
+    qa_report = out_dir / "blender_asset_qa.json"
     worker = out_dir / "_blender_asset_worker.py"
     worker.write_text(BLENDER_WORKER, encoding="utf-8")
-    command = [
-        str(blender), "--background", "--factory-startup",
-        "--python", str(worker), "--",
-        "--plan", str(plan.resolve()),
-        "--public-dir", str(public_dir.resolve()),
-    ]
-    print("Running mandatory headless Blender asset stage:", " ".join(command), flush=True)
-    subprocess.run(command, check=True, cwd=Path(__file__).resolve().parents[1])
+    deadline = time.monotonic() + args.timeout_seconds
+    errors = []
 
-    manifest = out_dir / "blender_assets.json"
-    if not manifest.is_file():
-        raise SystemExit("Blender exited without producing blender_assets.json.")
-    data = json.loads(manifest.read_text(encoding="utf-8"))
-    if not data.get("assets"):
-        raise SystemExit("Blender completed but generated zero usable assets.")
-    for asset in data["assets"]:
-        for field in ("src", "preview"):
-            file_path = Path(args.public_dir).parent.parent / asset[field]
-            if not file_path.is_file() or file_path.stat().st_size < 1000:
-                raise SystemExit(f"Blender asset output is missing or invalid: {file_path}")
-    print(f"Headless Blender stage passed: {len(data['assets'])} GLB models and transparent previews.", flush=True)
-    return 0
+    for attempt in range(1, args.max_attempts + 1):
+        remaining = deadline - time.monotonic()
+        attempts_left = args.max_attempts - attempt + 1
+        if remaining <= 0:
+            break
+        # Reserve time for a retry: first attempt receives at most half the remaining budget.
+        attempt_timeout = remaining if attempts_left == 1 else max(60, remaining / attempts_left)
+        attempt_timeout = min(remaining, attempt_timeout)
+
+        if public_dir.exists():
+            shutil.rmtree(public_dir)
+        public_dir.mkdir(parents=True, exist_ok=True)
+        manifest.unlink(missing_ok=True)
+        qa_report.unlink(missing_ok=True)
+
+        command = [
+            str(blender), "--background", "--factory-startup",
+            "--python", str(worker), "--",
+            "--plan", str(plan.resolve()),
+            "--public-dir", str(public_dir.resolve()),
+        ]
+        print(
+            f"Blender attempt {attempt}/{args.max_attempts}; "
+            f"attempt_timeout={attempt_timeout:.0f}s; total_budget={args.timeout_seconds}s",
+            flush=True,
+        )
+        try:
+            subprocess.run(
+                command,
+                check=True,
+                cwd=Path(__file__).resolve().parents[1],
+                timeout=attempt_timeout,
+            )
+            qa = qa_generated_assets(plan, manifest, public_dir)
+            qa_report.write_text(json.dumps(qa, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(
+                f"BLENDER_ASSET_QA_PASS: {qa['validated_assets']} GLB assets and "
+                f"{len(qa['checks']) - qa['validated_assets']} PNG previews validated.",
+                flush=True,
+            )
+            print(f"Headless Blender stage passed on attempt {attempt}.", flush=True)
+            return 0
+        except subprocess.TimeoutExpired:
+            errors.append(f"attempt {attempt}: Blender exceeded {attempt_timeout:.0f}s")
+        except (subprocess.CalledProcessError, RuntimeError, ValueError, OSError, json.JSONDecodeError) as exc:
+            errors.append(f"attempt {attempt}: {type(exc).__name__}: {exc}")
+
+        print(f"BLENDER_ATTEMPT_FAILED: {errors[-1]}", file=sys.stderr, flush=True)
+        if attempt < args.max_attempts and time.monotonic() < deadline:
+            print("Retrying complete Blender generation and QA within the remaining time budget.", flush=True)
+
+    qa_report.write_text(json.dumps({
+        "status": "fail",
+        "attempts": len(errors),
+        "timeout_seconds": args.timeout_seconds,
+        "errors": errors,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    raise SystemExit(
+        "BLENDER_STAGE_FAILED: generation/QA did not pass within the "
+        f"{args.timeout_seconds}s total budget. " + " | ".join(errors)
+    )
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
