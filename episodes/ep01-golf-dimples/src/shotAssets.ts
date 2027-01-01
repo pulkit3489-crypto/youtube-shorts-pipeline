@@ -146,6 +146,7 @@ export const inferBackdropModeFromAssets = (
   ].filter(Boolean).join(' ').toLowerCase();
   const rules: Array<[RegExp, string]> = [
     [/harbor|harbour|dock|pier|shipyard|coast|marina/, 'harbor'],
+    [/\\bpark\\b|public garden|botanical garden|playground|green space/, 'park'],
     [/forest|woodland|dense trees|pine grove|jungle|orchard|parkland/, 'forest'],
     [/airport|airfield|runway|hangar|terminal|aircraft/, 'airport'],
     [/castle|medieval|fortress|stone keep/, 'castle'],
