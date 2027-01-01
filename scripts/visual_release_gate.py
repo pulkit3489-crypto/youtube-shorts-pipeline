@@ -164,7 +164,9 @@ def main() -> int:
         "title": ep.get("title"), "narration": ep.get("narration_plain") or ep.get("narration"),
         "track": ep.get("track"),
         "shots": [{"visual": sh.get("visual"), "camera": sh.get("camera"),
+                   "animation": (sh.get("animation") or {}).get("beats", []),
                    "characters": (sh.get("asset_specifications") or {}).get("characters", []),
+                   "objects": (sh.get("asset_specifications") or {}).get("objects", []),
                    "background": (sh.get("asset_specifications") or {}).get("background", {})}
                   for sh in (ep.get("shots") or []) if isinstance(sh, dict)]
     }
@@ -206,7 +208,7 @@ def main() -> int:
             "well timed, and clear of faces and key action. Set hard_fail=true for blank/placeholder background, unrelated random "
             "text/sign board, severely cropped or missing hero, unlit floating sticker with no contact shadow, "
             "inconsistent main character (wrong hair/jacket or leaf on head), or major mismatch to brief. "
-            "Do NOT infer motion smoothness from stills; set motion_review_required=true. Be conservative; if unsure REJECT. "
+            "Inspect every sampled frame against the shot choreography and physical state declarations. Verify collisional bounding (visible contact, grounding, no gaps or penetration), raycast occlusion (required subjects and contact points remain visible unless intentional occlusion is declared), and material state transitions (initial/intermediate/final states appear in declared order and persist across cuts). Treat any visible mismatch as hard_fail=true and REJECT regardless of average score. Check retained asset identity and continuity across cuts. Do NOT infer continuous motion smoothness or mathematically correct collision solving from stills; set motion_review_required=true and preserve this limitation in the report. Be conservative; if unsure REJECT. "
             "Return ONLY JSON with keys overall_score (number), category_scores (object with the six category names), "
             "hard_fail (boolean), motion_review_required (boolean), defects (array of short strings), decision (PASS or REJECT). "
             "PASS only if overall_score >= 8, every category >= 7, and hard_fail is false. "
