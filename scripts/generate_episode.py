@@ -762,12 +762,13 @@ def _get_groq_api_key() -> str:
 def _post_groq(
     api_key: str,
     prompt: str,
+    model: str = "openai/gpt-oss-120b",
     timeout: int = 45,
     max_output_tokens: int = 8192,
 ) -> str:
-    """Make one bounded Groq request; no model roulette or repeated retries."""
+    """Submit one request to a specific Groq model."""
     payload = {
-        "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip(),
+        "model": model,
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.7,
         "max_tokens": max_output_tokens,
@@ -787,7 +788,7 @@ def _post_groq(
     content = data["choices"][0]["message"]["content"]
     text = str(content or "").strip()
     if not text:
-        raise ValueError("Groq returned empty content.")
+        raise ValueError(f"Groq model '{model}' returned empty content.")
     return text
 
 
@@ -798,19 +799,68 @@ def call_groq(
     required_keys: tuple[str, ...] = (),
     validator=None,
 ) -> str:
-    """Try Groq once as the first backup; fail quickly to the next provider."""
+    """Try up to four bounded requests across Groq's stable free production models."""
     api_key = _get_groq_api_key()
     if not api_key:
         raise RuntimeError("Missing GROQ_API_KEY environment variable.")
-    model = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip()
-    print(f"Trying Groq backup model once: {model}", file=sys.stderr)
-    text = _post_groq(api_key, prompt, timeout=timeout, max_output_tokens=max_output_tokens)
-    if required_keys or validator is not None:
-        parsed = _parse_json_object(text, required_keys=required_keys)
-        if validator is not None:
-            validator(parsed)
-    return text
 
+    # Keep production/free-tier models ahead of preview models. These two
+    # GPT-OSS models are listed as production models; Qwen preview is omitted.
+    configured = os.environ.get("GROQ_MODEL", "").strip()
+    model_order = []
+    for candidate in (configured, "openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+        if candidate and candidate not in model_order:
+            model_order.append(candidate)
+    attempts = [model for model in model_order for _ in range(2)][:4]
+    last_err: Exception | None = None
+
+    for attempt_no, model in enumerate(attempts, start=1):
+        try:
+            print(
+                f"Trying Groq backup attempt {attempt_no}/4: {model}",
+                file=sys.stderr,
+            )
+            text = _post_groq(
+                api_key,
+                prompt,
+                model=model,
+                timeout=timeout,
+                max_output_tokens=max_output_tokens,
+            )
+            if required_keys or validator is not None:
+                parsed = _parse_json_object(text, required_keys=required_keys)
+                if validator is not None:
+                    validator(parsed)
+            return text
+        except HTTPError as err:
+            last_err = err
+            if err.code not in (408, 409, 425, 429, 500, 502, 503, 504):
+                raise
+            retry_after = err.headers.get("Retry-After", "") if err.headers else ""
+            try:
+                delay = min(max(float(retry_after), 1.0), 8.0) if retry_after else min(2 ** attempt_no, 8)
+            except (TypeError, ValueError):
+                delay = min(2 ** attempt_no, 8)
+            print(
+                f"WARN: Groq model '{model}' returned HTTP {err.code}; "
+                f"retrying/failing over after {delay:.0f}s.",
+                file=sys.stderr,
+            )
+            if attempt_no < len(attempts):
+                time.sleep(delay)
+        except (TimeoutError, OSError, URLError, ValueError, RuntimeError) as err:
+            last_err = err
+            print(
+                f"WARN: Groq model '{model}' failed "
+                f"({type(err).__name__}: {err}); trying next bounded attempt.",
+                file=sys.stderr,
+            )
+            if attempt_no < len(attempts):
+                time.sleep(min(2 ** attempt_no, 8))
+
+    raise RuntimeError(
+        f"Groq exhausted {len(attempts)} bounded attempts across models {model_order}: {last_err}"
+    )
 
 def call_openrouter(
     prompt: str,
