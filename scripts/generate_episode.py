@@ -1312,7 +1312,7 @@ This protocol is authoritative for every shot. Follow its requirements in actual
 {execution_protocol[:14000]}
 
 # PROJECT COST, STYLE & AUTOMATION GUARDRAILS
-- Keep the current free Edge TTS + Remotion + Three.js pipeline. No paid APIs, paid stock assets, Blender, or new runtime dependencies.
+- Keep the current free Edge TTS + Remotion + Three.js pipeline. No paid APIs, paid stock assets, or new runtime dependencies. Use the existing headless Blender stage only for local/free story-specific prop GLBs and transparent previews; Remotion + Three.js remains the final video renderer.
 - Build procedural geometry, material textures, parallax layers, and deterministic animation inside the existing renderer. No runtime network downloads or remote HDRIs.
 - Every animation value must be deterministic from the Remotion timeline; never use wall-clock time or unseeded randomness.
 - Preserve the locked Kiggy master design and existing upload/scheduler configuration.
