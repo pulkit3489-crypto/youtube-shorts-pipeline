@@ -17,14 +17,10 @@ class OpeningHookTests(unittest.TestCase):
         self.assertFalse(valid_opening_hook("The bridge buckled. The crowd froze.", "The bridge buckled. The crowd froze."))
         self.assertFalse(valid_opening_hook("One two three four five six seven eight nine ten eleven twelve thirteen.", "One two three four five six seven eight nine ten eleven twelve thirteen."))
 
-    def test_fallback_scripts_open_with_a_hook(self):
+    def test_v2_fallback_scripts_open_with_a_hook(self):
         cast = [{"name": "Mayor"}, {"name": "Toby"}, {"name": "Witness"}]
-        physics = build_story_fallback({"looks_wrong": "build a wavy wall"}, cast)
-        weird = build_story_fallback({"weird_rule": "Every echo costs a coin"}, cast, "weird_rules")
-        self.assertTrue(physics.startswith(build_fallback_hook(cast, "physics")))
-        self.assertTrue(weird.startswith(build_fallback_hook(cast, "weird_rules")))
-
-
+        story = build_story_fallback({"looks_wrong": "an unexpected mechanism"}, cast, "v2")
+        self.assertTrue(story.startswith(build_fallback_hook(cast, "v2")))
 
 
 
@@ -91,28 +87,17 @@ class DirectedAudioTests(unittest.TestCase):
 
 
 class StoryQualityPromptTests(unittest.TestCase):
-    def test_both_tracks_require_character_attachment_and_story_worlds(self):
+    def test_v2_prompt_is_the_only_scriptwriting_authority(self):
         brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
-        topic = {"id": "wr-test-01", "title": "The Borrowed Door", "tone": "mystery"}
-        for track in ("physics", "weird_rules"):
-            prompt = build_prompt(topic, brand, "", track=track)
-            self.assertIn("VIEWER ATTACHMENT & CHARACTER CONTINUITY", prompt)
-            self.assertIn("VISUAL WORLD & ART-DIRECTION CONTRACT", prompt)
-            self.assertIn("No blank white/grey floor", prompt)
-            self.assertIn('"show_board": bool', prompt)
-            self.assertIn("Preserve the same physical location", prompt)
-            self.assertIn("unless the narration explicitly moves", prompt)
-            self.assertNotIn("EACH scene its own unmistakably different background environment", prompt)
-
-    def test_reference_visual_language_is_assigned_to_the_correct_track(self):
-        brand = {"channel": {"name": "Wiki Kiwi", "handle": "@wiggykiwi"}}
-        topic = {"id": "wr-test-01", "title": "The Borrowed Door", "tone": "mystery"}
-        for track in ("physics", "weird_rules"):
-            prompt = build_prompt(topic, brand, "", track=track)
-            self.assertIn("STYLE_BIBLE.md", prompt)
-            self.assertIn("Pivot word \"You see,\"", prompt)
-            self.assertNotIn("STRUCTURE A — COMPETITION & PHYSICS", prompt)
-            self.assertNotIn("BASEPLATE-INSPIRED RHYTHM", prompt)
+        topic = {"id": "v2-test", "title": "A new Kiggy story", "tone": "curious"}
+        prompt = build_prompt(topic, brand, "", track="v2")
+        self.assertIn("V2 MASTER PROMPT AUTHORITY", prompt)
+        self.assertIn("Invent a completely original topic", prompt)
+        self.assertIn("VIEWER ATTACHMENT & CHARACTER CONTINUITY", prompt)
+        self.assertIn("VISUAL WORLD & ART-DIRECTION CONTRACT", prompt)
+        self.assertIn("No blank white/grey floor", prompt)
+        self.assertNotIn("Weird Rules Track", prompt)
+        self.assertNotIn("physics-rule or weird-rule dual-track", prompt)
 
     def test_story_environment_uses_script_authored_details_and_live_sky(self):
         root = Path(__file__).resolve().parents[1]
@@ -129,7 +114,7 @@ class StoryQualityPromptTests(unittest.TestCase):
         self.assertIn("hasAuthoredBackground", scene)
 
     def test_generated_signage_is_always_disabled(self):
-        fallback = build_default_signs({"id": "wr-test-01", "title": "A Door"}, track="weird_rules")
+        fallback = build_default_signs({"id": "v2-test", "title": "A Door"}, track="v2")
         self.assertFalse(fallback["show_board"])
         self.assertFalse(sanitize_signs({"board_title": "RANDOM TEXT"}, fallback)["show_board"])
         self.assertFalse(sanitize_signs({"show_board": True, "board_title": "EXIT"}, fallback)["show_board"])
