@@ -1033,6 +1033,8 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
   const nurse = /nurse|medic|medical staff|paramedic/.test(text);
   const snowColor = colors.find((c) => /snow|ice|winter|arctic/.test(text)) ?? '#EAF4FA';
   const primary = objects[0];
+  const stoneMap = useMemo(() => surfaceTex('stone'), []);
+  const metalMap = useMemo(() => surfaceTex('metal'), []);
   const propText = [primary?.name, primary?.asset_type, primary?.shape_and_details, primary?.geometry_and_construction].filter(Boolean).join(' ').toLowerCase();
   const propColor = (primary?.colors ?? []).find((c) => /^#[0-9a-f]{6}$/i.test(c)) ?? '#B47A42';
   const propPosition: [number, number, number] = [-0.15, 0.72, -1.05];
@@ -1250,6 +1252,7 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   return (
     <group position={base}>
       <ScriptedSceneDetails t={t} background={spec} objects={shotAssets?.objects} characters={shotAssets?.characters} />
+      {/* Build real shaft architecture for elevator stories; do not substitute signage or generic backdrops. */}
       {elevator && (
         <group>
           {[-1.35, 1.35].map((x) => <group key={'lift-guide-' + x} position={[x, 2.8, -8.8]}>
