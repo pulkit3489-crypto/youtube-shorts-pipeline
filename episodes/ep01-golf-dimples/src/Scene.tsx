@@ -102,10 +102,9 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   setLook('locked', false);
   const n = shotNo(t);
   const inputProps = getInputProps() as { track?: string; useBackdropPlates?: boolean; useActor3D?: boolean; audit?: boolean };
-  const isWeirdRules = inputProps.track === 'weird_rules';
   const useActor3D = inputProps.useActor3D === true;
-  const pal = isWeirdRules && n < 5 ? palette(0) : palette(t);
-  const c = camAt(t), tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
+  const pal = palette(t);
+  const c = camAt(t), tod = todOf(n);
   const assetSpec = getShotAssetSpecifications(t);
   const gradientColors = getBackdropGradientColors(assetSpec);
   // Generated plates are optional only; the default render uses the live 3D sky and layered set.
@@ -122,7 +121,7 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const actors = castLook(t, c.p);
   const pts = fxLights(t).slice(0, 3);
   const card: CardLight[] = [
-    { dir: sd, col: pal.sun, i: pal.sunI * 1.12, rim: tod === 'day' ? 0.3 : 1.6 },
+    { dir: sd, col: pal.sun, i: pal.sunI * 1.12, rim: tod === 'day' ? 0.35 : 1.65 },
     ...pts.map((l) => ({ pos: l.pos, col: l.col, i: l.i, rim: 2.2 })),
   ];
   AUDIT.actors = actors;
@@ -132,13 +131,13 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const audit = inputProps.audit;
   return (
     <>
-      <Setup t={t} background={backdropTexture} paletteTime={isWeirdRules && n < 5 ? 0 : t} />
+      <Setup t={t} background={backdropTexture} paletteTime={t} />
       <fog attach="fog" args={[pal.fog, pal.fogNear, pal.fogFar]} />
       <hemisphereLight args={[pal.hemiTop, pal.hemiBot, pal.hemi]} />
       <primitive object={sunTarget} position={[look.x, look.y, look.z]} />
       <directionalLight target={sunTarget} position={[look.x + sd[0] * sDist, look.y + sd[1] * sDist, look.z + sd[2] * sDist]}
         intensity={pal.sunI * 1.12} color={pal.sun} castShadow
-        shadow-mapSize-width={1024} shadow-mapSize-height={1024} shadow-normalBias={0.02}
+        shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-normalBias={0.02}
         shadow-camera-left={-sc} shadow-camera-right={sc} shadow-camera-top={sc} shadow-camera-bottom={-sc}
         shadow-camera-near={sDist - 300} shadow-camera-far={sDist + 300} shadow-bias={-0.0004} shadow-radius={2.2} />
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}

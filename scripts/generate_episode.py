@@ -416,17 +416,14 @@ STORYTELLING_STYLES: list[dict] = [
 ]
 
 
-def select_storytelling_style(topic: dict, track: str = "physics", slot: int = 0) -> dict:
-    """Pick a rotating storytelling style lens compatible with the track so consecutive episodes vary."""
+def select_storytelling_style(topic: dict, track: str = "reference", slot: int = 0) -> dict:
+    """Pick a rotating storytelling lens aligned with the unified STYLE_BIBLE.md formula."""
     explicit = str(topic.get("storytelling_style") or "").strip().lower()
     if explicit:
         for style in STORYTELLING_STYLES:
             if style["id"] == explicit:
                 return style
-    compatible = [s for s in STORYTELLING_STYLES if track in s["tracks"]] or STORYTELLING_STYLES
-    # Offset by track length parity so physics and weird_rules don't mirror each other on the same day.
-    offset = 0 if track == "physics" else 3
-    return compatible[(slot + offset) % len(compatible)]
+    return STORYTELLING_STYLES[slot % len(STORYTELLING_STYLES)]
 
 
 def _format_style_block(style: dict | None) -> str:
@@ -1074,43 +1071,36 @@ def call_gemini(
     raise gemini_err
 
 
-def build_story_fallback(topic: dict, cast: list[dict], track: str = "physics") -> str:
-    """Create a human-paced Authority-vs-Rival-vs-Kiggy story fallback when Gemini hits quota."""
+def build_story_fallback(topic: dict, cast: list[dict], track: str = "reference") -> str:
+    """Create a tight 6-beat STYLE_BIBLE.md story fallback when LLM quota is unavailable."""
     authority = cast[0]["name"]
     rival = cast[1]["name"]
-    if track == "weird_rules":
-        rule = (topic.get("weird_rule") or "Every choice in this town came with an impossible price").rstrip(".")
-        looks = (topic.get("looks_wrong") or "Kiggy prepared for the rule in a way everyone mocked").rstrip(".")
-        stakes = (topic.get("stakes") or f"Soon {rival} pushed the rule too far right in front of the {authority}").rstrip(".")
-        twist = (topic.get("twist") or f"The rule snapped back on {rival} while Kiggy stayed calm").rstrip(".")
-        return (
-            f"{build_fallback_hook(cast, track)} "
-            f"{rule}. "
-            f"So {looks}. "
-            f"The {authority} laughed out loud while {rival} smirked at the crowd. "
-            f"{stakes}. "
-            f"Everybody went dead quiet. "
-            f"{twist}. "
-            f"Weird rule. Real consequences."
-        )
-    raw_looks = (topic.get("looks_wrong") or "building something that looked completely backwards").rstrip(".")
+    raw_looks = (
+        topic.get("looks_wrong")
+        or topic.get("weird_rule")
+        or "doing the exact opposite of what everyone expected"
+    ).rstrip(".")
     looks = raw_looks[0].lower() + raw_looks[1:] if len(raw_looks) > 1 else raw_looks.lower()
-    mech = (topic.get("hidden_mechanism") or "").rstrip(".")
+    stakes = (
+        topic.get("stakes")
+        or f"Right in front of the {authority}, {rival} bet the whole project that Kiggy's version would collapse"
+    ).rstrip(".")
+    mechanism = (
+        topic.get("hidden_mechanism")
+        or topic.get("twist")
+        or "the hidden force actually worked in the opposite direction once real pressure kicked in"
+    ).rstrip(".")
     return (
         f"{build_fallback_hook(cast, track)} "
-        f"Minutes earlier, the {authority} hired two builders for one huge contract: {rival} and Kiggy. "
-        f"{rival} finished first with the sleek textbook version everyone praised. "
-        f"Kiggy did the opposite, {looks}. "
-        f"The whole crowd burst out laughing. "
-        f"The {authority} squinted and said, I paid for a real fix, not a joke! "
-        f"Then came the brutal real-world stress test. "
-        f"{rival}'s clean textbook build failed straight away under pressure. "
-        f"Everybody went dead quiet. "
-        f"Kiggy's weird build held rock solid. "
-        f"Here is why it worked in plain English. "
-        f"{mech}. "
-        f"Right there on the spot, the {authority} handed the entire contract to Kiggy. "
-        f"Looks stupid. Works."
+        f"It is noon on a packed test floor, and Kiggy is standing beside his bizarre build, {looks}. "
+        f"{rival} shows off a glossy textbook version and laughs. "
+        f"The {authority} shakes their head. \"That thing will fail in two seconds,\" they say. "
+        f"{stakes}. "
+        f"Wait — why didn't it break when the pressure hit? "
+        f"You see, {mechanism}. "
+        f"Think of it like pushing against a doorway that only opens when you pull. "
+        f"Dead silent crowd. One smug grin from Kiggy. "
+        f"Turns out the ugly plan was the only one that worked."
     )
 
 

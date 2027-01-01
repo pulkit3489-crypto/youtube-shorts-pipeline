@@ -1522,7 +1522,7 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
 export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam, hideSky = false }) => {
   const isWeirdRules = readWorldProps().track === 'weird_rules';
   const n = shotNo(t);
-  const tod = isWeirdRules && n < 5 ? 'day' : todOf(n);
+  const tod = todOf(n);
   return (
     <>
       {tod === 'day' && !hideSky && <Sky t={t} cam={cam} />}
