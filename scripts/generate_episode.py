@@ -1377,7 +1377,6 @@ def build_prompt(
     topic: dict,
     brand: dict,
     skill_excerpt: str,
-    channel_skill: str = "",
     avoid_topics: list[dict] | None = None,
     theme: dict | None = None,
     mode: str = "short",
@@ -1445,9 +1444,6 @@ Follow this exact 6-beat narrative structure (NO old physics-rule or weird-rule 
 
 # SELECTED TOPIC
 {json.dumps(topic, indent=2)}
-
-# CHANNEL SCRIPT SKILL (excerpt)
-{channel_skill[:2400]}
 
 # CORE ANIMATION RULES AND STYLE FORMULA (SOURCE SKILL)
 {skill_excerpt[:6500]}
@@ -2063,8 +2059,6 @@ def main() -> int:
     if not execution_protocol_text:
         raise RuntimeError("Mandatory production execution protocol is empty; refusing script generation.")
     skill_text = SKILL_PATH.read_text(encoding="utf-8") if SKILL_PATH.exists() else ""
-    channel_skill_path = ROOT / "skills" / "wiggy-kiwi-script-skill" / "SKILL.md"
-    channel_skill_text = channel_skill_path.read_text(encoding="utf-8") if channel_skill_path.exists() else ""
     production_skill_parts = []
     for skill_path in (
         ROOT / "references" / "skills" / "remotion-killer" / "remotion-3d" / "SKILL.md",
@@ -2199,7 +2193,6 @@ def main() -> int:
                     topic,
                     brand,
                     skill_text,
-                    channel_skill_text,
                     avoid_topics=topics,
                     theme=theme,
                     mode=args.mode,
