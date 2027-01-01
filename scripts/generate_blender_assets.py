@@ -362,7 +362,7 @@ def main() -> int:
 
         command = [
             str(blender), "--background", "--factory-startup",
-            "--python", str(worker), "--",
+            "--python", str(worker.resolve()), "--",
             "--plan", str(plan.resolve()),
             "--public-dir", str(public_dir.resolve()),
         ]
