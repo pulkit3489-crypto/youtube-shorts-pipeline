@@ -37,6 +37,15 @@ python3 -u "$ROOT_DIR/scripts/generate_scene_assets.py" \
   --episode-json "$BUILD_DIR/episode.json" \
   --out-dir "$BUILD_DIR"
 
+# Mandatory headless Blender stage: generate story-specific GLB props and transparent previews.
+ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
+echo "==> [1.6/5] Generating per-shot 3D props with headless Blender"
+python3 -u "$ROOT_DIR/scripts/generate_blender_assets.py" \
+  --episode-json "$BUILD_DIR/episode.json" \
+  --plan "$BUILD_DIR/asset_generation_plan.json" \
+  --out-dir "$BUILD_DIR" \
+  --public-dir "$ASSET_PUBLIC_DIR/blender"
+
 # Optional Maobao 2.5D scene renderer. It runs only when a prepared RGBA-layer manifest exists.
 MAOBAO_MANIFEST="${MAOBAO_SCENE_MANIFEST:-$BUILD_DIR/parallax_scenes.json}"
 if [[ -s "$MAOBAO_MANIFEST" ]]; then
@@ -171,6 +180,10 @@ if p.exists():
         props['shots'] = d['shots']
     if d.get('id'):
         props['episodeId'] = d['id']
+    blender_manifest = Path(sys.argv[3])
+    if blender_manifest.is_file():
+        blender_data = json.loads(blender_manifest.read_text(encoding='utf-8'))
+        props['blenderAssets'] = blender_data.get('assets', [])
     if d.get('rotation_slot') is not None:
         props['rotationSlot'] = d['rotation_slot']
 if os.environ.get('HOOK_BACKDROP') and os.environ.get('REVEAL_BACKDROP'):
@@ -178,7 +191,7 @@ if os.environ.get('HOOK_BACKDROP') and os.environ.get('REVEAL_BACKDROP'):
 if sys.argv[2] == '1':
     props['noAudio'] = True
 print(json.dumps(props))
-" "$BUILD_DIR/episode.json" "$([[ -s "$MIX_WAV" ]] && echo 0 || echo 1)")"
+" "$BUILD_DIR/episode.json" "$([[ -s "$MIX_WAV" ]] && echo 0 || echo 1)" "$BUILD_DIR/blender_assets.json")"
 echo "    Remotion props: $PROPS_JSON"
 if [[ "${SKIP_RENDER:-0}" != "1" ]]; then
   RENDER_SCALE="${RENDER_SCALE:-1.0}"
