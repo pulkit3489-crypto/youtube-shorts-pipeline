@@ -27,7 +27,7 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
     from PIL import Image, ImageDraw
     stamps = sorted(set(max(0.1, min(duration - 0.1, duration * p)) for p in
                         (0.01, 0.12, 0.25, 0.38, 0.50, 0.62, 0.75, 0.88, 0.97)))
-    tw, th, lh = 256, 455, 26
+    tw, th, lh = 256, 456, 26
     sheet = Image.new("RGB", (tw * 3, (th + lh) * 3), (18, 22, 30))
     draw = ImageDraw.Draw(sheet)
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
@@ -35,7 +35,7 @@ def make_contact_sheet(video: Path, duration: float, target: Path) -> None:
             frame = Path(tmp) / f"frame-{i:02d}.jpg"
             base = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error"]
             seek = f"{seconds:.3f}"
-            vf = "scale=256:455:force_original_aspect_ratio=decrease,pad=256:455:(ow-iw)/2:(oh-ih)/2"
+            vf = "scale=256:455:force_original_aspect_ratio=decrease,pad=256:456:(ow-iw)/2:(oh-ih)/2,crop=256:455:0:0"
             attempts = (
                 [*base, "-ss", seek, "-i", str(video), "-map", "0:v:0", "-an", "-sn", "-dn",
                  "-frames:v", "1", "-vf", vf, "-q:v", "3", str(frame)],
