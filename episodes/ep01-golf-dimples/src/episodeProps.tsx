@@ -24,7 +24,10 @@ export type HeroPropId =
   | 'wavy_brick_wall'
   | 'generic_beam'
   | 'generic_wheel'
-  | 'generic_tower';
+  | 'generic_tower'
+  | 'car_crumple_zone'
+  | 'reinforced_frame'
+  | 'energy_absorber';
 
 export type GroundStyle = 'fairway' | 'asphalt' | 'dock' | 'runway' | 'plaza' | 'cobble' | 'street';
 export type StressFx = 'airflow' | 'load' | 'wave' | 'electric' | 'vibration' | 'visibility';
@@ -57,6 +60,9 @@ export const HERO_PROP_IDS = new Set<HeroPropId>([
   'generic_beam',
   'generic_wheel',
   'generic_tower',
+  'car_crumple_zone',
+  'reinforced_frame',
+  'energy_absorber',
 ]);
 
 const PROP_ALIASES: Record<string, HeroPropId> = {
@@ -68,6 +74,28 @@ export const normalizePropId = (raw?: string | null, fallback: HeroPropId = 'den
   const cleaned = (raw || '').trim().toLowerCase();
   const k = (PROP_ALIASES[cleaned] || cleaned) as HeroPropId;
   return HERO_PROP_IDS.has(k) ? k : fallback;
+};
+
+
+// Resolve a hero model from the spoken script instead of relying on a fixed
+// per-episode prop. Specific phrases are checked before broad physical terms.
+export const resolveHeroPropFromDialogue = (
+  dialogue?: string | null,
+  fallback: HeroPropId = 'generic_beam',
+): HeroPropId => {
+  const text = (dialogue || '')
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+  if (!text) return fallback;
+
+  const rules: Array<[RegExp, HeroPropId]> = [
+    [/\bcrumple zone\b|\bsoft front\b|\bdeformation\b|\bcrushing\b|\bcollision\b/, 'car_crumple_zone'],
+    [/\bshock absorption\b|\benergy dissipation\b|\bkinetic energy\b|\bbuffer\b/, 'energy_absorber'],
+    [/\breinforced frame\b|\bsteel beam\b|\bimpact resistance\b|\bbending\b|\brigid\b/, 'reinforced_frame'],
+  ];
+  return rules.find(([pattern]) => pattern.test(text))?.[1] ?? fallback;
 };
 
 // ---------------------------------------------------------------- shared procedural textures
@@ -166,13 +194,15 @@ const woodPlankTex = () => ct('jabrocPlank', 256, 128, (g, r) => {
 // Centered horizontally around (0, 0, 0), sitting cleanly on local y = 0.
 // Nominal stage size ~ 0.55m - 0.75m wide, 0.42m - 0.65m tall.
 export const EpisodeProp: React.FC<{
-  id: HeroPropId;
+  id?: HeroPropId;
+  dialogue?: string;
   variant: 'rival' | 'fix';
   t?: number;
   scale?: number;
   mode?: 'stage' | 'lab' | 'trophy';
   accent?: string;
-}> = ({ id, variant, t = 0, scale = 1, mode = 'stage', accent = '#FFB347' }) => {
+}> = ({ id: requestedId, dialogue, variant, t = 0, scale = 1, mode = 'stage', accent = '#FFB347' }) => {
+  const id = resolveHeroPropFromDialogue(dialogue, requestedId ?? 'dented_golf_ball');
   const isFix = variant === 'fix';
   const dimples = useMemo(() => dimpleTex(), []);
   const brick = useMemo(() => brickTex(), []);
@@ -763,6 +793,97 @@ export const EpisodeProp: React.FC<{
               </mesh>
             </group>
           )}
+        </group>
+      );
+      break;
+
+    case 'car_crumple_zone':
+      body = (
+        <group>
+          {/* Longitudinal rails and a deliberately collapsible accordion nose. */}
+          {[-0.2, 0.2].map((x) => (
+            <mesh key={x} position={[x, 0.2, -0.02]} castShadow>
+              <boxGeometry args={[0.065, 0.3, 0.62]} />
+              <meshStandardMaterial color={isFix ? '#64758B' : '#8A5252'} metalness={0.62} roughness={0.42} />
+            </mesh>
+          ))}
+          <mesh position={[0, 0.36, -0.02]} castShadow>
+            <boxGeometry args={[0.5, 0.07, 0.58]} />
+            <meshStandardMaterial color="#303A49" metalness={0.55} roughness={0.48} />
+          </mesh>
+          {Array.from({ length: 5 }, (_, i) => {
+            const z = 0.18 - i * 0.105;
+            const compression = isFix ? 1 : 0.58 + 0.08 * Math.sin(t * 4 + i);
+            return (
+              <mesh key={i} position={[0, 0.2, z]} rotation={[0, 0, isFix ? 0 : (i % 2 === 0 ? 0.12 : -0.12)]} castShadow>
+                <boxGeometry args={[0.34 * compression, 0.075, 0.045]} />
+                <meshStandardMaterial color={isFix ? '#E6A34A' : '#C65B50'} metalness={0.42} roughness={0.52} />
+              </mesh>
+            );
+          })}
+          <mesh position={[0, 0.2, 0.34]} castShadow>
+            <boxGeometry args={[0.48, 0.18, 0.07]} />
+            <meshStandardMaterial color={isFix ? '#F0B65B' : '#A94747'} metalness={0.28} roughness={0.5} />
+          </mesh>
+        </group>
+      );
+      break;
+
+    case 'reinforced_frame':
+      body = (
+        <group>
+          {/* A readable miniature ladder-frame chassis with cross-members. */}
+          {[-0.2, 0.2].map((x) => (
+            <mesh key={x} position={[x, 0.19, 0]} castShadow>
+              <boxGeometry args={[0.075, 0.12, 0.72]} />
+              <meshStandardMaterial color={isFix ? '#A8B8C9' : '#7C5960'} metalness={0.78} roughness={0.32} />
+            </mesh>
+          ))}
+          {[-0.25, 0, 0.25].map((z) => (
+            <mesh key={z} position={[0, 0.2, z]} castShadow>
+              <boxGeometry args={[0.5, 0.095, 0.07]} />
+              <meshStandardMaterial color={isFix ? '#D5A64D' : '#6D5660'} metalness={0.72} roughness={0.35} />
+            </mesh>
+          ))}
+          {isFix ? [-0.16, 0.16].map((x) => (
+            <mesh key={x} position={[x, 0.34, 0]} castShadow>
+              <boxGeometry args={[0.045, 0.22, 0.62]} />
+              <meshStandardMaterial color="#D6E0EA" metalness={0.82} roughness={0.28} />
+            </mesh>
+          )) : (
+            <mesh position={[0, 0.31, 0]} rotation={[0, 0, 0.16]} castShadow>
+              <boxGeometry args={[0.48, 0.06, 0.62]} />
+              <meshStandardMaterial color="#9A5555" metalness={0.45} roughness={0.5} />
+            </mesh>
+          )}
+        </group>
+      );
+      break;
+
+    case 'energy_absorber':
+      body = (
+        <group>
+          {/* Impact buffer: guided piston, compressible spring and end plates. */}
+          <mesh position={[0, 0.12, 0]} castShadow>
+            <boxGeometry args={[0.62, 0.08, 0.38]} />
+            <meshStandardMaterial color="#3C4655" metalness={0.55} roughness={0.55} />
+          </mesh>
+          {[-0.18, 0.18].map((x) => (
+            <group key={x} position={[x, 0.22, 0]}>
+              <mesh position={[0, 0.16, 0]} castShadow>
+                <cylinderGeometry args={[0.025, 0.025, 0.32, 12]} />
+                <meshStandardMaterial color="#C6D0DC" metalness={0.85} roughness={0.28} />
+              </mesh>
+              <mesh position={[0, isFix ? 0.31 : 0.24, 0]} castShadow>
+                <torusGeometry args={[isFix ? 0.09 : 0.055, 0.022, 10, 24]} />
+                <meshStandardMaterial color={isFix ? '#E8B54E' : '#C65B50'} metalness={0.72} roughness={0.34} />
+              </mesh>
+              <mesh position={[0, isFix ? 0.4 : 0.32, 0]} castShadow>
+                <boxGeometry args={[0.16, 0.045, 0.16]} />
+                <meshStandardMaterial color="#8796A8" metalness={0.7} roughness={0.35} />
+              </mesh>
+            </group>
+          ))}
         </group>
       );
       break;
