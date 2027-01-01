@@ -1786,6 +1786,9 @@ def main() -> int:
     ap.add_argument("--mode", choices=["short", "longform"], default="short", help="short (55-68s) or longform (chaptered draft)")
     ap.add_argument("--target-minutes", type=int, default=60, help="Target runtime in minutes for longform mode (default: 60)")
     ap.add_argument("--chapters", type=int, default=10, help="Number of chapters for longform mode (default: 10)")
+    # Backward-compatible inputs for the existing automation; V2 does not load legacy topic banks.
+    ap.add_argument("--track", choices=["auto", "physics", "weird_rules"], default="auto", help="Compatibility input for the existing workflow; ignored by V2 story generation.")
+    ap.add_argument("--episode-id", default="", help="Compatibility input for the existing workflow; ignored by V2 story generation.")
     ap.add_argument("--out-dir", default=str(ROOT / "build" / "current_episode"))
     ap.add_argument("--dry-run", action="store_true", help="Write a non-publishable diagnostic draft without calling the LLM API")
     args = ap.parse_args()
