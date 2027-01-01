@@ -2,22 +2,11 @@ name: Daily YouTube Short - Automated QC & Private Upload
 
 on:
   schedule:
-    # Fixed daily review slots (Asia/Kolkata): 09:30 Physics, 19:30 Weird Rules.
+    # Fixed daily V2 generation slots (Asia/Kolkata): 09:30 and 19:30.
     # GitHub Actions cron uses UTC: 04:00 UTC = 09:30 IST; 14:00 UTC = 19:30 IST.
     - cron: "0 4 * * *"
     - cron: "0 14 * * *"
-  workflow_dispatch:
-    inputs:
-      track:
-        description: "Episode track (auto alternates physics & weird_rules)"
-        required: false
-        default: "auto"
-        type: choice
-        options: [auto, physics, weird_rules]
-      episode_id:
-        description: "Optional topic id from topics.json or weird_rules_topics.json"
-        required: false
-        default: ""
+  workflow_dispatch: {}
 
 concurrency:
   group: daily-short-render
@@ -193,18 +182,7 @@ jobs:
           REQUIRE_REAL_TTS: '1'
           ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
           SCHEDULE_CRON: ${{ github.event.schedule || '' }}
-          INPUT_TRACK: ${{ github.event.inputs.track || '' }}
-          EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
         run: |
-          if [[ -n "$INPUT_TRACK" ]]; then
-            export TRACK="$INPUT_TRACK"
-          elif [[ "$SCHEDULE_CRON" == "0 14 * * *" ]]; then
-            export TRACK="weird_rules"
-          elif [[ "$SCHEDULE_CRON" == "0 4 * * *" ]]; then
-            export TRACK="physics"
-          else
-            export TRACK="auto"
-          fi
           bash scripts/run_daily.sh
 
       - name: Upload build artifacts on failure or review
