@@ -6,7 +6,7 @@ import { useLoader, useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getInputProps, staticFile } from 'remotion';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, TUNNEL_BALL_SMOOTH } from './cues';
+import { V3, camAt, palette, sunDir, clamp, shotNo, todOf, groundY, TUNNEL_BALL_SMOOTH } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
 import { charTexture, setFrame, setLook, CW, CH, PX, OY as CANVAS_OY, FEET } from './draw';
@@ -17,7 +17,7 @@ import { World, fxLights } from './world';
 import { AuditPass, AUDIT } from './audit';
 import { getShotAssetSpecifications, getBackdropGradientColors } from './shotAssets';
 
-type BlenderAssetSpec = { shot: number; src: string; offsetX?: number; scale?: number };
+type BlenderAssetSpec = { shot: number; asset_id?: string; src: string; offsetX?: number; scale?: number };
 
 const BlenderProp: React.FC<{ asset: BlenderAssetSpec; target: V3 }> = ({ asset, target }) => {
   const gltf = useLoader(GLTFLoader, staticFile(asset.src));
@@ -34,7 +34,7 @@ const BlenderProp: React.FC<{ asset: BlenderAssetSpec; target: V3 }> = ({ asset,
   return (
     <primitive
       object={model}
-      position={[target[0] + (asset.offsetX ?? 0), target[1] + 0.45, target[2]]}
+      position={[target[0] + (asset.offsetX ?? 0), groundY(target[0] + (asset.offsetX ?? 0), target[2]) + 0.025, target[2]]}
       scale={asset.scale ?? 1}
     />
   );
@@ -144,7 +144,6 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
   const useBackdropPlates = inputProps.useBackdropPlates === true;
   const backdropTexture = useBackdropPlates ? (n === 1 ? backdrops.hook : n === 3 ? backdrops.reveal : null) : null;
   const useBackdrop = Boolean(backdropTexture);
-  const hasAuthoredBackground = Boolean(assetSpec?.background?.description || assetSpec?.background?.style);
   const camV = new THREE.Vector3(...c.p), lookV = new THREE.Vector3(...c.l);
   const dist = camV.distanceTo(lookV);
   const look = lookV.clone().sub(camV).normalize().multiplyScalar(Math.min(dist, 40)).add(camV);
@@ -175,12 +174,11 @@ export const Scene: React.FC<{ t: number; frame: number; backdrops: { hook: THRE
         shadow-camera-near={sDist - 300} shadow-camera-far={sDist + 300} shadow-bias={-0.0004} shadow-radius={2.2} />
       {pts.map((l, i) => <pointLight key={'pl' + i} position={l.pos} intensity={l.i} color={l.col} decay={2} distance={0} castShadow={false}
         shadow-mapSize-width={512} shadow-mapSize-height={512} shadow-bias={-0.0015} shadow-radius={2.0} shadow-camera-near={0.05} shadow-camera-far={40} />)}
-      <World t={t} cam={c.p} actors={actors} hideSky={useBackdrop} />
+      <World t={t} cam={c.p} actors={actors} hideSky={useBackdrop} blenderAssetIds={blenderAssets.map((asset) => asset.asset_id).filter((id): id is string => Boolean(id))} />
       {blenderAssets.map((asset) => (
         <BlenderProp key={asset.src} asset={asset} target={c.l} />
       ))}
-      {!backdropTexture && !hasAuthoredBackground && n === 1 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#3978B5"} horizon={gradientColors?.[1] ?? "#B8D9DF"} bottom={gradientColors?.[2] ?? "#D7B58A"} /> : null}
-      {!backdropTexture && !hasAuthoredBackground && n === 3 ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? "#172B5B"} horizon={gradientColors?.[1] ?? "#3B83A1"} bottom={gradientColors?.[2] ?? "#D18A54"} /> : null}
+      {!backdropTexture ? <BackdropGradient cam={c.p} look={c.l} fov={c.f} top={gradientColors?.[0] ?? pal.zen} horizon={gradientColors?.[1] ?? pal.hor} bottom={gradientColors?.[2] ?? pal.fog} /> : null}
       {actors.map((a) => <Char key={a.id} a={a} cam={c.p} useActor3D={useActor3D} />)}
       {actors.map((a) => <Contact key={'c' + a.id} a={a} />)}
       {audit ? <AuditPass frame={frame} /> : <LightPost fd={c.fd} ap={c.ap} bloom={tod === 'tunnel' ? 0.34 : 0.18} expo={pal.exp} metal={1.2} />}
