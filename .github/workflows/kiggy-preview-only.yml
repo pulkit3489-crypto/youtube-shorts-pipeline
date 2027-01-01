@@ -89,6 +89,7 @@ jobs:
         run: npx remotion browser ensure
 
       - name: Render one preview frame with scripted 3D assets (no publishing)
+        timeout-minutes: 18
         working-directory: episodes/ep01-golf-dimples
         run: |
           mkdir -p preview-output
@@ -149,7 +150,9 @@ jobs:
             --episode-json episodes/ep01-golf-dimples/preview-output/episode.json \
             --plan episodes/ep01-golf-dimples/preview-output/asset_generation_plan.json \
             --out-dir episodes/ep01-golf-dimples/preview-output \
-            --public-dir episodes/ep01-golf-dimples/public/episode-assets/blender
+            --public-dir episodes/ep01-golf-dimples/public/episode-assets/blender \
+            --timeout-seconds 900 \
+            --max-attempts 2
           python3 - <<'PY'
           import json
           from pathlib import Path
