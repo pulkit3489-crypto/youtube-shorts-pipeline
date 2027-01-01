@@ -1011,7 +1011,7 @@ type ScriptedSceneDetailsProps = {
     environmental_motion?: string[];
     dominant_colors?: string[];
   };
-  objects?: Array<{ name?: string; asset_type?: string; shape_and_details?: string; geometry_and_construction?: string; colors?: string[]; scale_and_position?: string }>;
+  objects?: Array<{ asset_id?: string; name?: string; asset_type?: string; shape_and_details?: string; geometry_and_construction?: string; colors?: string[]; scale_and_position?: string }>;
   characters?: Array<{ name_or_role?: string; appearance_and_proportions?: string; clothing_and_colors?: string; pose_and_expression?: string }>;
 };
 
@@ -1217,9 +1217,11 @@ export const ScriptedSceneDetails: React.FC<ScriptedSceneDetailsProps> = ({ t, b
   );
 };
 
-const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
+const ScriptEnvironmentDetails: React.FC<{ t: number; blenderAssetIds?: string[] }> = ({ t, blenderAssetIds = [] }) => {
   const shotAssets = getShotAssetSpecifications(t);
   const spec = shotAssets?.background;
+  const blenderIds = new Set(blenderAssetIds);
+  const scriptObjects = (shotAssets?.objects ?? []).filter((item) => !item.asset_id || !blenderIds.has(item.asset_id));
   const envMotion = toStringList(spec?.environmental_motion);
   const description = [
     spec?.description, spec?.style, ...toStringList(spec?.architecture_and_landmarks),
@@ -1248,9 +1250,34 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   const stoneMap = useMemo(() => surfaceTex('stone'), []);
   const metalMap = useMemo(() => surfaceTex('metal'), []);
   const glassMap = useMemo(() => surfaceTex('glass'), []);
+  const inferredGround = inferGroundStyleFromAssets(shotAssets);
+  const validGround = new Set<GroundStyle>(['fairway', 'asphalt', 'dock', 'runway', 'plaza', 'cobble', 'street']);
+  const groundStyle: GroundStyle = inferredGround && validGround.has(inferredGround as GroundStyle)
+    ? inferredGround as GroundStyle
+    : (/water|ocean|sea|river|harbor|harbour|dock/.test(description) ? 'dock' : 'plaza');
+  const groundTexture = useMemo(() => groundTexFor(groundStyle), [groundStyle]);
+  const groundTint = groundStyle === 'fairway' ? '#668C4B'
+    : groundStyle === 'dock' ? '#76563B'
+    : groundStyle === 'runway' ? '#747A82'
+    : groundStyle === 'asphalt' ? '#343942'
+    : groundStyle === 'street' ? '#958A78'
+    : groundStyle === 'cobble' ? '#6B665D' : '#777F89';
+  const groundGeometry = useMemo(() => {
+    const geometry = new THREE.PlaneGeometry(76, 76, 40, 40);
+    geometry.rotateX(-Math.PI / 2);
+    const positions = geometry.attributes.position as THREE.BufferAttribute;
+    for (let index = 0; index < positions.count; index++) {
+      positions.setY(index, groundY(positions.getX(index), positions.getZ(index)));
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }, []);
   return (
     <group position={base}>
-      <ScriptedSceneDetails t={t} background={spec} objects={shotAssets?.objects} characters={shotAssets?.characters} />
+      <mesh geometry={groundGeometry} position={[0, -0.045, 0]} receiveShadow>
+        <meshStandardMaterial map={groundTexture} color={groundTint} roughness={groundStyle === 'dock' ? 0.78 : 0.94} />
+      </mesh>
+      <ScriptedSceneDetails t={t} background={spec} objects={scriptObjects} characters={shotAssets?.characters} />
       {/* Build real shaft architecture for elevator stories; do not substitute signage or generic backdrops. */}
       {elevator && (
         <group>
@@ -1397,9 +1424,10 @@ const ScriptEnvironmentDetails: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
+const ScriptPropExtras: React.FC<{ t: number; blenderAssetIds?: string[] }> = ({ t, blenderAssetIds = [] }) => {
   const spec = getShotAssetSpecifications(t);
-  const objects = Array.isArray(spec?.objects) ? spec.objects : [];
+  const blenderIds = new Set(blenderAssetIds);
+  const objects = Array.isArray(spec?.objects) ? spec.objects.filter((item) => !item.asset_id || !blenderIds.has(item.asset_id)) : [];
   const base = sceneBaseForShot(t);
   const bgPalette = toStringList(spec?.background?.dominant_colors)
     .map((c) => c.trim())
@@ -1519,7 +1547,7 @@ const ScriptPropExtras: React.FC<{ t: number }> = ({ t }) => {
   );
 };
 
-export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean }> = ({ t, cam }) => {
+export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: boolean; blenderAssetIds?: string[] }> = ({ t, cam, blenderAssetIds = [] }) => {
   const n = shotNo(t);
   const tod = todOf(n);
   return (
@@ -1527,8 +1555,8 @@ export const World: React.FC<{ t: number; cam: V3; actors: Actor[]; hideSky?: bo
       {/* No generic sky, default sets, fallback floors, scenery packs, props or trophy placeholders.
           Only script-authored environment details and objects are allowed to enter the world. */}
       <Atmosphere t={t} cam={cam} tone={tod === 'tunnel' ? '#8CEBFF' : tod === 'shop' ? '#FFD19A' : '#FFF1C9'} />
-      <ScriptEnvironmentDetails t={t} />
-      <ScriptPropExtras t={t} />
+      <ScriptEnvironmentDetails t={t} blenderAssetIds={blenderAssetIds} />
+      <ScriptPropExtras t={t} blenderAssetIds={blenderAssetIds} />
     </>
   );
 };
