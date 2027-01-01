@@ -85,7 +85,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
                 if exc.code == 429 or exc.code == 404:
                     print(f"WARN: Visual QA model '{candidate}' returned HTTP {exc.code}; switching model.", file=sys.stderr)
                     break
-                if exc.code in RETRYABLE_STATUSES and attempt == 0:
+                if exc.code in RETRYABLE_STATUSES and attempt == 0 and not single_attempt:
                     print(f"WARN: Visual QA model '{candidate}' returned HTTP {exc.code}; retrying in 4s.", file=sys.stderr)
                     time.sleep(4)
                     continue
@@ -95,7 +95,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
                 raise last_error from exc
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, RuntimeError) as exc:
                 last_error = exc
-                if attempt == 0:
+                if attempt == 0 and not single_attempt:
                     print(f"WARN: Visual QA model '{candidate}' failed ({type(exc).__name__}); retrying in 2s.", file=sys.stderr)
                     time.sleep(2)
                     continue
