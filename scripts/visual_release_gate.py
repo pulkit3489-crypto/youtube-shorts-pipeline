@@ -87,7 +87,7 @@ def _gemini_audit_once(api_key: str, model: str, prompt: str, image_b64: str) ->
         raise RuntimeError("Visual audit response was not a JSON object")
     return result
 
-def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single_attempt: bool = False) -> tuple[dict, str]:
+def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single_attempt: bool = False, fallback_once: bool = False) -> tuple[dict, str]:
     image_b64 = base64.b64encode(image_path.read_bytes()).decode("ascii")
     candidates: list[str] = []
     for candidate in ((model,) if single_attempt else (model, *FALLBACK_MODELS)):
@@ -95,7 +95,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
             candidates.append(candidate)
     last_error: Exception | None = None
     for candidate in candidates:
-        for attempt in range(1 if single_attempt else 2):
+        for attempt in range(1 if (single_attempt or fallback_once) else 2):
             try:
                 return _gemini_audit_once(api_key, candidate, prompt, image_b64), candidate
             except urllib.error.HTTPError as exc:
@@ -104,7 +104,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
                 if exc.code == 429 or exc.code == 404:
                     print(f"WARN: Visual QA model '{candidate}' returned HTTP {exc.code}; switching model.", file=sys.stderr)
                     break
-                if exc.code in RETRYABLE_STATUSES and attempt == 0 and not single_attempt:
+                if exc.code in RETRYABLE_STATUSES and attempt == 0 and not (single_attempt or fallback_once):
                     print(f"WARN: Visual QA model '{candidate}' returned HTTP {exc.code}; retrying in 4s.", file=sys.stderr)
                     time.sleep(4)
                     continue
@@ -114,7 +114,7 @@ def gemini_audit(api_key: str, model: str, prompt: str, image_path: Path, single
                 raise last_error from exc
             except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, RuntimeError) as exc:
                 last_error = exc
-                if attempt == 0 and not single_attempt:
+                if attempt == 0 and not (single_attempt or fallback_once):
                     print(f"WARN: Visual QA model '{candidate}' failed ({type(exc).__name__}); retrying in 2s.", file=sys.stderr)
                     time.sleep(2)
                     continue
@@ -130,6 +130,8 @@ def main() -> int:
                     help="Score an owner-supplied reference clip against the generic quality rubric, not an episode brief.")
     ap.add_argument("--single-attempt", action="store_true",
                     help="Use only the configured vision model once; no fallback-model retries.")
+    ap.add_argument("--fallback-once", action="store_true",
+                    help="Try the configured model and fallback models once each, without retrying a model.")
     args = ap.parse_args()
     video = Path(args.video)
     episode_path = Path(args.episode_json) if args.episode_json else None
@@ -214,7 +216,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="short-visual-qa-") as tmp:
         contact = Path(tmp) / "contact-sheet.jpg"
         make_contact_sheet(video, duration, contact)
-        result, used_model = gemini_audit(key, MODEL, prompt, contact, single_attempt=args.single_attempt)
+        result, used_model = gemini_audit(key, MODEL, prompt, contact, single_attempt=args.single_attempt, fallback_once=args.fallback_once)
     scores = result.get("category_scores") or {}
     names = ("character_consistency", "background_quality", "composition",
              "scene_story_match", "caption_quality", "visual_polish")
