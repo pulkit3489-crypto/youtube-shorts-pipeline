@@ -246,7 +246,7 @@ def build_default_signs(topic: dict, rival_name: str = "RIVAL", track: str = "ph
         "board_sub": title_clean,
         "s3_title": f"{rival_name.upper()}'S WAY"[:14],
         "s3_sub": s3_sub,
-        "s4_title": "KIGGY'S MOVE" if prefix == "WR" else "KIGGY'S FIX",
+        "s4_title": "KIGGY'S FIX",
         "s4_sub": s4_sub,
         "ep_label": f"{prefix} {ep_num:02d}",
         "ep_sub": title_clean,
@@ -1170,7 +1170,7 @@ def build_fallback_shots(topic: dict, cast: list[dict], scene_assets: dict, back
         }
         shots.append({
             "shot": idx, "timestamp": timing, "visual": f"{visual}. {action}.",
-            "xray_or_cue": _txt(topic.get("hidden_mechanism") or topic.get("weird_rule") or topic.get("looks_wrong")),
+            "xray_or_cue": _txt(topic.get("hidden_mechanism") or topic.get("looks_wrong")),
             "camera": camera, "kiggy_mood": ["shock", "curiosity", "focus", "determination", "delight"][idx - 1],
             "npc_reactions": "Readable, individually timed reaction; no frozen crowd.",
             "asset_count": 1 + len(chars) + 1,
