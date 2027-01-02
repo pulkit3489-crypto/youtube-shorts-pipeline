@@ -1,4 +1,4 @@
-name: Daily Episode Pipeline
+name: Daily Episode Pipeline + CI
 
 on:
   schedule:
@@ -28,7 +28,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  ci-quality-gate:
+    name: CI quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check cross-repo compatibility
+        run: python3 pipeline/check_compat.py
+
+      - name: Run unified pipeline unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate proof episode and dry-run both tracks
+        run: |
+          python3 pipeline/validate_scene.py pipeline/examples/proof_episode.json
+          python3 pipeline/run_pipeline.py --track physics --dry-run --out-dir /tmp/ci_physics
+          python3 pipeline/run_pipeline.py --track weird_rules --dry-run --out-dir /tmp/ci_weird
+
   generate-episode:
+    name: Generate episode package
+    needs: ci-quality-gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -50,15 +82,19 @@ jobs:
       - name: Select track
         id: track
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_TRACK: ${{ inputs.track }}
         run: |
-          if [[ "${{ github.event_name }}" == "schedule" ]]; then
-            if [[ "${{ github.event.schedule }}" == "0 14 * * *" ]]; then
+          if [[ "$EVENT_NAME" == "schedule" ]]; then
+            if [[ "$SCHEDULE" == "0 14 * * *" ]]; then
               TRACK="weird_rules"
             else
               TRACK="physics"
             fi
           else
-            TRACK="${{ inputs.track }}"
+            TRACK="$INPUT_TRACK"
             if [[ -z "$TRACK" || "$TRACK" == "auto" ]]; then TRACK="physics"; fi
           fi
           echo "track=$TRACK" >> "$GITHUB_OUTPUT"
@@ -68,21 +104,26 @@ jobs:
         shell: bash
         env:
           TOPIC: ${{ inputs.topic }}
+          RUN_ID: ${{ github.run_id }}
+          TRACK: ${{ steps.track.outputs.track }}
         run: |
-          mkdir -p "artifacts/${{ github.run_id }}"
+          OUT="artifacts/$RUN_ID"
+          mkdir -p "$OUT"
           TOPIC_ARGS=()
           if [[ -n "$TOPIC" ]]; then
             TOPIC_ARGS=(--topic "$TOPIC")
           fi
           python3 pipeline/run_pipeline.py \
-            --track "${{ steps.track.outputs.track }}" \
-            --out-dir "artifacts/${{ github.run_id }}" \
+            --track "$TRACK" \
+            --out-dir "$OUT" \
             "${TOPIC_ARGS[@]}"
 
       - name: Generate voiceover, word timings and final SRT
         shell: bash
+        env:
+          RUN_ID: ${{ github.run_id }}
         run: |
-          OUT="artifacts/${{ github.run_id }}"
+          OUT="artifacts/$RUN_ID"
           python3 - "$OUT/episode.json" "$OUT/narration.txt" "$OUT/narration-directed.txt" "$OUT/music-mood.txt" <<'PY'
           import json, pathlib, sys
           episode = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
