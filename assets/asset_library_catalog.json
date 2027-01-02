@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "style_contract": "Stylized low-poly / hand-painted 3D environments with saturated color fields; retain existing flat 2D toon character cards. Do not mix photoreal scans into foreground hero shots.",
+  "packs": [
+    {
+      "pack_id": "quaternius-stylized-nature",
+      "name": "Quaternius Stylized Nature MegaKit",
+      "source": "Quaternius official pack",
+      "url": "https://quaternius.com/packs/stylizednaturemegakit",
+      "license": "CC0-1.0",
+      "style": "stylized textured nature",
+      "asset_count": 116,
+      "kinds": [
+        "background",
+        "object"
+      ],
+      "keywords": [
+        "tree",
+        "trees",
+        "grass",
+        "fairway",
+        "golf",
+        "bush",
+        "bushes",
+        "rock",
+        "rocks",
+        "flower",
+        "flowers",
+        "plant",
+        "plants",
+        "forest",
+        "garden",
+        "park",
+        "nature",
+        "mountain",
+        "foliage",
+        "leaf",
+        "leaves",
+        "shore",
+        "coast"
+      ]
+    },
+    {
+      "pack_id": "quaternius-modular-sci-fi",
+      "name": "Quaternius Modular Sci-Fi MegaKit",
+      "source": "Quaternius official pack",
+      "url": "https://quaternius.com/packs/modularscifimegakit.html",
+      "license": "CC0-1.0",
+      "style": "stylized modular sci-fi environment",
+      "asset_count": 277,
+      "kinds": [
+        "background",
+        "object"
+      ],
+      "keywords": [
+        "sci-fi",
+        "scifi",
+        "laboratory",
+        "lab",
+        "test chamber",
+        "machine",
+        "machinery",
+        "industrial",
+        "corridor",
+        "platform",
+        "door",
+        "wall",
+        "floor",
+        "panel",
+        "crate",
+        "robot",
+        "mechanical",
+        "futuristic",
+        "tunnel"
+      ]
+    },
+    {
+      "pack_id": "quaternius-downtown-city",
+      "name": "Quaternius Downtown City MegaKit",
+      "source": "Quaternius official pack",
+      "url": "https://quaternius.com/packs/downtowncitymegakit.html",
+      "license": "CC0-1.0",
+      "style": "stylized modular city environment",
+      "asset_count": 315,
+      "kinds": [
+        "background",
+        "object"
+      ],
+      "keywords": [
+        "city",
+        "street",
+        "town",
+        "building",
+        "buildings",
+        "road",
+        "sidewalk",
+        "urban",
+        "shop",
+        "store",
+        "apartment",
+        "skyscraper",
+        "downtown",
+        "traffic"
+      ]
+    },
+    {
+      "pack_id": "quaternius-fantasy-props",
+      "name": "Quaternius Fantasy Props MegaKit",
+      "source": "Quaternius official pack",
+      "url": "https://quaternius.com/packs/fantasypropsmegakit",
+      "license": "CC0-1.0",
+      "style": "stylized low-poly props",
+      "asset_count": 211,
+      "kinds": [
+        "object"
+      ],
+      "keywords": [
+        "medieval",
+        "fantasy",
+        "chest",
+        "crate",
+        "barrel",
+        "book",
+        "potion",
+        "tool",
+        "market",
+        "stall",
+        "furniture",
+        "table",
+        "chair",
+        "vegetable",
+        "fruit",
+        "lantern"
+      ]
+    },
+    {
+      "pack_id": "poly-haven-cc0",
+      "name": "Poly Haven public 3D asset library",
+      "source": "Poly Haven official library",
+      "url": "https://polyhaven.com/",
+      "license": "CC0-1.0",
+      "style": "photoreal PBR; background/reference use only, avoid mixing into toon foreground assets",
+      "asset_count": 0,
+      "kinds": [
+        "background"
+      ],
+      "keywords": [
+        "photoreal background",
+        "real-world reference",
+        "hdr",
+        "hdr lighting",
+        "pbr material"
+      ]
+    }
+  ]
+}
