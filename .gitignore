@@ -1,14 +1,37 @@
-# Python caches & virtualenvs
+# Secrets & OAuth credentials — NEVER commit!
+.env
+.env.*
+!.env.example
+client_secret*.json
+*token*.json
+*.pem
+*.key
+
+# Node / Remotion
+node_modules/
+.remotion/
+
+# Python
 __pycache__/
 *.py[cod]
-*.egg-info/
 .venv/
+venv/
 
-# Node / Remotion dependencies & build outputs
-node_modules/
-episodes/
+# Generated builds & renders
 build/
 renders/
+out/
+*.mp4
+*.mov
 *.wav
+
+# Explicitly retain creative reference videos in Git LFS.
+!references/
+!references/videos/
+!references/videos/*.mp4
+
 *.tmp
+
+# OS / editor
 .DS_Store
+Thumbs.db

@@ -1,0 +1,71 @@
+name: One-Time OpenRouter Trial
+
+on:
+  push:
+    branches:
+      - trial/openrouter-once-20261231
+    paths:
+      - .github/workflows/openrouter-once.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openrouter-once-trial
+  cancel-in-progress: false
+
+jobs:
+  generate-one-episode:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Require OpenRouter secret
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTERAPIKEY }}
+        run: |
+          if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
+            echo "::error::Add OPENROUTER_API_KEY (or OPENROUTERAPIKEY) in GitHub Actions secrets."
+            exit 1
+          fi
+          echo "OpenRouter secret is configured; its value will not be printed."
+
+      - name: Generate exactly one episode using OpenRouter only
+        env:
+          AI_PROVIDER: openrouter
+          GEMINI_API_KEY: ""
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTERAPIKEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || '' }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python3 -u scripts/generate_episode.py --out-dir build/openrouter-once --track physics
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("build/openrouter-once/episode.json")
+          if not p.is_file():
+              raise SystemExit("OpenRouter did not produce episode.json")
+          data = json.loads(p.read_text(encoding="utf-8"))
+          for key in ("title", "narration_plain", "narration_directed", "shots"):
+              if key not in data:
+                  raise SystemExit(f"Generated episode is missing required field: {key}")
+          if not str(data["narration_plain"]).strip() or not isinstance(data["shots"], list) or not data["shots"]:
+              raise SystemExit("Generated episode content or shot list is empty")
+          print(f"Validated one OpenRouter-generated episode: {data.get('title', 'untitled')}")
+          PY
+
+      - name: Save generated episode artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openrouter-one-time-episode
+          path: build/openrouter-once/
+          if-no-files-found: error
+          retention-days: 7

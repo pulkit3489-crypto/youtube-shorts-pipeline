@@ -1,0 +1,49 @@
+{
+  "purpose": "Owner-supplied creative references only; not source footage for reuse.",
+  "files": [
+    {
+      "path": "references/videos/1.mp4",
+      "bytes": 13247034,
+      "sha256": "413209918210c75ae51f93a9caabf79f7b390b63ccf60527f02ff663656238fa"
+    },
+    {
+      "path": "references/videos/2.mp4",
+      "bytes": 14616846,
+      "sha256": "c91ad3b41c070d7d770debc83db157f7695fee9f0c12877048122ffbfdb920c1"
+    },
+    {
+      "path": "references/videos/3.mp4",
+      "bytes": 14374682,
+      "sha256": "f4f625576e9aafcec4139e80fa19f056b2bc9dda2729252f4151fbcd828debe4"
+    },
+    {
+      "path": "references/videos/4.mp4",
+      "bytes": 13266599,
+      "sha256": "0710bbb7a25bc3a3d224efc408489abb0c9a5eeca1c6c5e8e5ac3094d00e8d7e"
+    },
+    {
+      "path": "references/videos/5.mp4",
+      "bytes": 14839338,
+      "sha256": "3d0c4c159c9660c7ca3d9da56047a1120db389330c931b88d64113458237db13"
+    },
+    {
+      "path": "references/videos/6.mp4",
+      "bytes": 13130851,
+      "sha256": "daef0677a18475f0982a7154b3b8478174eab8890b938929c6c8cab83b27eca8"
+    },
+    {
+      "path": "references/videos/7.mp4",
+      "bytes": 14341843,
+      "sha256": "afc084c71183f911ddf3e000af6e92f910f07ccd6dc66a036094e4513538692f"
+    },
+    {
+      "path": "references/videos/8.mp4",
+      "bytes": 14249598,
+      "sha256": "568d1af3166db86a2e9c300cd816b25526e2758a6479702b36e5adee415ce8e3"
+    }
+  ],
+  "total_bytes": 112066791,
+  "total_mib": 106.9,
+  "lfs_upload_status": "uploaded_to_origin_main",
+  "note": "All eight owner-supplied MP4 LFS objects were uploaded to GitHub. SHA-256 values are the Git LFS object OIDs. Video metadata (duration, dimensions, FPS) has not yet been probed."
+}

@@ -1,0 +1,108 @@
+name: Weekly Long-Form Draft Pipeline (Tue & Fri)
+
+on:
+  # Paused: run manually only when long-form production is explicitly requested.
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Episode track (auto alternates physics & weird_rules)"
+        required: false
+        default: "auto"
+        type: choice
+        options: [auto, physics, weird_rules]
+      episode_id:
+        description: "Optional topic id from topics.json or weird_rules_topics.json"
+        required: false
+        default: ""
+
+concurrency:
+  group: weekly-longform-draft
+  cancel-in-progress: false
+
+jobs:
+  build-longform-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install system deps (ffmpeg)
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -version | head -n 1
+          else
+            sudo apt-get update -o Acquire::Retries=3 -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
+          fi
+
+      - name: Install Python deps
+        run: pip install -r requirements.txt
+
+      - name: Generate 1-hour chaptered script (10 chapters, ~9.5k-10.5k words) & Edge TTS draft
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTERAPIKEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || '' }}
+          INPUT_TRACK: ${{ github.event.inputs.track || '' }}
+          EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
+        run: |
+          mkdir -p build/weekly_longform
+          if [[ -n "$INPUT_TRACK" ]]; then
+            TRACK="$INPUT_TRACK"
+          elif [[ "$(date -u +%u)" == "5" ]]; then
+            TRACK="weird_rules"
+          else
+            TRACK="physics"
+          fi
+          GEN_ARGS=(--mode longform --target-minutes 60 --chapters 10 --track "$TRACK" --out-dir build/weekly_longform)
+          if [[ -n "${EPISODE_ID:-}" ]]; then GEN_ARGS+=(--episode-id "$EPISODE_ID"); fi
+          if [[ -z "${GEMINI_API_KEY:-}" && -z "${OPENROUTER_API_KEY:-}" ]]; then GEN_ARGS+=(--dry-run); fi
+          python3 -u scripts/generate_episode.py "${GEN_ARGS[@]}"
+          python3 -u scripts/make_longform_thumbnail.py \
+            --episode-json build/weekly_longform/episode.json \
+            --out build/weekly_longform/thumbnail.jpg
+          python3 -u scripts/generate_community_posts.py \
+            --episode-json build/weekly_longform/episode.json \
+            --routine weekly-longform \
+            --out build/weekly_longform/community_posts.json
+          MUSIC_MOOD="$(python3 -c "
+          import json
+          d = json.load(open('build/weekly_longform/episode.json', encoding='utf-8'))
+          m = str(d.get('music_mood') or '').lower().strip()
+          print(m if m in ('curious', 'comedy', 'emotional', 'horror', 'thriller', 'bittersweet') else 'curious')
+          ")"
+          SCRIPT_FILE="build/weekly_longform/narration_plain.txt"
+          python3 -c "
+          import json
+          from pathlib import Path
+          d = json.load(open('build/weekly_longform/episode.json', encoding='utf-8'))
+          txt = (d.get('narration_plain') or '').strip()
+          Path('$SCRIPT_FILE').write_text(txt, encoding='utf-8')
+          print('Longform words:', len(txt.split()), '| chapters:', len(d.get('chapters') or []), '| est_min:', d.get('estimated_minutes'))
+          "
+          if [[ -s "$SCRIPT_FILE" ]] && ! grep -q "Dry-run placeholder" "$SCRIPT_FILE"; then
+            python3 -u scripts/build_edge_tts.py \
+              --text-file "$SCRIPT_FILE" \
+              --voice "${EDGE_TTS_VOICE:-en-US-DavisNeural}" \
+              --rate="+5%" \
+              --pitch="+0Hz" \
+              --mood="$MUSIC_MOOD" \
+              --out-wav build/weekly_longform/longform_mix.wav \
+              --out-words build/weekly_longform/words.json
+            python3 -u scripts/make_srt.py build/weekly_longform/words.json build/weekly_longform/captions.srt
+          fi
+
+      - name: Upload long-form draft package
+        uses: actions/upload-artifact@v7
+        with:
+          name: weekly-longform-${{ github.run_id }}
+          path: build/weekly_longform/
+          retention-days: 14

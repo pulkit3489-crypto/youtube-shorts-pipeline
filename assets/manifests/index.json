@@ -1,0 +1,605 @@
+{
+  "total": 100,
+  "items": [
+    {
+      "id": "ep01-golf-dimples",
+      "track": "physics",
+      "manifest": "assets/manifests/ep01-golf-dimples.json",
+      "title": "Why Golfers Smashed Brand-New Balls"
+    },
+    {
+      "id": "ep02-f1-skid-plank",
+      "track": "physics",
+      "manifest": "assets/manifests/ep02-f1-skid-plank.json",
+      "title": "The Wooden Plank Under Every F1 Car"
+    },
+    {
+      "id": "ep03-anchor-chain",
+      "track": "physics",
+      "manifest": "assets/manifests/ep03-anchor-chain.json",
+      "title": "Why Ships Trust Heavy Chain Over Anchors"
+    },
+    {
+      "id": "ep04-round-plane-windows",
+      "track": "physics",
+      "manifest": "assets/manifests/ep04-round-plane-windows.json",
+      "title": "Why Square Airplane Windows Were Deadly"
+    },
+    {
+      "id": "ep05-skyscraper-pendulum",
+      "track": "physics",
+      "manifest": "assets/manifests/ep05-skyscraper-pendulum.json",
+      "title": "The Giant Gold Ball Inside a Skyscraper"
+    },
+    {
+      "id": "ep06-tiny-jeans-pocket",
+      "track": "physics",
+      "manifest": "assets/manifests/ep06-tiny-jeans-pocket.json",
+      "title": "Why Every Pair of Jeans Has a Tiny Useless Pocket"
+    },
+    {
+      "id": "ep07-rumble-strips",
+      "track": "physics",
+      "manifest": "assets/manifests/ep07-rumble-strips.json",
+      "title": "Why Engineers Deliberately Wrecked the Edge of Highways"
+    },
+    {
+      "id": "ep08-lightening-holes",
+      "track": "physics",
+      "manifest": "assets/manifests/ep08-lightening-holes.json",
+      "title": "Why Airplane Makers Drill Giant Holes Inside Solid Metal"
+    },
+    {
+      "id": "ep09-lighthouse-stripes",
+      "track": "physics",
+      "manifest": "assets/manifests/ep09-lighthouse-stripes.json",
+      "title": "Why Lighthouses Were Painted Like Giant Candy Canes"
+    },
+    {
+      "id": "ep10-spiral-stairs-clockwise",
+      "track": "physics",
+      "manifest": "assets/manifests/ep10-spiral-stairs-clockwise.json",
+      "title": "Why Medieval Castle Stairs Almost Always Curve One Way"
+    },
+    {
+      "id": "ep11-ground-pin-longer",
+      "track": "physics",
+      "manifest": "assets/manifests/ep11-ground-pin-longer.json",
+      "title": "Why One Metal Prong on Your Plug Is Always Longer"
+    },
+    {
+      "id": "ep12-bulbous-bow",
+      "track": "physics",
+      "manifest": "assets/manifests/ep12-bulbous-bow.json",
+      "title": "Why Giant Ships Have a Weird Bulb Underwater"
+    },
+    {
+      "id": "ep13-coned-train-wheels",
+      "track": "physics",
+      "manifest": "assets/manifests/ep13-coned-train-wheels.json",
+      "title": "How Trains Turn Corners Without a Steering Wheel"
+    },
+    {
+      "id": "ep14-bridge-gaps",
+      "track": "physics",
+      "manifest": "assets/manifests/ep14-bridge-gaps.json",
+      "title": "Why Engineers Leave Giant Metal Gaps Across Bridges"
+    },
+    {
+      "id": "ep15-crinkle-crankle-wall",
+      "track": "physics",
+      "manifest": "assets/manifests/ep15-crinkle-crankle-wall.json",
+      "title": "Why This Wavy Brick Wall Uses Less Brick Than a Straight One"
+    },
+    {
+      "id": "ep16-airplane-winglet",
+      "track": "physics",
+      "manifest": "assets/manifests/ep16-airplane-winglet.json",
+      "title": "Why Airliners Bend Their Wingtips Straight Up"
+    },
+    {
+      "id": "ep17-train-rail-gaps",
+      "track": "physics",
+      "manifest": "assets/manifests/ep17-train-rail-gaps.json",
+      "title": "Why Classic Train Tracks Leave Spaces Between Rails"
+    },
+    {
+      "id": "ep18-manhole-circle",
+      "track": "physics",
+      "manifest": "assets/manifests/ep18-manhole-circle.json",
+      "title": "Why Manhole Covers Are Almost Never Square"
+    },
+    {
+      "id": "ep19-shipping-corrugated",
+      "track": "physics",
+      "manifest": "assets/manifests/ep19-shipping-corrugated.json",
+      "title": "Why Cargo Containers Are Made of Bent Sheet Metal"
+    },
+    {
+      "id": "ep20-bridge-arch-stones",
+      "track": "physics",
+      "manifest": "assets/manifests/ep20-bridge-arch-stones.json",
+      "title": "How Stone Arches Stand for 2,000 Years Without Mortar"
+    },
+    {
+      "id": "ep21-elevator-counterweight",
+      "track": "physics",
+      "manifest": "assets/manifests/ep21-elevator-counterweight.json",
+      "title": "Why Every Elevator Carries a Secret Twin Behind the Wall"
+    },
+    {
+      "id": "ep22-jet-chevron-nozzle",
+      "track": "physics",
+      "manifest": "assets/manifests/ep22-jet-chevron-nozzle.json",
+      "title": "Why Some Jet Engines Have Zig-Zag Teeth at the Back"
+    },
+    {
+      "id": "ep23-car-crumple-zone",
+      "track": "physics",
+      "manifest": "assets/manifests/ep23-car-crumple-zone.json",
+      "title": "Why Modern Cars Are Built to Crush on Purpose"
+    },
+    {
+      "id": "ep24-ball-bearings-gap",
+      "track": "physics",
+      "manifest": "assets/manifests/ep24-ball-bearings-gap.json",
+      "title": "Why Heavy Machines Ride on Tiny Loose Steel Balls"
+    },
+    {
+      "id": "ep25-suspension-catenary",
+      "track": "physics",
+      "manifest": "assets/manifests/ep25-suspension-catenary.json",
+      "title": "Why Suspension Bridge Cables Always Hang in a Curve"
+    },
+    {
+      "id": "ep26-bike-gyro-trail",
+      "track": "physics",
+      "manifest": "assets/manifests/ep26-bike-gyro-trail.json",
+      "title": "Why Bicycles Steer Themselves Without a Rider"
+    },
+    {
+      "id": "ep27-dam-curved-wall",
+      "track": "physics",
+      "manifest": "assets/manifests/ep27-dam-curved-wall.json",
+      "title": "Why Giant Concrete Dams Curve Toward the Water"
+    },
+    {
+      "id": "ep28-powerline-slack",
+      "track": "physics",
+      "manifest": "assets/manifests/ep28-powerline-slack.json",
+      "title": "Why Power Lines Never Hang Tight Between Poles"
+    },
+    {
+      "id": "ep29-ice-skate-blade",
+      "track": "physics",
+      "manifest": "assets/manifests/ep29-ice-skate-blade.json",
+      "title": "Why Skating on a Flat Shoe Fails While a Thin Blade Glides"
+    },
+    {
+      "id": "ep30-rocket-bell-nozzle",
+      "track": "physics",
+      "manifest": "assets/manifests/ep30-rocket-bell-nozzle.json",
+      "title": "Why Rockets Flare Into a Giant Bell at the Bottom"
+    },
+    {
+      "id": "ep31-honeycomb-core",
+      "track": "physics",
+      "manifest": "assets/manifests/ep31-honeycomb-core.json",
+      "title": "Why Super-Strong Airplane Floors Are Mostly Empty Air"
+    },
+    {
+      "id": "ep32-chimney-venturi",
+      "track": "physics",
+      "manifest": "assets/manifests/ep32-chimney-venturi.json",
+      "title": "Why Old Forges Built Chimneys Ridiculously Tall"
+    },
+    {
+      "id": "ep33-sub-round-hull",
+      "track": "physics",
+      "manifest": "assets/manifests/ep33-sub-round-hull.json",
+      "title": "Why Deep-Sea Submarines Are Never Shaped Like Boxes"
+    },
+    {
+      "id": "ep34-spiral-spring-watch",
+      "track": "physics",
+      "manifest": "assets/manifests/ep34-spiral-spring-watch.json",
+      "title": "How a Tiny Hair-Thin Spiral Tracks Time Without Batteries"
+    },
+    {
+      "id": "ep35-ship-keel-bulb",
+      "track": "physics",
+      "manifest": "assets/manifests/ep35-ship-keel-bulb.json",
+      "title": "Why Racing Sailboats Bolt Tons of Lead Under the Hull"
+    },
+    {
+      "id": "ep36-rail-sand-nozzle",
+      "track": "physics",
+      "manifest": "assets/manifests/ep36-rail-sand-nozzle.json",
+      "title": "Why Modern Trains Literally Spray Sand Onto the Rails"
+    },
+    {
+      "id": "ep37-car-spoiler-upside",
+      "track": "physics",
+      "manifest": "assets/manifests/ep37-car-spoiler-upside.json",
+      "title": "Why Race Car Wings Are Mounted Upside Down"
+    },
+    {
+      "id": "ep38-wind-turbine-three",
+      "track": "physics",
+      "manifest": "assets/manifests/ep38-wind-turbine-three.json",
+      "title": "Why Wind Turbines Almost Always Stop at Three Blades"
+    },
+    {
+      "id": "ep39-thermos-vacuum",
+      "track": "physics",
+      "manifest": "assets/manifests/ep39-thermos-vacuum.json",
+      "title": "Why the Best Barrier Against Heat Is Literally Nothing"
+    },
+    {
+      "id": "ep40-brake-rotor-slots",
+      "track": "physics",
+      "manifest": "assets/manifests/ep40-brake-rotor-slots.json",
+      "title": "Why Performance Brakes Are Full of Holes and Slots"
+    },
+    {
+      "id": "ep41-helicopter-tail",
+      "track": "physics",
+      "manifest": "assets/manifests/ep41-helicopter-tail.json",
+      "title": "Why Almost Every Helicopter Needs a Tiny Sideways Rotor"
+    },
+    {
+      "id": "ep42-acoustic-foam-spikes",
+      "track": "physics",
+      "manifest": "assets/manifests/ep42-acoustic-foam-spikes.json",
+      "title": "Why Recording Studios Cover Flat Walls With Foam Pyramids"
+    },
+    {
+      "id": "ep43-pipe-elbow-turn",
+      "track": "physics",
+      "manifest": "assets/manifests/ep43-pipe-elbow-turn.json",
+      "title": "Why Plumbers Hate Sharp 90-Degree Corners in Fast Pipes"
+    },
+    {
+      "id": "ep44-crane-counterjib",
+      "track": "physics",
+      "manifest": "assets/manifests/ep44-crane-counterjib.json",
+      "title": "Why Tower Cranes Hang Heavy Concrete Blocks Behind Them"
+    },
+    {
+      "id": "ep45-solar-tilt-angle",
+      "track": "physics",
+      "manifest": "assets/manifests/ep45-solar-tilt-angle.json",
+      "title": "Why Engineers Tilt Flat Solar Panels at One Exact Angle"
+    },
+    {
+      "id": "ep46-lightning-rod-point",
+      "track": "physics",
+      "manifest": "assets/manifests/ep46-lightning-rod-point.json",
+      "title": "Why Tall Buildings Put a Tiny Metal Needle on the Roof"
+    },
+    {
+      "id": "ep47-ship-plimsoll-mark",
+      "track": "physics",
+      "manifest": "assets/manifests/ep47-ship-plimsoll-mark.json",
+      "title": "Why Cargo Ships Paint a Tiny Target Symbol on the Side"
+    },
+    {
+      "id": "ep48-gear-involute-tooth",
+      "track": "physics",
+      "manifest": "assets/manifests/ep48-gear-involute-tooth.json",
+      "title": "Why Gear Teeth Are Never Straight Flat Rectangles"
+    },
+    {
+      "id": "ep49-golf-tee-height",
+      "track": "physics",
+      "manifest": "assets/manifests/ep49-golf-tee-height.json",
+      "title": "Why Golfers Balance a Ball on a Fragile Wooden Peg"
+    },
+    {
+      "id": "ep50-suspension-coil-gap",
+      "track": "physics",
+      "manifest": "assets/manifests/ep50-suspension-coil-gap.json",
+      "title": "Why Car Springs Are Twisted Into Spirals Instead of Straight Bars"
+    },
+    {
+      "id": "wr01-borrowed-shadows",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr01-borrowed-shadows.json",
+      "title": "Every Lie Moves Your Shadow Further Away"
+    },
+    {
+      "id": "wr02-pause-button-debt",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr02-pause-button-debt.json",
+      "title": "One Person Remembers Every Time You Freeze Time"
+    },
+    {
+      "id": "wr03-rented-laugh",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr03-rented-laugh.json",
+      "title": "Every Laugh Costs One Minute of Memory"
+    },
+    {
+      "id": "wr04-echo-doorbell",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr04-echo-doorbell.json",
+      "title": "The Doorbell That Rings From Ten Minutes Ahead"
+    },
+    {
+      "id": "wr05-gravity-tax",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr05-gravity-tax.json",
+      "title": "Bragging Out Loud Makes You Float Three Inches Higher"
+    },
+    {
+      "id": "wr06-last-footstep",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr06-last-footstep.json",
+      "title": "Footprints Stay Wet Until a Promise Is Kept"
+    },
+    {
+      "id": "wr07-quiet-coins",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr07-quiet-coins.json",
+      "title": "Every Coin Screams When You Overpay"
+    },
+    {
+      "id": "wr08-memory-receipt",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr08-memory-receipt.json",
+      "title": "Buying Coffee Prints One Forgotten Kindness"
+    },
+    {
+      "id": "wr09-borrowed-height",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr09-borrowed-height.json",
+      "title": "Every Compliment Shrinks You Half an Inch"
+    },
+    {
+      "id": "wr10-night-bus-stops",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr10-night-bus-stops.json",
+      "title": "The Bus Only Stops If You Hold Your Breath"
+    },
+    {
+      "id": "wr11-truth-elevator",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr11-truth-elevator.json",
+      "title": "This Elevator Drops One Floor Per Awkward Silence"
+    },
+    {
+      "id": "wr12-rain-umbrella-swap",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr12-rain-umbrella-swap.json",
+      "title": "Your Umbrella Keeps Someone Else Dry Instead"
+    },
+    {
+      "id": "wr13-honest-mirror",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr13-honest-mirror.json",
+      "title": "The Hallway Mirror Blinks Two Seconds Late"
+    },
+    {
+      "id": "wr14-whisper-clock",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr14-whisper-clock.json",
+      "title": "Your Kitchen Clock Freezes Whenever You Feel Safe"
+    },
+    {
+      "id": "wr15-honk-tax",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr15-honk-tax.json",
+      "title": "Honking Your Car Horn Switches Off Your AC"
+    },
+    {
+      "id": "wr16-missing-step",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr16-missing-step.json",
+      "title": "The Staircase Gains a Step Only When You Rush"
+    },
+    {
+      "id": "wr17-reverse-tips",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr17-reverse-tips.json",
+      "title": "Tipping Zero Makes Your Shoes Squeak Like Clowns"
+    },
+    {
+      "id": "wr18-echo-name",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr18-echo-name.json",
+      "title": "Never Answer Your Name From Across the Fog"
+    },
+    {
+      "id": "wr19-paper-promise",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr19-paper-promise.json",
+      "title": "Unkept Promises Turn Into Heavy Paper Planes"
+    },
+    {
+      "id": "wr20-sleep-receipt",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr20-sleep-receipt.json",
+      "title": "Your Dream Leaves a Sticky Note on the Fridge"
+    },
+    {
+      "id": "wr21-red-light-truth",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr21-red-light-truth.json",
+      "title": "Red Lights Stay Red Until One Driver Tells the Truth"
+    },
+    {
+      "id": "wr22-lost-umbrella-train",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr22-lost-umbrella-train.json",
+      "title": "The Last Train Only Carries Things You Forgot"
+    },
+    {
+      "id": "wr23-compliment-weather",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr23-compliment-weather.json",
+      "title": "Every Honest Thank-You Clears One Cloud"
+    },
+    {
+      "id": "wr24-glass-shoe-step",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr24-glass-shoe-step.json",
+      "title": "Floor Tiles Remember Who Walked Fastest"
+    },
+    {
+      "id": "wr25-battery-laughter",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr25-battery-laughter.json",
+      "title": "Airport Phones Charge Only From Genuine Laughs"
+    },
+    {
+      "id": "wr26-quiet-footprints",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr26-quiet-footprints.json",
+      "title": "In Fresh Snow, Only Unseen Guests Leave Prints"
+    },
+    {
+      "id": "wr27-floating-homework",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr27-floating-homework.json",
+      "title": "Every Weak Excuse Turns Your Backpack Lighter"
+    },
+    {
+      "id": "wr28-door-knock-age",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr28-door-knock-age.json",
+      "title": "Every Door Knock Takes One Minute Off Your Patience"
+    },
+    {
+      "id": "wr29-kind-detour",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr29-kind-detour.json",
+      "title": "Detours Only Happen When You Need to Meet Someone"
+    },
+    {
+      "id": "wr30-whisper-battery",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr30-whisper-battery.json",
+      "title": "Yelling on Speakerphone Drains Nearby Batteries"
+    },
+    {
+      "id": "wr31-borrow-sun",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr31-borrow-sun.json",
+      "title": "You Can Bottle One Minute of Sunset Per Year"
+    },
+    {
+      "id": "wr32-truth-vending",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr32-truth-vending.json",
+      "title": "The Vending Machine Gives What You Need, Not What You Pick"
+    },
+    {
+      "id": "wr33-shadow-clock",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr33-shadow-clock.json",
+      "title": "If Your Shadow Points Toward You, Walk Back"
+    },
+    {
+      "id": "wr34-fast-shoes",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr34-fast-shoes.json",
+      "title": "Bragging About Speed Glues Your Laces Together"
+    },
+    {
+      "id": "wr35-memory-library",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr35-memory-library.json",
+      "title": "Overdue Books Return One Forgotten Song"
+    },
+    {
+      "id": "wr36-honest-umbrella-stand",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr36-honest-umbrella-stand.json",
+      "title": "Taking Someone's Umbrella Makes It Rain Inside It"
+    },
+    {
+      "id": "wr37-ticking-bridge",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr37-ticking-bridge.json",
+      "title": "The Pier Counts Every Secret Out Loud"
+    },
+    {
+      "id": "wr38-warm-bench",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr38-warm-bench.json",
+      "title": "The Bench Stays Warm Until Someone Else Needs It"
+    },
+    {
+      "id": "wr39-reverse-alarm",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr39-reverse-alarm.json",
+      "title": "Snoozing Your Alarm Hides One Sock Across Town"
+    },
+    {
+      "id": "wr40-lantern-fog",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr40-lantern-fog.json",
+      "title": "Never Follow a Lantern That Doesn't Cast Smoke"
+    },
+    {
+      "id": "wr41-polite-traffic",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr41-polite-traffic.json",
+      "title": "Letting One Car Merge Turns Every Light Green Ahead"
+    },
+    {
+      "id": "wr42-borrowed-applause",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr42-borrowed-applause.json",
+      "title": "Fake Clapping Makes Zero Sound"
+    },
+    {
+      "id": "wr43-whispering-mailbox",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr43-whispering-mailbox.json",
+      "title": "Letters You Never Sent Arrive Tomorrow"
+    },
+    {
+      "id": "wr44-tiny-thunder",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr44-tiny-thunder.json",
+      "title": "Holding In a Sneeze Triggers a Tiny Cloud Above You"
+    },
+    {
+      "id": "wr45-midnight-window",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr45-midnight-window.json",
+      "title": "Never Peek Out the Plane Window After 3:00 AM"
+    },
+    {
+      "id": "wr46-kind-coin",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr46-kind-coin.json",
+      "title": "Giving Your Last Coin Turns It Into Two Next Week"
+    },
+    {
+      "id": "wr47-echo-stairs",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr47-echo-stairs.json",
+      "title": "Skipping Two Steps Repeats Yesterday's Mistake"
+    },
+    {
+      "id": "wr48-sunny-scarf",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr48-sunny-scarf.json",
+      "title": "Every Knot Holds One Voice Note From Home"
+    },
+    {
+      "id": "wr49-honest-scale",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr49-honest-scale.json",
+      "title": "The Produce Scale Adds Weight for Every White Lie"
+    },
+    {
+      "id": "wr50-last-postcard",
+      "track": "weird_rules",
+      "manifest": "assets/manifests/wr50-last-postcard.json",
+      "title": "The Final Flight Leaves One Seat for Your Younger Self"
+    }
+  ]
+}

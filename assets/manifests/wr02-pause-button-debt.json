@@ -1,0 +1,24 @@
+{
+  "id": "wr02-pause-button-debt",
+  "track": "weird_rules",
+  "title": "One Person Remembers Every Time You Freeze Time",
+  "short_title": "Freeze Sneeze 🤧",
+  "status": "pending_gemini_api_key",
+  "prompts": [
+    {
+      "file": "backdrop_hook.png",
+      "aspect": "9:16",
+      "prompt": "Kiggy carries a jar of black pepper into a bake-off contest instead of baking ingredients.. 2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, clean composition leaving open space in the center for foreground character and captions."
+    },
+    {
+      "file": "backdrop_reveal.png",
+      "aspect": "9:16",
+      "prompt": "Escalation confrontation under dusk/storm lighting. Cool indigo workshop lighting with glowing cyan and gold accents. 2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, clean composition leaving open space in the center for foreground character and captions."
+    },
+    {
+      "file": "hero_prop.png",
+      "aspect": "1:1",
+      "prompt": "Clean centered illustration of pepper shaker, bold ink outline, dramatic rim light, solid dark indigo studio backdrop. 2.5D hybrid thick-outlined cartoon illustration, warm ink outlines (#160C0E), rich cel shading, vibrant cinematic lighting, violet shadows, no text, no watermarks, clean composition leaving open space in the center for foreground character and captions."
+    }
+  ]
+}

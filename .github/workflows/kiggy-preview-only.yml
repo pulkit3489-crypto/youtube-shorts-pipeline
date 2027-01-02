@@ -1,0 +1,179 @@
+name: Kiggy Preview Only
+
+on:
+  push:
+    branches:
+      - main
+      - feature/kiggy-master-reference-no-leaf
+    paths:
+      - "brand.json"
+      - "episodes/ep01-golf-dimples/**"
+      - "scripts/generate_episode.py"
+      - "scripts/generate_scene_assets.py"
+      - "scripts/**"
+      - "docs/**"
+      - ".github/workflows/**"
+      - "scripts/run_daily.sh"
+      - "scripts/visual_release_gate.py"
+      - "docs/VIDEO_QUALITY_GATE.md"
+      - "docs/OPTIONAL_CREATIVE_REPO_REVIEW.md"
+      - "references/skills/remotion-killer/**"
+      - ".github/workflows/kiggy-preview-only.yml"
+      - ".github/workflows/manim-preview.yml"
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "brand.json"
+      - "episodes/ep01-golf-dimples/**"
+      - "scripts/**"
+      - "docs/**"
+      - ".github/workflows/**"
+      - "scripts/run_daily.sh"
+      - "scripts/visual_release_gate.py"
+      - ".github/workflows/kiggy-preview-only.yml"
+      - "scripts/agnes_video_pilot.py"
+      - "AGNES_VIDEO_PILOT.md"
+      - "docs/OPTIONAL_CREATIVE_REPO_REVIEW.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiggy-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-still:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Python syntax validation
+        run: python -m py_compile scripts/generate_episode.py scripts/generate_scene_assets.py scripts/generate_blender_assets.py scripts/youtube_upload.py scripts/check_video_quality.py scripts/build_edge_tts.py scripts/audio_timing.py scripts/mix_scene_sfx.py scripts/agnes_video_pilot.py
+
+      - name: Run Python unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Install headless Blender for 3D asset integration test
+        run: |
+          sudo apt-get update -o Acquire::Retries=3 -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends blender libegl1 libgl1 python3-numpy
+          PYTHONPATH=/usr/lib/python3/dist-packages blender --background --factory-startup --python-expr "import numpy; print('BLENDER_NUMPY_OK', numpy.__version__)"
+          blender --version | head -n 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: episodes/ep01-golf-dimples/package-lock.json
+
+      - name: Install Remotion dependencies
+        working-directory: episodes/ep01-golf-dimples
+        run: npm ci --no-audit --no-fund
+
+      - name: TypeScript validation
+        working-directory: episodes/ep01-golf-dimples
+        run: npx tsc --noEmit -p tsconfig.json
+
+      - name: Ensure Remotion browser
+        working-directory: episodes/ep01-golf-dimples
+        run: npx remotion browser ensure
+
+      - name: Render one preview frame with scripted 3D assets (no publishing)
+        timeout-minutes: 25
+        working-directory: episodes/ep01-golf-dimples
+        run: |
+          mkdir -p preview-output
+          cat > preview-output/props.json <<'JSON'
+          {
+            "episodeId": "ep21-elevator-counterweight",
+            "track": "v2",
+            "rotationSlot": 4,
+            "npcCast": [
+              {"role":"authority","name":"Inspector","outfit":"suit","coat":"#34445B","trousers":"#202B39","accent":"#D6B36A"},
+              {"role":"rival","name":"Builder","outfit":"overalls","coat":"#8C4545","trousers":"#30343A","accent":"#D5A05B"},
+              {"role":"crowd","name":"Witness","outfit":"apron","coat":"#4B6870","trousers":"#30343A","accent":"#D8C8A8"}
+            ],
+            "shots": [{
+              "shot": 1,
+              "camera": "low-angle three-quarter view looking into a full elevator shaft, tracking the open cabin and counterweight",
+              "asset_count": 5,
+              "animation": {"beats":[
+                {"time":"opening third","subject_asset_id":"mirror-door","start_pose":"closed","end_pose":"hand reaches handle","movement":"Kiggy reaches for the mirror door and prepares to open it","secondary_motion":"small body turn and hand follow-through"},
+                {"time":"middle third","subject_asset_id":"mirror-door","start_pose":"closed","end_pose":"open inward","movement":"Kiggy opens the mirror door inward on its right hinge, then points at the reflection","secondary_motion":"door swings with damped hinge motion"}
+              ]},
+              "asset_specifications": {
+                "background": {
+                  "description":"A tall industrial elevator shaft with a steel elevator cabin, exposed guide rails, suspension cables and a counterweight moving inside a concrete building core",
+                  "dominant_colors":["#34485B","#B9A27A","#4D7967","#D3E5E9"],
+                  "style":"polished stylized Roblox-like 3D miniature environment",
+                  "materials_and_textures":["weathered concrete","brushed steel","oxidized copper","steel cable"],
+                  "lighting":"warm upper-left key, cool glass reflections, soft contact shadows",
+                  "depth_layers_and_details":["foreground rock fragments","midground factory and river","far tree line and industrial tower"],
+                  "architecture_and_landmarks":["full-height elevator shaft","paired steel guide rails","overhead pulley and motor room","concrete counterweight channel"],
+                  "environmental_motion":["wind moving tree crowns","water ripples","slow dust motes"]
+                },
+                "characters":[
+                  {"asset_id":"kiggy","name_or_role":"Kiggy hero","appearance_and_proportions":"locked blocky Roblox-like hero proportions","clothing_and_colors":"preserve approved master outfit","style":"stylized 3D toy character","surface_texture":"matte molded plastic","pose_and_expression":"focused, curious expression","screen_position":"foreground left","rig_and_animation":"articulated shoulders, elbows, wrists, head and hips"},
+                  {"asset_id":"rival","name_or_role":"Rival builder","appearance_and_proportions":"blocky Roblox-like NPC","clothing_and_colors":"red work overalls with dark trousers","style":"stylized 3D toy character","surface_texture":"matte plastic and visible fabric weave","pose_and_expression":"surprised reaction","screen_position":"midground right","rig_and_animation":"clear arm and head reaction pivots"}
+                ],
+                "objects":[
+                  {"asset_id":"elevator-cabin","name":"Elevator Car","asset_type":"open elevator cabin","shape_and_details":"full-size open steel elevator cage with a deep floor pan, four structural corner posts, split sliding doors, overhead frame and visible suspension cables","geometry_and_construction":"bevelled steel floor pan, corner columns, rear safety rails, two sliding front door leaves, overhead cross-member, four cable attachment points and pulley eye","colors":["#596674","#A9B6C0","#343D47"],"style":"stylized detailed 3D industrial mechanism","materials_and_textures":["brushed steel","dark painted steel","rubber vibration pads"],"surface_microdetail":"fine vertical brush grain, rivet heads, edge scratches, grease near moving joints","wear_and_damage":"polished wear on door tracks and scuffs on the floor sill","optics_and_reflections":"soft warm practical reflections on steel, no mirror-like chrome","interaction_mechanics":"cabin is suspended by cables and constrained by paired guide rails","scale_and_position":"large hero prop in the foreground centre, fills most of the vertical frame","condition_or_motion":"slight cable tension and restrained cabin sway","animation":"cabin sways subtly from cable tension; doors remain visible"},
+                  {"asset_id":"counterweight-slab","name":"Counterweight Slab","asset_type":"concrete counterweight slab","shape_and_details":"heavy rectangular concrete slab with chipped bevels, visible aggregate, twin steel lifting eyes and embedded attachment points","geometry_and_construction":"thick rectangular concrete casting with bevelled edges, lifting hooks and metal inserts","colors":["#8B8D89","#4B555D"],"style":"stylized detailed 3D industrial prop","materials_and_textures":["reinforced concrete","forged steel"],"surface_microdetail":"exposed aggregate, small pits, hairline cracks and dusty corners","wear_and_damage":"chipped lower corners and dark handling marks","optics_and_reflections":"matte diffuse concrete with restrained steel highlights","interaction_mechanics":"hangs from the counterweight cable and travels vertically opposite the elevator cabin","scale_and_position":"large secondary prop in the rear shaft, screen-right","condition_or_motion":"suspended and moving vertically","animation":"descends smoothly as the elevator cabin rises"}
+                ]
+              }
+            }]
+          }
+          JSON
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("preview-output/props.json")
+          data = json.loads(source.read_text(encoding="utf-8"))
+          Path("preview-output/episode.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+          )
+          PY
+          python3 ../../scripts/generate_scene_assets.py \
+            --episode-json preview-output/episode.json \
+            --out-dir preview-output
+          python3 ../../scripts/generate_blender_assets.py \
+            --episode-json preview-output/episode.json \
+            --plan preview-output/asset_generation_plan.json \
+            --out-dir preview-output \
+            --public-dir public/episode-assets/blender \
+            --timeout-seconds 900 \
+            --max-attempts 0
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("preview-output")
+          props = json.loads((root / "props.json").read_text(encoding="utf-8"))
+          manifest = json.loads((root / "blender_assets.json").read_text(encoding="utf-8"))
+          props["blenderAssets"] = manifest["assets"]
+          (root / "props.json").write_text(json.dumps(props, ensure_ascii=False), encoding="utf-8")
+          print(f"Preview props include {len(manifest['assets'])} Blender-generated models.")
+          PY
+          PROPS="$(cat preview-output/props.json)"
+          for FRAME in 0 60 120 180 300; do
+            npx remotion still src/index.ts Film "preview-output/kiggy-frame-${FRAME}.png" --frame="${FRAME}" --gl=swangle --props="$PROPS" --log=error
+          done
+
+      - name: Upload preview image
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: kiggy-preview-only
+          path: preview-output/
+          if-no-files-found: warn
+          retention-days: 7

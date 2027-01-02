@@ -1,0 +1,16 @@
+name: MCP Server (archived)
+
+on:
+  # The MCP server source folder was removed. Keep this workflow file for history,
+  # but do not run broken setup steps or trigger on every main-branch push.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archived-notice:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain archived workflow
+        run: echo "The MCP server was removed; this workflow is intentionally archived and performs no setup."
