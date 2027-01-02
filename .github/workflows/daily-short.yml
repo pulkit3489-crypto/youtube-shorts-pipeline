@@ -1,13 +1,6 @@
 name: Daily YouTube Short - Automated QC & Private Upload
 
 on:
-  push:
-    branches: [main]
-  schedule:
-    # Fixed daily review slots (Asia/Kolkata): 09:30 Physics, 19:30 Weird Rules.
-    # GitHub Actions cron uses UTC: 04:00 UTC = 09:30 IST; 14:00 UTC = 19:30 IST.
-    - cron: "0 4 * * *"
-    - cron: "0 14 * * *"
   workflow_dispatch:
     inputs:
       track:
@@ -27,7 +20,6 @@ concurrency:
 
 jobs:
   render-certify-private-upload:
-    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[final-production-run]')
     runs-on: ubuntu-latest
     timeout-minutes: 250
     steps:
