@@ -66,6 +66,81 @@ def add_cylinder(name, loc, radius, depth, mat, vertices=48):
     bevel(obj, 0.025)
     return obj
 
+
+def import_library_prop(asset, library_root):
+    """Import a matching CC0 GLB when the selected pack is installed locally."""
+    library = asset.get("asset_library") or {}
+    pack_id = str(library.get("pack_id") or "")
+    if not pack_id or pack_id == "three-live-procedural" or not library_root.is_dir():
+        return None, None
+    pack_dirs = {
+        "quaternius-stylized-nature": "quaternius-stylized-nature",
+        "quaternius-modular-sci-fi": "quaternius-modular-sci-fi",
+        "quaternius-downtown-city": "quaternius-downtown-city",
+        "quaternius-fantasy-props": "quaternius-fantasy-props",
+    }
+    pack_root = library_root / pack_dirs.get(pack_id, pack_id)
+    if not pack_root.is_dir():
+        return None, None
+    raw_terms = asset.get("preferred_model_search_terms") or asset.get("name") or ""
+    if isinstance(raw_terms, list):
+        terms = [str(x).casefold() for x in raw_terms if str(x).strip()]
+    else:
+        terms = [x for x in str(raw_terms).casefold().replace("-", " ").replace("_", " ").split() if len(x) > 2]
+    if not terms:
+        return None, None
+    candidates = []
+    for path in pack_root.rglob("*.glb"):
+        stem = path.stem.casefold().replace("-", " ").replace("_", " ")
+        score = sum(1 for term in terms if term in stem)
+        if score:
+            candidates.append((score, path))
+    if not candidates:
+        return None, None
+    candidates.sort(key=lambda item: (-item[0], str(item[1]).casefold()))
+    best_score = candidates[0][0]
+    best = [path for score, path in candidates if score == best_score]
+    if len(best) != 1:
+        print(f"ASSET_LIBRARY_AMBIGUOUS pack={pack_id} candidates={len(best)}; using semantic Blender builder", flush=True)
+        return None, None
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(best[0]))
+    imported = [obj for obj in bpy.data.objects if obj not in before]
+    meshes = [obj for obj in imported if obj.type == "MESH"]
+    if not meshes:
+        for obj in imported:
+            bpy.data.objects.remove(obj, do_unlink=True)
+        return None, None
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in meshes:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    model = bpy.context.view_layer.objects.active
+    model.name = str(asset.get("name") or best[0].stem)
+    bpy.context.view_layer.update()
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    corners = [model.matrix_world @ Vector(corner) for corner in model.bound_box]
+    min_x = min(v.x for v in corners); max_x = max(v.x for v in corners)
+    min_y = min(v.y for v in corners); max_y = max(v.y for v in corners)
+    min_z = min(v.z for v in corners); max_z = max(v.z for v in corners)
+    extent = max(max_x - min_x, max_y - min_y, max_z - min_z, 0.001)
+    factor = 1.8 / extent
+    model.scale = (factor, factor, factor)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.context.view_layer.update()
+    corners = [model.matrix_world @ Vector(corner) for corner in model.bound_box]
+    min_x = min(v.x for v in corners); max_x = max(v.x for v in corners)
+    min_y = min(v.y for v in corners); min_z = min(v.z for v in corners)
+    model.location.x -= (min_x + max_x) * 0.5
+    model.location.y -= min_y
+    model.location.z -= min_z
+    bpy.context.view_layer.update()
+    print(f"ASSET_LIBRARY_IMPORT_OK pack={pack_id} file={best[0].name}", flush=True)
+    return [model], str(best[0].relative_to(library_root))
+
+
 def make_prop(label, prompt):
     text = (label + " " + prompt).lower()
     parts = []
@@ -133,8 +208,10 @@ def make_prop(label, prompt):
             parts.append(add_cube("Anchor fluke", (x, 0, -0.48), (0.78, 0.14, 0.16), steel, 0.06))
         parts.append(add_cylinder("Anchor ring", (0, 0, 0.84), 0.25, 0.10, gold))
     else:
-        parts.append(add_cube("Story-specific hero prop", (0, 0, 0), (1.25, 0.48, 0.72), orange, 0.12))
-        parts.append(add_cube("Raised detail", (0, 0, 0.42), (0.72, 0.34, 0.12), ivory, 0.04))
+        raise RuntimeError(
+            "Unsupported hero asset: refusing to emit a generic box placeholder. "
+            f"Add a semantic Blender asset builder for: {label!r}. Prompt: {prompt[:240]!r}"
+        )
 
     # Keep all generated geometry compact and centred for predictable Remotion placement.
     bpy.context.view_layer.update()
@@ -179,9 +256,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--plan", required=True)
     parser.add_argument("--public-dir", required=True)
+    parser.add_argument("--asset-library-dir", default="assets/external")
     args = parser.parse_args(argv)
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
     public_dir = Path(args.public_dir)
+    library_root = Path(args.asset_library_dir)
     public_dir.mkdir(parents=True, exist_ok=True)
     scene = bpy.context.scene
     try:
@@ -204,11 +283,10 @@ def main():
     for shot_index, shot in enumerate(plan.get("shots", []), start=1):
         objects = [a for a in shot.get("assets", []) if a.get("kind") == "object"]
         if not objects:
-            objects = [{
-                "asset_id": f"shot-{shot_index:02d}-fallback-prop",
-                "name": (shot.get("visual") or f"Shot {shot_index} hero object")[:100],
-                "prompt": shot.get("visual") or "Distinct story-specific hero prop",
-            }]
+            raise RuntimeError(
+                f"Shot {shot_index} has no explicit hero object in asset_specifications.objects; "
+                "refusing to generate a default placeholder asset."
+            )
         for asset_index, asset in enumerate(objects, start=1):
             bpy.ops.object.select_all(action="SELECT")
             bpy.ops.object.delete(use_global=False)
@@ -216,7 +294,10 @@ def main():
                 for block in list(datablocks):
                     if block.users == 0:
                         datablocks.remove(block)
-            parts = make_prop(str(asset.get("name", "Hero prop")), str(asset.get("prompt", "")))
+            parts, imported_from = import_library_prop(asset, library_root)
+            if not parts:
+                parts = make_prop(str(asset.get("name", "Hero prop")), str(asset.get("prompt", "")))
+                imported_from = None
             setup_camera_and_lights()
             stem = f"shot-{shot_index:02d}-prop-{asset_index:02d}"
             image_path = public_dir / f"{stem}.png"
@@ -240,6 +321,9 @@ def main():
                 "preview": f"episode-assets/blender/{image_path.name}",
                 "offsetX": (asset_index - (len(objects) + 1) / 2) * 1.05,
                 "scale": 0.9 if len(objects) > 1 else 1.15,
+                "asset_library_pack": (asset.get("asset_library") or {}).get("pack_id"),
+                "asset_library_source_file": imported_from,
+                "asset_license": (asset.get("asset_library") or {}).get("license") if imported_from else "pipeline-generated semantic Blender asset",
             })
             print(f"BLENDER_ASSET_OK shot={shot_index} id={asset.get('asset_id', stem)} glb={glb_path.name} png={image_path.name}", flush=True)
 
@@ -373,6 +457,7 @@ def main() -> int:
             "--python", str(worker.resolve()), "--",
             "--plan", str(plan.resolve()),
             "--public-dir", str(public_dir.resolve()),
+            "--asset-library-dir", str((Path(__file__).resolve().parents[1] / "assets" / "external").resolve()),
         ]
         print(
             f"Blender attempt {attempt}; "
