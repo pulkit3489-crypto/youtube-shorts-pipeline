@@ -411,8 +411,8 @@ def main() -> int:
     parser.add_argument("--blender", default=os.environ.get("BLENDER_BIN", "blender"))
     parser.add_argument("--timeout-seconds", type=int, default=900,
                         help="Total wall-clock budget for all Blender attempts and asset QA (default: 15 minutes).")
-    parser.add_argument("--max-attempts", type=int, default=0,
-                        help="Maximum attempts; 0 means retry continuously until the total timeout.")
+    parser.add_argument("--max-attempts", type=int, default=3,
+                        help="Maximum complete Blender attempts (default: 3; prevents rapid crash loops).")
     args = parser.parse_args()
 
     blender = shutil.which(args.blender) if not Path(args.blender).is_file() else args.blender
@@ -443,9 +443,10 @@ def main() -> int:
         if remaining <= 0:
             break
 
-        # Every attempt may use the entire remaining budget. A failed/quick attempt
-        # immediately retries; there is no arbitrary attempt-count cap by default.
-        attempt_timeout = remaining
+        # Divide the remaining budget across the remaining attempts so one slow
+        # attempt cannot starve all retries. Crash loops are bounded by max_attempts.
+        attempts_left = max(1, args.max_attempts - attempt + 1)
+        attempt_timeout = max(30.0, remaining / attempts_left)
 
         if public_dir.exists():
             shutil.rmtree(public_dir)
@@ -493,8 +494,15 @@ def main() -> int:
 
         print(f"BLENDER_ATTEMPT_FAILED: {errors[-1]}", file=sys.stderr, flush=True)
         remaining = deadline - time.monotonic()
-        if remaining > 0 and (args.max_attempts == 0 or attempt < args.max_attempts):
-            print(f"Retrying complete Blender generation and QA; {remaining:.0f}s remain in the 15-minute budget.", flush=True)
+        if remaining > 0 and attempt < args.max_attempts:
+            backoff = min(20, 5 * attempt)
+            sleep_for = min(backoff, remaining)
+            print(
+                f"Retrying complete Blender generation and QA after {sleep_for:.0f}s backoff; "
+                f"{args.max_attempts - attempt} attempts remain and {remaining:.0f}s remain in budget.",
+                flush=True,
+            )
+            time.sleep(sleep_for)
     qa_report.write_text(json.dumps({
         "status": "fail",
         "attempts": len(errors),
