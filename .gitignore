@@ -1,0 +1,14 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Node / Remotion dependencies & build outputs
+node_modules/
+episodes/
+build/
+renders/
+*.wav
+*.tmp
+.DS_Store
