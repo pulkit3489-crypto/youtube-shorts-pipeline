@@ -53,6 +53,24 @@ STYLE_LOCK = (
 )
 
 THREE_LIVE_ROOT = "third_party/google-three-live/three-live/src"
+ASSET_LIBRARY_CATALOG_PATH = Path(__file__).resolve().parents[1] / "assets" / "asset_library_catalog.json"
+ASSET_LIBRARY_CATALOG = json.loads(ASSET_LIBRARY_CATALOG_PATH.read_text(encoding="utf-8")) if ASSET_LIBRARY_CATALOG_PATH.exists() else {"packs": []}
+
+def select_asset_library(kind: str, description: str) -> dict:
+    """Choose a style-compatible, openly licensed asset pack by semantic scene intent."""
+    low = (description or "").casefold()
+    scored = []
+    for pack in ASSET_LIBRARY_CATALOG.get("packs", []):
+        if kind not in pack.get("kinds", []):
+            continue
+        score = sum(1 for word in pack.get("keywords", []) if word.casefold() in low)
+        if score:
+            scored.append((score, pack))
+    if not scored:
+        return {"pack_id": "three-live-procedural", "source": THREE_LIVE_ROOT, "license": "Apache-2.0", "selection": "built-in semantic kit; no external model matched"}
+    pack = sorted(scored, key=lambda item: (-item[0], item[1].get("pack_id", "")))[0][1]
+    return {key: pack.get(key) for key in ("pack_id", "name", "source", "license", "style", "asset_count", "url")}
+
 REFERENCE_ASSETS = {
     "skill_doc": "master-animated-shorts/SKILL.md",
     "nature_guide": "master-animated-shorts/references/nature/NATURE.md",
@@ -142,7 +160,7 @@ def asset_prompt(kind: str, item: dict, shot: dict, title: str) -> str:
     kit_ref = recommend_three_live_kit(kind, " ".join(fields))
     return " ".join(filter(None, [
         f"Episode: {title}. Shot action: {visual}. Camera: {camera}.",
-        f"Asset type: {kind}.", " ".join(fields),
+        f"Asset type: {kind}.", " ".join(fields), f"Preferred compatible model library: {json.dumps(select_asset_library(kind, ' '.join(fields)), ensure_ascii=False)}. Use a real model from this pack when installed; otherwise use the matching built-in semantic kit. Never invent filenames or substitute generic cubes.",
         f"Shot animation: {motion}.", "Use these owner-supplied MP4s as creative references when available: " + ", ".join(REFERENCE_VIDEO_FILES) + ". Do not copy their footage or exact compositions.", ASSET_PROMPT_RULES, STYLE_LOCK, "OWNER-SUPPLIED REFERENCE VIDEO DIRECTION (MANDATORY):", REFERENCE_VIDEO_STYLE,
     ]))
 
@@ -167,6 +185,7 @@ def build_plan(ep: dict) -> dict:
                 "kind": "background",
                 "name": bg_name,
                 "three_live_kit": recommend_three_live_kit("background", bg_name + " " + text(bg.get("architecture_and_landmarks"))),
+                "asset_library": select_asset_library("background", bg_name + " " + text(bg.get("architecture_and_landmarks"))),
                 "prompt": asset_prompt("background", bg, shot, title),
             })
         for ci, char in enumerate(chars, start=1):
@@ -178,6 +197,7 @@ def build_plan(ep: dict) -> dict:
                 "kind": "character",
                 "name": c_name,
                 "three_live_kit": recommend_three_live_kit("character", c_name),
+                "asset_library": select_asset_library("character", c_name + " " + text(char.get("style"))),
                 "prompt": asset_prompt("character", char, shot, title),
             })
         for oi, obj in enumerate(objects, start=1):
@@ -189,6 +209,7 @@ def build_plan(ep: dict) -> dict:
                 "kind": "object",
                 "name": o_name,
                 "three_live_kit": recommend_three_live_kit("object", o_name + " " + text(obj.get("shape_and_details"))),
+                "asset_library": select_asset_library("object", o_name + " " + text(obj.get("shape_and_details")) + " " + text(obj.get("asset_type"))),
                 "prompt": asset_prompt("object", obj, shot, title),
             })
         expected = shot.get("asset_count")
@@ -211,7 +232,8 @@ def build_plan(ep: dict) -> dict:
         "title": title,
         "generation_mode": "local_procedural_3d_three_live_litcard",
         "external_image_api_calls": 0,
-        "asset_toolkit": "Blender headless GLB props + google/three-live (vendored parametric domain kits, Apache-2.0)",
+        "asset_toolkit": "Blender headless semantic GLB props + style-matched Quaternius CC0 model packs + google/three-live vendored domain kits (Apache-2.0)",
+        "asset_library_catalog": ASSET_LIBRARY_CATALOG,
         "reference_assets": REFERENCE_ASSETS,
         "owner_reference_videos": REFERENCE_VIDEO_FILES,
         "owner_reference_style_guide": "references/videos/REFERENCE_STYLE_GUIDE.md",
