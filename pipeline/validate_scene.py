@@ -1,11 +1,18 @@
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import re
 import sys
 from pathlib import Path
 from typing import Any
+
+ALLOWED_PROVIDERS = {"provider_a_3d", "provider_b_2d"}
+ALLOWED_MOODS = {"curious", "comedy", "emotional", "horror", "thriller", "bittersweet"}
+ALLOWED_SLOTS = {"09:30", "19:30"}
+FORBIDDEN_HEAD_WORDS = re.compile(r"\\b(head\\s*leaf|leaf\\s*on\\s*(head|cap)|sprout\\s*on\\s*head)\\b", re.IGNORECASE)
+HEX_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 EPISODE_FIELDS = {"episode_id", "title", "format", "character", "scenes"}
 CHARACTER_FIELDS = {"identity_lock", "reference"}
