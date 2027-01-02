@@ -195,6 +195,12 @@ const cameraRigIndex = (shot: number, fallback: number, count: number, prevIdx =
     pick = 0;
   } else if (/wide|establishing|pull.?back/.test(c)) {
     pick = Math.min(3, count - 1);
+  } else if (/split.?screen|side.?by.?side|comparison frame/.test(c)) {
+    // Broad elevated rig keeps both compared states readable in a vertical frame.
+    pick = Math.min(3, count - 1);
+  } else if (/whip.?pan|fast pan|foreground wipe/.test(c)) {
+    // Strong lateral/orbiting rig; use only when the narration motivates a transition.
+    pick = Math.min(4, count - 1);
   } else if (/orbit|arc|three.?quarter|push.?in|dolly/.test(c)) {
     pick = Math.min(4, count - 1);
   } else if (/pov|subjective/.test(c)) {
