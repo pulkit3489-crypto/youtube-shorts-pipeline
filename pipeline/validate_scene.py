@@ -116,10 +116,6 @@ def main() -> int:
     return 0
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
-
-
 # Backward-compatible validator for the unified 2.5D/3D pipeline.
 # Kept alongside validate() because the branch contains both scene contracts.
 
