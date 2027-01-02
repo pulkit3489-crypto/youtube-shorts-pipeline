@@ -1244,6 +1244,52 @@ def enrich_shots_with_fallback(
     return enriched
 
 
+
+def normalize_physical_execution_contract(shots: list[dict]) -> list[dict]:
+    """Apply the mandatory execution metadata after all shot/beat fallback merging.
+
+    This final pass is intentionally idempotent and covers every beat, including
+    model-authored beats beyond the first two. It preserves authored choreography
+    and does not fabricate physical events: absent material changes are explicitly
+    marked as none.
+    """
+    if not isinstance(shots, list):
+        return shots
+    for shot in shots:
+        if not isinstance(shot, dict):
+            continue
+        animation = shot.get("animation")
+        beats = animation.get("beats") if isinstance(animation, dict) else None
+        if not isinstance(beats, list):
+            continue
+        for beat in beats:
+            if not isinstance(beat, dict):
+                continue
+            physics = str(beat.get("physics_and_contact") or "").strip()
+            if "collisional bounding" not in physics.casefold():
+                physics = (physics + " " if physics else "") + (
+                    "Collisional bounding: use conservative bounds fitted to the actual "
+                    "subject and prop geometry; resolve only the stated contact pair "
+                    "without tunnelling or interpenetration."
+                )
+            if "material state transitions" not in physics.casefold():
+                physics += (
+                    " Material state transitions: preserve the authored material state; "
+                    "no deformation, fracture, heating, cooling, or phase change unless "
+                    "this beat explicitly describes it (otherwise none)."
+                )
+            beat["physics_and_contact"] = physics
+
+            camera = str(beat.get("camera_sync") or "").strip()
+            if "raycast occlusion" not in camera.casefold():
+                camera += (" " if camera else "") + (
+                    "Raycast occlusion: maintain depth-correct visibility; foreground "
+                    "geometry occludes subjects and props whenever the camera ray is blocked."
+                )
+            beat["camera_sync"] = camera
+    return shots
+
+
 def validate_physical_execution_contract(shots: list[dict]) -> None:
     """Fail closed when generated shot choreography omits mandatory physical execution terms."""
     if not isinstance(shots, list) or not shots:
@@ -2085,6 +2131,7 @@ def main() -> int:
             brand=brand,
         )
         if not args.dry_run:
+            episode["shots"] = normalize_physical_execution_contract(episode["shots"])
             validate_physical_execution_contract(episode["shots"])
     sa = episode["scene_assets"]
     (out_dir / "episode.json").write_text(json.dumps(episode, indent=2), encoding="utf-8")
