@@ -136,7 +136,7 @@ def make_prop(label, prompt):
         raise RuntimeError(
             "Unsupported hero asset: refusing to emit a generic box placeholder. "
             f"Add a semantic Blender asset builder for: {label!r}. Prompt: {prompt[:240]!r}"
-        ))
+        )
 
     # Keep all generated geometry compact and centred for predictable Remotion placement.
     bpy.context.view_layer.update()
