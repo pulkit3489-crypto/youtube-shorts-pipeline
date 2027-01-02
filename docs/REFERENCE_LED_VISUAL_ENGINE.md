@@ -15,7 +15,7 @@ The production runtime remains the existing Remotion + Three.js scene system wit
 - `scripts/generate_episode.py` instructs script generation to prefer reusable library assets, assign stable asset IDs and avoid generic placeholders.
 - `scripts/generate_scene_assets.py` writes the selected pack recommendation into each background/character/object build-plan record, alongside the vendored Three Live domain-kit mapping.
 - `episodes/ep01-golf-dimples/src/cues.ts` maps split-screen/comparison and whip-pan intent to distinct existing authored camera rigs.
-- Missing external pack files are never represented as imported assets. Free pack downloads may contain only subsets; full Source-tier assets are not assumed.
+- Missing or ambiguous external pack files are never represented as imported assets: the worker uses its semantic Blender builder instead. Free pack downloads may contain only subsets; full Source-tier assets are not assumed.
 
 ## Rollout guardrails
 Keep the existing Remotion renderer, audio, captions, schedule and upload flow unchanged. Do not install a second renderer, paid API, Infinigen, or a huge asset archive into daily CI. A future GLB importer should be added only after actual pack files are available and a rendered episode passes visual QA.
