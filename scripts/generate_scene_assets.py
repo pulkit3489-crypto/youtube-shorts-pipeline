@@ -236,7 +236,7 @@ def build_plan(ep: dict) -> dict:
         "title": title,
         "generation_mode": "local_procedural_3d_three_live_litcard",
         "external_image_api_calls": 0,
-        "asset_toolkit": "Blender headless semantic GLB props + style-matched Quaternius CC0 model packs + google/three-live vendored domain kits (Apache-2.0)",
+        "asset_toolkit": "Remotion/Three.js native semantic props + google/three-live vendored domain kits (Apache-2.0); optional Maobao 2.5D layered-scene renderer",
         "asset_library_catalog": ASSET_LIBRARY_CATALOG,
         "reference_assets": REFERENCE_ASSETS,
         "owner_reference_videos": REFERENCE_VIDEO_FILES,
