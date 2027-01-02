@@ -1,0 +1,58 @@
+{
+  "channel": {
+    "name": "Wiggy Kiwi",
+    "handle": "@wiggykiwi"
+  },
+  "host": {
+    "use_host": true,
+    "name": "Kiggy",
+    "role": "Recurring curious tester/investigator for connected 'Looks Stupid. Works.' shorts.",
+    "reference_image": "assets/references/kiggy_reference.jpg",
+    "adaptation_note": "Approved direction: 2.5D Hybrid cartoon continuity (thick ink-outlined illustrated LitCard characters with wrap/rim lighting and contact shadows inside richly textured layered 3D worlds). Preserve the latest master image as the authority for Kiggy's face, hair silhouette and clothing details; do not add a leaf to the head or cap.",
+    "head_shape": "wide bean",
+    "head_tilt_deg": 3,
+    "hero_marker": "Dark green varsity jacket with cream sleeves, white T-shirt with a kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Hair and cap must follow the user's latest master image; no leaf on the head or cap.",
+    "costume": "Dark green varsity jacket with cream sleeves and trim, white T-shirt with a small kiwi logo, dark charcoal/brown trousers, green-and-white sneakers. Preserve the same hair and cap from the latest master character image; no leaf.",
+    "colors": {
+      "head": "match_latest_master_reference",
+      "hair": "match_latest_master_reference",
+      "body": "#1E6B38",
+      "sleeves": "#F5F4EE",
+      "trousers": "#343238",
+      "accent": "#83BE3F",
+      "line": "#160C0E"
+    },
+    "npc_rules": {
+      "must_differ_from_kiggy": true,
+      "forbidden_for_npcs": [
+        "Kiggy's exact hair and cap silhouette",
+        "dark green varsity jacket with cream sleeves",
+        "white T-shirt with kiwi logo",
+        "Kiggy's exact face and signature accessories"
+      ],
+      "clothing_rule": "Every background/NPC character must wear role-appropriate clothes per script (apron, coat, suit, overalls, uniform, vest) in muted contrasting colors (slate, taupe, burgundy, navy, ochre, grey, brown)."
+    },
+    "default_expression": "smug (half eyes, smirk)",
+    "signature_expression": "shock (ring eyes, o mouth)"
+  },
+  "voice": {
+    "provider": "Edge TTS",
+    "voice_name": "en-US-AndrewNeural",
+    "voice_id": "en-US-AndrewNeural",
+    "rate": "+12%",
+    "pitch": "+0Hz",
+    "accent": "American",
+    "persona": "warm, crisp, energetic and conversational storyteller; clear diction with room for emotional beats",
+    "language": "English",
+    "commercial_use_confirmed": false
+  },
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "workspace": {
+    "projects_folder": "episodes",
+    "renders_folder": "renders"
+  }
+}
