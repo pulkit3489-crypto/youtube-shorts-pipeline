@@ -133,8 +133,10 @@ def make_prop(label, prompt):
             parts.append(add_cube("Anchor fluke", (x, 0, -0.48), (0.78, 0.14, 0.16), steel, 0.06))
         parts.append(add_cylinder("Anchor ring", (0, 0, 0.84), 0.25, 0.10, gold))
     else:
-        parts.append(add_cube("Story-specific hero prop", (0, 0, 0), (1.25, 0.48, 0.72), orange, 0.12))
-        parts.append(add_cube("Raised detail", (0, 0, 0.42), (0.72, 0.34, 0.12), ivory, 0.04))
+        raise RuntimeError(
+            "Unsupported hero asset: refusing to emit a generic box placeholder. "
+            f"Add a semantic Blender asset builder for: {label!r}. Prompt: {prompt[:240]!r}"
+        ))
 
     # Keep all generated geometry compact and centred for predictable Remotion placement.
     bpy.context.view_layer.update()
@@ -204,11 +206,10 @@ def main():
     for shot_index, shot in enumerate(plan.get("shots", []), start=1):
         objects = [a for a in shot.get("assets", []) if a.get("kind") == "object"]
         if not objects:
-            objects = [{
-                "asset_id": f"shot-{shot_index:02d}-fallback-prop",
-                "name": (shot.get("visual") or f"Shot {shot_index} hero object")[:100],
-                "prompt": shot.get("visual") or "Distinct story-specific hero prop",
-            }]
+            raise RuntimeError(
+                f"Shot {shot_index} has no explicit hero object in asset_specifications.objects; "
+                "refusing to generate a default placeholder asset."
+            )
         for asset_index, asset in enumerate(objects, start=1):
             bpy.ops.object.select_all(action="SELECT")
             bpy.ops.object.delete(use_global=False)
