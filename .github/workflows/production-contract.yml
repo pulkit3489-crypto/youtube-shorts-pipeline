@@ -20,6 +20,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate scene contract
-        run: python pipeline/validate_scene.py
+        run: python pipeline/validate_scene.py pipeline/examples/proof_episode.json
       - name: Run contract tests
         run: python -m unittest discover -s tests -p 'test_scene_contract.py' -v
