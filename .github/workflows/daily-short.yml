@@ -1,6 +1,8 @@
 name: Daily YouTube Short - Automated QC & Private Upload
 
 on:
+  push:
+    branches: [main]
   schedule:
     # Fixed daily review slots (Asia/Kolkata): 09:30 Physics, 19:30 Weird Rules.
     # GitHub Actions cron uses UTC: 04:00 UTC = 09:30 IST; 14:00 UTC = 19:30 IST.
@@ -25,6 +27,7 @@ concurrency:
 
 jobs:
   render-certify-private-upload:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[final-production-run]')
     runs-on: ubuntu-latest
     timeout-minutes: 250
     steps:
@@ -92,12 +95,8 @@ jobs:
         timeout-minutes: 15
         run: |
           sudo apt-get update -o Acquire::Retries=3 -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg blender libegl1 libgl1 libxrender1 libxi6 libxkbcommon0 libsm6 libxext6
-          ldconfig
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
           ffmpeg -version | head -n 1
-          blender --version | head -n 1
-          # Fail early with a clear diagnostic if the headless graphics runtime is incomplete.
-          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_HEADLESS_SMOKE_TEST_OK', bpy.app.version_string)"
 
       - name: Install Python deps
         timeout-minutes: 15
