@@ -1,0 +1,573 @@
+{
+  "episode_id": "proof-physics-dimples",
+  "track": "physics",
+  "title": "Ugly Speed \u26f3",
+  "aspect_ratio": "9:16",
+  "fps": 30,
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "schedule_slot_ist": "09:30",
+  "character_lock": {
+    "name": "Kiggy",
+    "render_mode": "2.5d_litcard",
+    "reference_image": "assets/references/kiggy_reference.jpg",
+    "head_leaf_allowed": false,
+    "jacket_colors": [
+      "#1E6B38",
+      "#F5F4EE",
+      "#83BE3F"
+    ],
+    "hair_rule": "Match assets/references/kiggy_reference.jpg spiky golden-blonde silhouette; no leaf on head or cap."
+  },
+  "opening_hook": "He hammered twenty dents into a brand-new golf ball.",
+  "narration_plain": "He hammered twenty dents into a brand-new golf ball. Everyone laughed at the workshop edge, watching the shiny rival ball sit spotless beside it. The sleek smooth ball looked faster in every test. Kiggy promised his dented version would beat it in real wind, not on paper. Up close in the airflow rig, smooth edges threw off a huge dragging wake behind the ball. Tiny dents pulled fast air close around the curve. The wind tunnel spiked to full speed. The smooth ball stalled early while Kiggy's rough ball sliced clean past the marker line. Rough skin shrinks the drag pocket behind the ball. Looks completely stupid. Flies way farther.",
+  "narration_directed": "[curious] He hammered twenty dents into a brand-new golf ball. Everyone laughed at the workshop edge, watching the shiny rival ball sit spotless beside it. The sleek smooth ball looked faster in every test. Kiggy promised his dented version would beat it in real wind, not on paper. Up close in the airflow rig, smooth edges threw off a huge dragging wake behind the ball. Tiny dents pulled fast air close around the curve. [pause 0.4s] [surprised] The wind tunnel spiked to full speed. The smooth ball stalled early while Kiggy's rough ball sliced clean past the marker line. [warm] Rough skin shrinks the drag pocket behind the ball. Looks completely stupid. Flies way farther.",
+  "music_mood": "curious",
+  "scenes": [
+    {
+      "id": "S01_hook",
+      "duration_sec": 12.0,
+      "beat": "hook",
+      "narration": "He hammered twenty dents into a brand-new golf ball. Everyone laughed at the workshop edge, watching the shiny rival ball sit spotless beside it.",
+      "environment": {
+        "preset": "harbor_wind_lab",
+        "ground_material": "weathered_timber_and_slate",
+        "palette": [
+          "#2E5E8A",
+          "#C98D57",
+          "#1F2B3D"
+        ],
+        "ambient_motion": [
+          "drifting_sea_mist",
+          "rippling_water",
+          "subtle_wind_pennants"
+        ]
+      },
+      "camera": {
+        "framing": "wide_establishing",
+        "angle": "low_angle_three_quarter",
+        "move": "slow_push_in",
+        "fov": 44,
+        "drift_amplitude": 0.04
+      },
+      "character_acting": {
+        "actor": "Kiggy",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pose": "hammer_impact",
+        "expression": "determined",
+        "acting_engine": "charai_apache2",
+        "contact_shadow": true
+      },
+      "npc_contrast": {
+        "role": "rival",
+        "palette": [
+          "#5E4352",
+          "#8E7F74"
+        ],
+        "must_differ_from_kiggy": true
+      },
+      "assets": [
+        {
+          "asset_id": "dented_golf_ball_rig_1",
+          "kind": "hero_prop_3d",
+          "provider": "provider_a_3d",
+          "prefer_blender_glb": true,
+          "scale": 1.0,
+          "spec": "Primary grounded 3D hero prop for hook beat",
+          "position": [
+            -1.25,
+            0.0,
+            -0.55
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "stage_cluster_1",
+          "kind": "environment_props_3d",
+          "provider": "provider_a_3d",
+          "scale": 1.15,
+          "spec": "Layered midground set dressing matching harbor_wind_lab",
+          "position": [
+            1.25,
+            0.0,
+            -0.45
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "fx_overlay_1",
+          "kind": "vector_fx_2d",
+          "provider": "provider_b_2d",
+          "scale": 1.0,
+          "spec": "ToonFlow deterministic 2D graphic accent / speed cue for hook",
+          "position": [
+            0.0,
+            0.0,
+            -3.5
+          ],
+          "grounded": false
+        },
+        {
+          "asset_id": "hook_accent_plate",
+          "kind": "backdrop_plate",
+          "provider": "provider_b_2d",
+          "scale": 1.0,
+          "spec": "Optional atmospheric accent plate (procedural $0 default)",
+          "position": [
+            0.0,
+            0.0,
+            -3.5
+          ],
+          "grounded": false
+        }
+      ],
+      "lighting": {
+        "key_color": "#FFD7A3",
+        "fill_color": "#6D94C5",
+        "rim_strength": 0.45,
+        "shadows": "soft_grounded"
+      },
+      "parallax_layers": {
+        "foreground_z": 1.8,
+        "midground_z": 0.0,
+        "background_z": -12.0
+      },
+      "captions_safe_bottom_px": 460,
+      "audio_cues": {
+        "sfx": "metal_ping",
+        "music_ducking_db": -14,
+        "silence_beat_before": false
+      }
+    },
+    {
+      "id": "S02_escalation",
+      "duration_sec": 13.0,
+      "beat": "escalation",
+      "narration": "The sleek smooth ball looked faster in every test. Kiggy promised his dented version would beat it in real wind, not on paper.",
+      "environment": {
+        "preset": "harbor_wind_lab",
+        "ground_material": "weathered_timber_and_slate",
+        "palette": [
+          "#2E5E8A",
+          "#C98D57",
+          "#1F2B3D"
+        ],
+        "ambient_motion": [
+          "drifting_sea_mist",
+          "rippling_water",
+          "subtle_wind_pennants"
+        ]
+      },
+      "camera": {
+        "framing": "medium_action",
+        "angle": "eye_level_left_profile",
+        "move": "track_lateral",
+        "fov": 40,
+        "drift_amplitude": 0.035
+      },
+      "character_acting": {
+        "actor": "Kiggy",
+        "position": [
+          -0.35,
+          0.0,
+          0.0
+        ],
+        "pose": "point_forward",
+        "expression": "smug",
+        "acting_engine": "charai_apache2",
+        "contact_shadow": true
+      },
+      "npc_contrast": {
+        "role": "rival",
+        "palette": [
+          "#5E4352",
+          "#8E7F74"
+        ],
+        "must_differ_from_kiggy": true
+      },
+      "assets": [
+        {
+          "asset_id": "dented_golf_ball_rig_2",
+          "kind": "hero_prop_3d",
+          "provider": "provider_a_3d",
+          "prefer_blender_glb": false,
+          "scale": 1.0,
+          "spec": "Primary grounded 3D hero prop for escalation beat",
+          "position": [
+            -1.25,
+            0.0,
+            -0.55
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "stage_cluster_2",
+          "kind": "environment_props_3d",
+          "provider": "provider_a_3d",
+          "scale": 1.15,
+          "spec": "Layered midground set dressing matching harbor_wind_lab",
+          "position": [
+            1.25,
+            0.0,
+            -0.45
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "fx_overlay_2",
+          "kind": "vector_fx_2d",
+          "provider": "provider_b_2d",
+          "scale": 1.0,
+          "spec": "ToonFlow deterministic 2D graphic accent / speed cue for escalation",
+          "position": [
+            0.0,
+            0.0,
+            -3.5
+          ],
+          "grounded": false
+        }
+      ],
+      "lighting": {
+        "key_color": "#FFD7A3",
+        "fill_color": "#6D94C5",
+        "rim_strength": 0.45,
+        "shadows": "soft_grounded"
+      },
+      "parallax_layers": {
+        "foreground_z": 1.8,
+        "midground_z": 0.0,
+        "background_z": -12.0
+      },
+      "captions_safe_bottom_px": 460,
+      "audio_cues": {
+        "sfx": "wind_rise",
+        "music_ducking_db": -14,
+        "silence_beat_before": false
+      }
+    },
+    {
+      "id": "S03_clue",
+      "duration_sec": 12.5,
+      "beat": "clue",
+      "narration": "Up close in the airflow rig, smooth edges threw off a huge dragging wake behind the ball. Tiny dents pulled fast air close around the curve.",
+      "environment": {
+        "preset": "harbor_wind_lab",
+        "ground_material": "weathered_timber_and_slate",
+        "palette": [
+          "#2E5E8A",
+          "#C98D57",
+          "#1F2B3D"
+        ],
+        "ambient_motion": [
+          "drifting_sea_mist",
+          "rippling_water",
+          "subtle_wind_pennants"
+        ]
+      },
+      "camera": {
+        "framing": "macro_closeup",
+        "angle": "over_shoulder_high",
+        "move": "controlled_dolly_in",
+        "fov": 34,
+        "drift_amplitude": 0.025
+      },
+      "character_acting": {
+        "actor": "Kiggy",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pose": "lean_inspect",
+        "expression": "curious",
+        "acting_engine": "charai_apache2",
+        "contact_shadow": true
+      },
+      "npc_contrast": {
+        "role": "rival",
+        "palette": [
+          "#5E4352",
+          "#8E7F74"
+        ],
+        "must_differ_from_kiggy": true
+      },
+      "assets": [
+        {
+          "asset_id": "dented_golf_ball_rig_3",
+          "kind": "hero_prop_3d",
+          "provider": "provider_a_3d",
+          "prefer_blender_glb": false,
+          "scale": 1.0,
+          "spec": "Primary grounded 3D hero prop for clue beat",
+          "position": [
+            -1.25,
+            0.0,
+            -0.55
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "stage_cluster_3",
+          "kind": "environment_props_3d",
+          "provider": "provider_a_3d",
+          "scale": 1.15,
+          "spec": "Layered midground set dressing matching harbor_wind_lab",
+          "position": [
+            1.25,
+            0.0,
+            -0.45
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "fx_overlay_3",
+          "kind": "vector_fx_2d",
+          "provider": "provider_b_2d",
+          "scale": 1.0,
+          "spec": "ToonFlow deterministic 2D graphic accent / speed cue for clue",
+          "position": [
+            0.0,
+            0.0,
+            -3.5
+          ],
+          "grounded": false
+        }
+      ],
+      "lighting": {
+        "key_color": "#FFD7A3",
+        "fill_color": "#6D94C5",
+        "rim_strength": 0.45,
+        "shadows": "soft_grounded"
+      },
+      "parallax_layers": {
+        "foreground_z": 1.8,
+        "midground_z": 0.0,
+        "background_z": -12.0
+      },
+      "captions_safe_bottom_px": 460,
+      "audio_cues": {
+        "sfx": "airflow_whoosh",
+        "music_ducking_db": -14,
+        "silence_beat_before": false
+      }
+    },
+    {
+      "id": "S04_reveal",
+      "duration_sec": 14.0,
+      "beat": "reveal",
+      "narration": "The wind tunnel spiked to full speed. The smooth ball stalled early while Kiggy's rough ball sliced clean past the marker line.",
+      "environment": {
+        "preset": "harbor_wind_lab",
+        "ground_material": "weathered_timber_and_slate",
+        "palette": [
+          "#2E5E8A",
+          "#C98D57",
+          "#1F2B3D"
+        ],
+        "ambient_motion": [
+          "drifting_sea_mist",
+          "rippling_water",
+          "subtle_wind_pennants"
+        ]
+      },
+      "camera": {
+        "framing": "full_body_reveal",
+        "angle": "overhead_diagonal",
+        "move": "gentle_arc_orbit",
+        "fov": 46,
+        "drift_amplitude": 0.045
+      },
+      "character_acting": {
+        "actor": "Kiggy",
+        "position": [
+          -0.35,
+          0.0,
+          0.0
+        ],
+        "pose": "step_back_awe",
+        "expression": "shock",
+        "acting_engine": "charai_apache2",
+        "contact_shadow": true
+      },
+      "npc_contrast": {
+        "role": "rival",
+        "palette": [
+          "#5E4352",
+          "#8E7F74"
+        ],
+        "must_differ_from_kiggy": true
+      },
+      "assets": [
+        {
+          "asset_id": "dented_golf_ball_rig_4",
+          "kind": "hero_prop_3d",
+          "provider": "provider_a_3d",
+          "prefer_blender_glb": true,
+          "scale": 1.0,
+          "spec": "Primary grounded 3D hero prop for reveal beat",
+          "position": [
+            -1.25,
+            0.0,
+            -0.55
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "stage_cluster_4",
+          "kind": "environment_props_3d",
+          "provider": "provider_a_3d",
+          "scale": 1.15,
+          "spec": "Layered midground set dressing matching harbor_wind_lab",
+          "position": [
+            1.25,
+            0.0,
+            -0.45
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "fx_overlay_4",
+          "kind": "vector_fx_2d",
+          "provider": "provider_b_2d",
+          "scale": 1.0,
+          "spec": "ToonFlow deterministic 2D graphic accent / speed cue for reveal",
+          "position": [
+            0.0,
+            0.0,
+            -3.5
+          ],
+          "grounded": false
+        }
+      ],
+      "lighting": {
+        "key_color": "#FFD7A3",
+        "fill_color": "#6D94C5",
+        "rim_strength": 0.45,
+        "shadows": "soft_grounded"
+      },
+      "parallax_layers": {
+        "foreground_z": 1.8,
+        "midground_z": 0.0,
+        "background_z": -12.0
+      },
+      "captions_safe_bottom_px": 460,
+      "audio_cues": {
+        "sfx": "gust_burst",
+        "music_ducking_db": -14,
+        "silence_beat_before": true
+      }
+    },
+    {
+      "id": "S05_payoff",
+      "duration_sec": 12.5,
+      "beat": "payoff",
+      "narration": "Rough skin shrinks the drag pocket behind the ball. Looks completely stupid. Flies way farther.",
+      "environment": {
+        "preset": "harbor_wind_lab",
+        "ground_material": "weathered_timber_and_slate",
+        "palette": [
+          "#2E5E8A",
+          "#C98D57",
+          "#1F2B3D"
+        ],
+        "ambient_motion": [
+          "drifting_sea_mist",
+          "rippling_water",
+          "subtle_wind_pennants"
+        ]
+      },
+      "camera": {
+        "framing": "medium_payoff",
+        "angle": "reverse_three_quarter",
+        "move": "pull_back_settle",
+        "fov": 40,
+        "drift_amplitude": 0.03
+      },
+      "character_acting": {
+        "actor": "Kiggy",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "pose": "shrug_grin",
+        "expression": "happy",
+        "acting_engine": "charai_apache2",
+        "contact_shadow": true
+      },
+      "npc_contrast": {
+        "role": "witness",
+        "palette": [
+          "#5E4352",
+          "#8E7F74"
+        ],
+        "must_differ_from_kiggy": true
+      },
+      "assets": [
+        {
+          "asset_id": "dented_golf_ball_rig_5",
+          "kind": "hero_prop_3d",
+          "provider": "provider_a_3d",
+          "prefer_blender_glb": false,
+          "scale": 1.0,
+          "spec": "Primary grounded 3D hero prop for payoff beat",
+          "position": [
+            -1.25,
+            0.0,
+            -0.55
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "stage_cluster_5",
+          "kind": "environment_props_3d",
+          "provider": "provider_a_3d",
+          "scale": 1.15,
+          "spec": "Layered midground set dressing matching harbor_wind_lab",
+          "position": [
+            1.25,
+            0.0,
+            -0.45
+          ],
+          "grounded": true
+        },
+        {
+          "asset_id": "fx_overlay_5",
+          "kind": "vector_fx_2d",
+          "provider": "provider_b_2d",
+          "scale": 1.0,
+          "spec": "ToonFlow deterministic 2D graphic accent / speed cue for payoff",
+          "position": [
+            0.0,
+            0.0,
+            -3.5
+          ],
+          "grounded": false
+        }
+      ],
+      "lighting": {
+        "key_color": "#FFD7A3",
+        "fill_color": "#6D94C5",
+        "rim_strength": 0.45,
+        "shadows": "soft_grounded"
+      },
+      "parallax_layers": {
+        "foreground_z": 1.8,
+        "midground_z": 0.0,
+        "background_z": -12.0
+      },
+      "captions_safe_bottom_px": 460,
+      "audio_cues": {
+        "sfx": "warm_chime",
+        "music_ducking_db": -14,
+        "silence_beat_before": false
+      }
+    }
+  ]
+}
