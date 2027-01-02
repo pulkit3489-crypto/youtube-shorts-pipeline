@@ -66,29 +66,12 @@ if [[ "${ENABLE_AI_ASSETS:-0}" == "1" && -s "$BUILD_DIR/assets/backdrop_reveal.p
 fi
 export HOOK_BACKDROP REVEAL_BACKDROP
 
-# Start Blender only after the optional Maobao pass, avoiding two heavy visual
-# workers competing for the same runner. Audio, SFX and captions now overlap it.
-ASSET_PUBLIC_DIR="$EP_DIR/public/episode-assets"
-BLENDER_LOG="$BUILD_DIR/blender_worker.log"
-BLENDER_MANIFEST="$BUILD_DIR/blender_assets.json"
-rm -f "$BLENDER_MANIFEST" "$BUILD_DIR/blender_asset_qa.json"
-echo "==> [1.6/5] Starting independent headless Blender asset worker in background"
-python3 -u "$ROOT_DIR/scripts/generate_blender_assets.py" \
-  --episode-json "$BUILD_DIR/episode.json" \
-  --plan "$BUILD_DIR/asset_generation_plan.json" \
-  --out-dir "$BUILD_DIR" \
-  --public-dir "$ASSET_PUBLIC_DIR/blender" \
-  --timeout-seconds "${BLENDER_ASSET_TIMEOUT_SECONDS:-900}" \
-  --max-attempts "${BLENDER_ASSET_MAX_ATTEMPTS:-0}" > "$BLENDER_LOG" 2>&1 &
-BLENDER_PID=$!
-cleanup_blender_worker() {
-  if [[ -n "${BLENDER_PID:-}" ]] && kill -0 "$BLENDER_PID" 2>/dev/null; then
-    kill "$BLENDER_PID" 2>/dev/null || true
-    wait "$BLENDER_PID" 2>/dev/null || true
-  fi
-}
-trap cleanup_blender_worker EXIT INT TERM
-
+# Blender is deliberately not part of the production runtime. The existing
+# Three.js/Remotion world builds script-authored props and environments directly;
+# the optional Maobao renderer can still process prepared 2.5D layer manifests.
+rm -rf "$EP_DIR/public/episode-assets/blender"
+rm -f "$BUILD_DIR/blender_assets.json" "$BUILD_DIR/blender_asset_qa.json"
+echo "==> [1.6/5] Using native Three.js/Remotion semantic asset builders (no Blender process)"
 echo "==> [2/5] Generating free Edge TTS voiceover (-14 LUFS) & aligned words.json"
 TTS_VOICE="${EDGE_TTS_VOICE:-en-US-AndrewNeural}"
 TTS_RATE="${EDGE_TTS_RATE:-+12%}"
@@ -170,23 +153,7 @@ fi
 echo "==> [3/5] Building SRT closed captions from synced words.json"
 python3 -u "$ROOT_DIR/scripts/make_srt.py" "$EP_DIR/src/words.json" "$BUILD_DIR/captions.srt"
 
-echo "==> [3.5/5] Waiting for Blender assets and mandatory GLB/PNG QA"
-if wait "$BLENDER_PID"; then
-  BLENDER_PID=""
-  if [[ ! -s "$BLENDER_MANIFEST" || ! -s "$BUILD_DIR/blender_asset_qa.json" ]]; then
-    echo "ERROR: Blender worker exited without a validated asset manifest/QA report." >&2
-    [[ -f "$BLENDER_LOG" ]] && cat "$BLENDER_LOG" >&2
-    exit 1
-  fi
-  echo "    Blender asset worker and QA completed successfully."
-else
-  BLENDER_STATUS=$?
-  BLENDER_PID=""
-  echo "ERROR: Blender asset worker failed (exit=$BLENDER_STATUS); Remotion render is blocked." >&2
-  [[ -f "$BLENDER_LOG" ]] && cat "$BLENDER_LOG" >&2
-  exit "$BLENDER_STATUS"
-fi
-
+echo "==> [3.5/5] Native Three.js assets ready; Blender GLB export is not required"
 echo "==> [4/5] Rendering Remotion vertical Short (native 30fps camera motion -> 1080x1920) & QC"
 OUT_MP4="$RENDER_DIR/latest_short.mp4"
 RAW_MP4="$RENDER_DIR/raw_30fps.mp4"
