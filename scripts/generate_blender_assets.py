@@ -90,11 +90,12 @@ def import_library_prop(asset, library_root):
     if not terms:
         return None, None
     candidates = []
-    for pattern in ("*.glb", "*.gltf"):\n        for path in pack_root.rglob(pattern):
-        stem = path.stem.casefold().replace("-", " ").replace("_", " ")
-        score = sum(1 for term in terms if term in stem)
-        if score:
-            candidates.append((score, path))
+    for pattern in ("*.glb", "*.gltf"):
+        for path in pack_root.rglob(pattern):
+            stem = path.stem.casefold().replace("-", " ").replace("_", " ")
+            score = sum(1 for term in terms if term in stem)
+            if score:
+                candidates.append((score, path))
     if not candidates:
         return None, None
     candidates.sort(key=lambda item: (-item[0], str(item[1]).casefold()))
