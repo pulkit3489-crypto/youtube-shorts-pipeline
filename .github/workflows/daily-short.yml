@@ -1,23 +1,108 @@
-name: Daily Scheduler
+name: Daily Episode Pipeline
 
 on:
   schedule:
-    - cron: "0 4 * * *"   # 09:30 IST
-    - cron: "0 14 * * *"  # 19:30 IST
+    - cron: "0 4 * * *"   # 09:30 IST — physics
+    - cron: "0 14 * * *"  # 19:30 IST — weird_rules
   workflow_dispatch:
+    inputs:
+      track:
+        description: Episode track to generate
+        required: true
+        type: choice
+        default: auto
+        options:
+          - auto
+          - physics
+          - weird_rules
+      topic:
+        description: Optional episode topic override
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: daily-scheduler
+  group: daily-episode-pipeline
   cancel-in-progress: false
 
 jobs:
-  scheduler-heartbeat:
+  generate-episode:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Confirm scheduled trigger
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install audio runtime
         run: |
-          echo "Daily scheduler triggered at $(date -u)"
-          echo "This repository is scheduler-only. Video generation and publishing are disabled."
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install edge-tts
+
+      - name: Select track
+        id: track
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "schedule" ]]; then
+            if [[ "${{ github.event.schedule }}" == "0 14 * * *" ]]; then
+              TRACK="weird_rules"
+            else
+              TRACK="physics"
+            fi
+          else
+            TRACK="${{ inputs.track }}"
+            if [[ -z "$TRACK" || "$TRACK" == "auto" ]]; then TRACK="physics"; fi
+          fi
+          echo "track=$TRACK" >> "$GITHUB_OUTPUT"
+          echo "Selected track: $TRACK"
+
+      - name: Generate episode, scene assets and draft captions
+        shell: bash
+        run: |
+          mkdir -p "artifacts/${{ github.run_id }}"
+          TOPIC_ARGS=()
+          if [[ -n "${{ inputs.topic }}" ]]; then
+            TOPIC_ARGS=(--topic "${{ inputs.topic }}")
+          fi
+          python3 pipeline/run_pipeline.py \
+            --track "${{ steps.track.outputs.track }}" \
+            --out-dir "artifacts/${{ github.run_id }}" \
+            "${TOPIC_ARGS[@]}"
+
+      - name: Generate voiceover, word timings and final SRT
+        shell: bash
+        run: |
+          OUT="artifacts/${{ github.run_id }}"
+          python3 - "$OUT/episode.json" "$OUT/narration.txt" "$OUT/narration-directed.txt" "$OUT/music-mood.txt" <<'PY'
+          import json, pathlib, sys
+          episode = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          pathlib.Path(sys.argv[2]).write_text(episode["narration_plain"], encoding="utf-8")
+          pathlib.Path(sys.argv[3]).write_text(episode["narration_directed"], encoding="utf-8")
+          pathlib.Path(sys.argv[4]).write_text(episode["music_mood"], encoding="utf-8")
+          PY
+          MOOD="$(cat "$OUT/music-mood.txt")"
+          python3 scripts/build_edge_tts.py \
+            --text-file "$OUT/narration.txt" \
+            --directed-text-file "$OUT/narration-directed.txt" \
+            --mood "$MOOD" \
+            --out-wav "$OUT/voiceover.wav" \
+            --out-words "$OUT/word_timings.json"
+          python3 scripts/make_srt.py "$OUT/word_timings.json" "$OUT/captions.srt"
+
+      - name: Upload generated episode package (private workflow artifact)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wiki-kiwi-episode-${{ github.run_id }}
+          path: artifacts/${{ github.run_id }}/
+          if-no-files-found: warn
+          retention-days: 7
