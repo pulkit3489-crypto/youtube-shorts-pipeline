@@ -12,8 +12,17 @@ The production art direction is a hand-painted/stylized 3D world with flat 2D to
 ## Compatibility decision
 - Do not vendor SCRIPT3D's full Infinigen/agent stack into scheduled Actions. Its documented setup requires a separate Python/Blender/Infinigen installation and configurable external LLM endpoints; its listed built-in categories are mostly interiors, appliances and fruit, not a direct fit for this stylized explainer pipeline.
 - Do not transplant Popsikos2DAnimations' renderer: it is a pure SVG/React 2D Remotion project. Reuse its shot-grammar concept only; the existing Three.js camera resolver maps natural-language shot descriptions to authored camera rigs.
-- The generator now emits a style-matched asset-library recommendation per background, character and object. If a pack is not installed locally, it uses the matching vendored Three Live domain kit or a semantic Blender model; it must never claim that a missing external model was imported.
+- The generator now emits a style-matched asset-library recommendation per background, character and object. For hero props, the Blender worker can import a uniquely matched local GLB from `assets/external/<pack-id>/`; if no unique matching file is present, it uses the matching semantic Blender builder and records that no external file was imported.
 - Free Quaternius downloads may be a subset of the complete paid Source tier. Only use files actually available locally; do not assume the full pack is present.
+
+## One-time local pack placement
+Download only the free CC0 edition from the official pack page and extract its GLB files under the matching directory:
+- `assets/external/quaternius-stylized-nature/`
+- `assets/external/quaternius-modular-sci-fi/`
+- `assets/external/quaternius-downtown-city/`
+- `assets/external/quaternius-fantasy-props/`
+
+Do not commit large pack archives or paid Source-tier content. The Blender importer selects a unique filename match using the script-provided search terms; ambiguous/missing matches fall back to the semantic Blender model, never a generic box.
 
 ## Runtime behaviour
 - `scripts/generate_episode.py` tells the model to select and reuse library assets before creating new geometry, and records the chosen pack, search terms and stable asset ID in the episode JSON.
