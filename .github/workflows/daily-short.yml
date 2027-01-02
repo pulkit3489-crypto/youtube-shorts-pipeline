@@ -91,11 +91,13 @@ jobs:
       - name: Install system deps (ffmpeg)
         timeout-minutes: 15
         run: |
-          if ! command -v ffmpeg >/dev/null 2>&1; then
-            sudo apt-get update -o Acquire::Retries=3 -qq
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg
-          fi
+          sudo apt-get update -o Acquire::Retries=3 -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg blender libegl1 libgl1 libxrender1 libxi6 libxkbcommon0 libsm6 libxext6
+          ldconfig
           ffmpeg -version | head -n 1
+          blender --version | head -n 1
+          # Fail early with a clear diagnostic if the headless graphics runtime is incomplete.
+          blender --background --factory-startup --python-expr "import bpy; print('BLENDER_HEADLESS_SMOKE_TEST_OK', bpy.app.version_string)"
 
       - name: Install Python deps
         timeout-minutes: 15
