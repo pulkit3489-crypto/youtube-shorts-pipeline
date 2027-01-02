@@ -3,11 +3,39 @@ import unittest
 from scripts.generate_episode import (
     build_default_cast,
     enrich_shots_with_fallback,
+    normalize_physical_execution_contract,
     validate_physical_execution_contract,
 )
 
 
 class PhysicalExecutionContractNormalizationTests(unittest.TestCase):
+    def test_final_normalizer_covers_every_authored_beat_and_is_idempotent(self):
+        shots = [{
+            "animation": {"beats": [
+                {"movement": "Kiggy taps the glass."},
+                {"movement": "The glass slides across the table."},
+                {"movement": "Kiggy catches the glass."},
+                {"movement": "Kiggy holds the glass still."},
+            ]}
+        }]
+        normalized = normalize_physical_execution_contract(shots)
+        validate_physical_execution_contract(normalized)
+        self.assertEqual(
+            normalized[0]["animation"]["beats"][0]["movement"],
+            "Kiggy taps the glass.",
+        )
+        first_pass = [
+            (b["physics_and_contact"], b["camera_sync"])
+            for b in normalized[0]["animation"]["beats"]
+        ]
+        normalize_physical_execution_contract(normalized)
+        second_pass = [
+            (b["physics_and_contact"], b["camera_sync"])
+            for b in normalized[0]["animation"]["beats"]
+        ]
+        self.assertEqual(first_pass, second_pass)
+        self.assertEqual(len(normalized[0]["animation"]["beats"]), 4)
+
     def test_missing_contract_labels_are_added_without_replacing_authored_action(self):
         topic = {"id": "test-physical-contract", "title": "Test mechanism", "hidden_mechanism": "A spring redirects force"}
         cast = build_default_cast(topic)
