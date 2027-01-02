@@ -1,6 +1,12 @@
 name: Daily Episode Pipeline + CI
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/daily-short.yml"
+      - "pipeline/**"
+      - "scripts/**"
   schedule:
     - cron: "0 4 * * *"   # 09:30 IST — physics
     - cron: "0 14 * * *"  # 19:30 IST — weird_rules
@@ -140,6 +146,34 @@ jobs:
             --out-words "$OUT/word_timings.json"
           python3 scripts/make_srt.py "$OUT/word_timings.json" "$OUT/captions.srt"
 
+      - name: Render trial vertical MP4
+        shell: bash
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          OUT="artifacts/$RUN_ID"
+          test -s "$OUT/voiceover.wav"
+          test -s "$OUT/captions.srt"
+          DURATION="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/voiceover.wav")"
+          ffmpeg -y -hide_banner -loglevel error \
+            -f lavfi -i "color=c=0x102033:s=1080x1920:r=30:d=$DURATION" \
+            -i "$OUT/voiceover.wav" \
+            -vf "drawbox=x='(w-420)/2+180*sin(t*0.7)':y='260+55*cos(t*0.9)':w=420:h=420:color=0x2B7180@0.35:t=fill,drawbox=x='(w-620)/2-160*cos(t*0.5)':y='1050+70*sin(t*0.6)':w=620:h=620:color=0xD6A84B@0.18:t=fill,subtitles='$OUT/captions.srt':force_style='FontName=DejaVu Sans,FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00101828,BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=430'" \
+            -map 0:v:0 -map 1:a:0 -shortest \
+            -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p \
+            -c:a aac -b:a 160k -movflags +faststart "$OUT/trial-video.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height -of json "$OUT/trial-video.mp4" > "$OUT/video-qa.json"
+          python3 - "$OUT/video-qa.json" <<'PY'
+          import json, pathlib, sys
+          data = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          streams = data.get("streams", [])
+          assert streams, "No video stream found"
+          video = streams[0]
+          assert video.get("codec_name") == "h264", video
+          assert (video.get("width"), video.get("height")) == (1080, 1920), video
+          print("TRIAL VIDEO QA PASSED: H.264 1080x1920")
+          PY
       - name: Upload generated episode package (private workflow artifact)
         if: always()
         uses: actions/upload-artifact@v4
