@@ -102,6 +102,18 @@ jobs:
         timeout-minutes: 15
         run: pip install -r requirements.txt
 
+      # Cache the free CC0 Quaternius Standard packs between scheduled runs.
+      # Only GLB/GLTF assets are downloaded; no paid Pro/Source content.
+      - name: Restore Quaternius CC0 asset library cache
+        uses: actions/cache@v4
+        with:
+          path: assets/external
+          key: quaternius-cc0-standard-v1-${{ hashFiles('scripts/install_external_assets.py') }}
+
+      - name: Install free Quaternius model packs
+        timeout-minutes: 8
+        run: python3 scripts/install_external_assets.py
+
       - name: Install Remotion episode deps
         timeout-minutes: 25
         working-directory: episodes/ep01-golf-dimples

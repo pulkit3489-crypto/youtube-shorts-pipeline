@@ -15,14 +15,14 @@ The production art direction is a hand-painted/stylized 3D world with flat 2D to
 - The generator now emits a style-matched asset-library recommendation per background, character and object. For hero props, the Blender worker can import a uniquely matched local GLB from `assets/external/<pack-id>/`; if no unique matching file is present, it uses the matching semantic Blender builder and records that no external file was imported.
 - Free Quaternius downloads may be a subset of the complete paid Source tier. Only use files actually available locally; do not assume the full pack is present.
 
-## One-time local pack placement
-Download only the free CC0 edition from the official pack page and extract its GLB files under the matching directory:
-- `assets/external/quaternius-stylized-nature/`
-- `assets/external/quaternius-modular-sci-fi/`
-- `assets/external/quaternius-downtown-city/`
-- `assets/external/quaternius-fantasy-props/`
+## Automated runtime installation
+The production GitHub Actions workflow now runs `scripts/install_external_assets.py` before rendering. It downloads the free CC0 Standard releases of:
+- [Stylized Nature MegaKit](https://store.godotengine.org/asset/quaternius/stylized-nature-megakit/) into `assets/external/quaternius-stylized-nature/`.
+- [Modular Sci-Fi MegaKit](https://store.godotengine.org/asset/quaternius/modular-sci-fi-megakit/) into `assets/external/quaternius-modular-sci-fi/`.
 
-Do not commit large pack archives or paid Source-tier content. The Blender importer selects a unique filename match using the script-provided search terms; ambiguous/missing matches fall back to the semantic Blender model, never a generic box.
+The downloaded folders are cached between Actions runs. Only the free Standard releases are requested; paid Pro/Source archives are never downloaded or committed. The installer validates ZIP responses, blocks archive path traversal, checks for actual GLB/GLTF model files, and retries transient failures. If the public asset-store download endpoint is unavailable, the workflow logs a warning and the existing semantic Blender builder remains available.
+
+Do not commit large pack archives. The Blender importer selects a unique filename match using the script-provided search terms and now supports both `.glb` and `.gltf`; ambiguous/missing matches fall back to the semantic Blender model, never a generic box. City and Fantasy catalog entries remain recommendations only and are not currently auto-installed.
 
 ## Runtime behaviour
 - `scripts/generate_episode.py` tells the model to select and reuse library assets before creating new geometry, and records the chosen pack, search terms and stable asset ID in the episode JSON.
