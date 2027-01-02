@@ -1,218 +1,23 @@
-name: Daily YouTube Short - Automated QC & Private Upload
+name: Daily Scheduler
 
 on:
   schedule:
-    # Fixed daily review slots (Asia/Kolkata): 09:30 Physics, 19:30 Weird Rules.
-    # GitHub Actions cron uses UTC: 04:00 UTC = 09:30 IST; 14:00 UTC = 19:30 IST.
-    - cron: "0 4 * * *"
-    - cron: "0 14 * * *"
+    - cron: "0 4 * * *"   # 09:30 IST
+    - cron: "0 14 * * *"  # 19:30 IST
   workflow_dispatch:
-    inputs:
-      track:
-        description: "Episode track (auto alternates physics & weird_rules)"
-        required: false
-        default: "auto"
-        type: choice
-        options: [auto, physics, weird_rules]
-      episode_id:
-        description: "Optional topic id from topics.json or weird_rules_topics.json"
-        required: false
-        default: ""
+
+permissions:
+  contents: read
 
 concurrency:
-  group: daily-short-render
+  group: daily-scheduler
   cancel-in-progress: false
 
 jobs:
-  render-certify-private-upload:
+  scheduler-heartbeat:
     runs-on: ubuntu-latest
-    timeout-minutes: 250
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 1
-          lfs: false
-
-      # Cache LFS objects so scheduled runs do not repeatedly download ~107 MiB.
-      - name: Restore reference-video LFS cache
-        uses: actions/cache@v4
-        with:
-          path: .git/lfs/objects
-          key: reference-video-lfs-v1-${{ hashFiles('references/videos/manifest.json', '.gitattributes') }}
-
-      - name: Fetch owner reference videos from Git LFS
+      - name: Confirm scheduled trigger
         run: |
-          if ! command -v git-lfs >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo apt-get install -y git-lfs
-          fi
-          git lfs install
-          git lfs checkout
-          if ! python3 - <<'PY'
-          from pathlib import Path
-          files = [Path(f'references/videos/{i}.mp4') for i in range(1, 9)]
-          ok = all(p.is_file() and p.stat().st_size > 1024 and not p.read_bytes()[:80].startswith(b'version https://git-lfs.github.com/spec/v1') for p in files)
-          raise SystemExit(0 if ok else 1)
-          PY
-          then
-            if git lfs pull --include='references/videos/*.mp4'; then
-              git lfs checkout
-            else
-              echo '::warning::Reference MP4s are not yet available from Git LFS. The text style guide will still be applied.'
-            fi
-          fi
-          python3 - <<'PY'
-          import hashlib, json
-          from pathlib import Path
-          manifest = json.loads(Path('references/videos/manifest.json').read_text())
-          for item in manifest['files']:
-              p = Path(item['path'])
-              if not p.is_file() or p.read_bytes()[:80].startswith(b'version https://git-lfs.github.com/spec/v1'):
-                  print(f'WARN: LFS video not hydrated: {p}')
-                  continue
-              digest = hashlib.sha256(p.read_bytes()).hexdigest()
-              if digest != item['sha256']:
-                  raise SystemExit(f'Reference video checksum mismatch: {p}')
-              print(f'Verified reference video: {p}')
-          PY
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: "episodes/ep01-golf-dimples/package-lock.json"
-
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-          cache: "pip"
-          cache-dependency-path: "requirements.txt"
-
-      - name: Install system deps (ffmpeg + headless Blender)
-        timeout-minutes: 15
-        run: |
-          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v blender >/dev/null 2>&1; then
-            sudo apt-get update -o Acquire::Retries=3 -qq
-            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg blender
-          fi
-          ffmpeg -version | head -n 1
-          blender --version | head -n 1
-
-      - name: Install Python deps
-        timeout-minutes: 15
-        run: pip install -r requirements.txt
-
-      - name: Install Remotion episode deps
-        timeout-minutes: 25
-        working-directory: episodes/ep01-golf-dimples
-        run: |
-          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-          for attempt in 1 2 3; do
-            npx remotion browser ensure && break
-            if [[ "$attempt" -eq 3 ]]; then exit 1; fi
-            sleep $((attempt * 5))
-          done
-
-      - name: Install YAML validation dependency
-        run: python -m pip install --disable-pip-version-check PyYAML
-
-      - name: Validate repository configuration and source syntax
-        run: |
-          python - <<'PY'
-          import ast, json
-          from pathlib import Path
-          import yaml
-
-          root = Path(".")
-          for path in root.rglob("*.json"):
-              json.loads(path.read_text(encoding="utf-8-sig"))
-          for path in list(root.rglob("*.yml")) + list(root.rglob("*.yaml")):
-              yaml.safe_load(path.read_text(encoding="utf-8-sig"))
-          for path in root.rglob("*.py"):
-              ast.parse(path.read_text(encoding="utf-8-sig"), filename=str(path))
-          print("JSON, YAML and Python syntax checks passed.")
-          PY
-          bash -n scripts/run_daily.sh
-
-      - name: Run growth pipeline unit tests
-        run: python3 -m unittest tests/test_growth_pipeline.py tests/test_maobao_parallax.py -v
-
-      - name: Dry-run episode generation
-        run: |
-          python3 scripts/generate_episode.py --dry-run --out-dir /tmp/pretest_ep
-          python3 - <<'PY'
-          import json
-          from pathlib import Path
-          p = Path("/tmp/pretest_ep/episode.json")
-          assert p.is_file() and p.stat().st_size > 0, "episode.json was not generated"
-          json.loads(p.read_text(encoding="utf-8"))
-          print("Dry-run episode.json is valid.")
-          PY
-
-      - name: TypeScript type check
-        working-directory: episodes/ep01-golf-dimples
-        run: npx tsc --noEmit
-
-      - name: Verify YouTube upload credentials are configured
-        env:
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-        run: |
-          missing=0
-          for key in YOUTUBE_CLIENT_ID YOUTUBE_CLIENT_SECRET YOUTUBE_REFRESH_TOKEN; do
-            if [[ -z "${!key:-}" ]]; then
-              echo "ERROR: Required GitHub Actions secret $key is missing; refusing a successful dry-run in the scheduled publishing workflow." >&2
-              missing=1
-            fi
-          done
-          if [[ "$missing" -ne 0 ]]; then
-            echo "Add the missing secrets under Settings > Secrets and variables > Actions, then rerun the workflow." >&2
-            exit 1
-          fi
-          echo "YouTube upload credentials are present (values are not displayed)."
-
-      - name: Render, run automated quality checks, and upload private draft
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-20b' }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENROUTERAPIKEY }}
-          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || '' }}
-          GEMINI_VISION_MODEL: ${{ vars.GEMINI_VISION_MODEL || 'gemini-flash-latest' }}
-          ALLOW_AUTO_PUBLICATION: ${{ vars.ALLOW_AUTO_PUBLICATION || 'false' }}
-          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
-          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
-          EDGE_TTS_VOICE: ${{ vars.EDGE_TTS_VOICE || '' }}
-          EDGE_TTS_RATE: ${{ vars.EDGE_TTS_RATE || '' }}
-          EDGE_TTS_PITCH: ${{ vars.EDGE_TTS_PITCH || '' }}
-          RENDER_SCALE: '1.0'
-          VISUAL_APPROVED: '0'
-          AUTO_UPLOAD_PRIVATE_DRAFT: '1'
-          REQUIRE_REAL_TTS: '1'
-          ENABLE_AI_ASSETS: ${{ vars.ENABLE_AI_ASSETS || '0' }}
-          SCHEDULE_CRON: ${{ github.event.schedule || '' }}
-          INPUT_TRACK: ${{ github.event.inputs.track || '' }}
-          EPISODE_ID: ${{ github.event.inputs.episode_id || '' }}
-        run: |
-          if [[ -n "$INPUT_TRACK" ]]; then
-            export TRACK="$INPUT_TRACK"
-          elif [[ "$SCHEDULE_CRON" == "0 14 * * *" ]]; then
-            export TRACK="weird_rules"
-          elif [[ "$SCHEDULE_CRON" == "0 4 * * *" ]]; then
-            export TRACK="physics"
-          else
-            export TRACK="auto"
-          fi
-          bash scripts/run_daily.sh
-
-      - name: Upload build artifacts on failure or review
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: daily-short-${{ github.run_id }}
-          path: |
-            build/current_episode/
-            renders/
-          retention-days: 7
+          echo "Daily scheduler triggered at $(date -u)"
+          echo "This repository is scheduler-only. Video generation and publishing are disabled."
