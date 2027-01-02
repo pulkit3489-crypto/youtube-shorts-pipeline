@@ -1338,6 +1338,13 @@ This protocol is authoritative for every shot. Follow its requirements in actual
 - **Renderer-action compatibility:** write each animation beat with a named subject and concrete verbs (point, reveal, expose, push, pull, lift, open, close, turn, carry, grip, recoil, flinch, stumble, jump, panic, gasp, react).
 - **No repeated character posing:** Kiggy, rival, and authority must have distinct poses in every shot.
 
+# STYLE-MATCHED REUSABLE ASSET LIBRARY (MANDATORY)
+- Build scene objects by selecting and reusing semantically matching models from the repository's assets/asset_library_catalog.json before inventing new geometry.
+- For nature, fairways, trees, grass, rocks and plants, prefer Quaternius Stylized Nature MegaKit (CC0; 116 models). For futuristic machinery, modular walls, doors, floors and technical set pieces, prefer Quaternius Modular Sci-Fi MegaKit (CC0; 270+ modules). For streets and city blocks, prefer Quaternius Downtown City MegaKit (CC0; 300+ modular pieces). For medieval tools, furniture, market props and containers, prefer Quaternius Fantasy Props MegaKit (CC0; 200+ props).
+- Free downloads contain only a subset of each pack; never assume paid Source-tier files exist. Use only files actually present in the local asset library. These packs are stylized and fit the existing painted 3D-world + 2D character-card art direction better than photoreal scans.
+- If no exact library asset exists, select the appropriate vendored Three Live domain kit or author a distinct semantic Blender model with real sub-parts, joints and material zones. Do not use a generic cube/black-box placeholder, and do not invent pack filenames.
+- Every object specification must include preferred_library_pack, preferred_model_search_terms, and reuse_existing_asset_id (empty only for a genuinely new object). Reuse the same physical object across shots with the same stable asset ID.
+
 # COMPREHENSIVE ASSET SPECIFICATIONS (MANDATORY FOR EVERY SHOT)
 For every element visibly appearing in each shot — background, characters, and objects — provide specific, render-ready descriptions with stable `asset_id` values reused consistently across shots. Count the background, each character, and each distinct object in `asset_count`.
 The first object in each shot's `objects` array must be the primary hero prop used by the renderer; list every additional visible prop after it.
