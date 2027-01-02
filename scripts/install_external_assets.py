@@ -62,7 +62,7 @@ def download(url: str, minimum_bytes: int) -> bytes:
                 raise RuntimeError(
                     f"Download too small ({len(data)} bytes); expected at least {minimum_bytes}"
                 )
-            if not data.startswith(b"PK\\x03\\x04"):
+            if not data.startswith(b"PK\x03\x04"):
                 raise RuntimeError("Asset endpoint did not return a ZIP archive")
             return data
         except Exception as exc:  # noqa: BLE001 - retry network and archive endpoint errors
