@@ -1143,6 +1143,37 @@ def enrich_shots_with_fallback(
             shot["animation"] = base["animation"]
         elif len(authored_beats) < 2:
             shot["animation"] = {"beats": authored_beats + base["animation"]["beats"][len(authored_beats):]}
+
+        # Models often describe the action correctly but omit renderer contract labels.
+        # Add explicit, conservative execution clauses only when a beat omitted them;
+        # retain all model-authored choreography and keep the validator fail-closed.
+        normalized_animation = shot.get("animation")
+        normalized_beats = normalized_animation.get("beats") if isinstance(normalized_animation, dict) else []
+        for beat in normalized_beats if isinstance(normalized_beats, list) else []:
+            if not isinstance(beat, dict):
+                continue
+            physics = str(beat.get("physics_and_contact") or "").strip()
+            if "collisional bounding" not in physics.casefold():
+                clause = (
+                    "Collisional bounding: use bounds fitted to the actual subject and prop geometry; "
+                    "resolve the stated contact pair without tunnelling or interpenetration."
+                )
+                beat["physics_and_contact"] = f"{physics} {clause}".strip()
+            if "material state transitions" not in str(beat.get("physics_and_contact") or "").casefold():
+                physics = str(beat.get("physics_and_contact") or "").strip()
+                clause = (
+                    "Material state transitions: preserve the authored material state; only deform, "
+                    "fracture, heat, cool or change phase when explicitly described by this beat, otherwise none."
+                )
+                beat["physics_and_contact"] = f"{physics} {clause}".strip()
+            camera_sync = str(beat.get("camera_sync") or "").strip()
+            if "raycast occlusion" not in camera_sync.casefold():
+                clause = (
+                    "Raycast occlusion: maintain depth-correct visibility; foreground geometry must "
+                    "occlude subjects and props whenever the camera ray is blocked."
+                )
+                beat["camera_sync"] = f"{camera_sync} {clause}".strip()
+
         shot.setdefault("sound_design", base["sound_design"])
         spec = shot.get("asset_specifications")
         if not isinstance(spec, dict):
@@ -1336,6 +1367,7 @@ This protocol is authoritative for every shot. Follow its requirements in actual
 - No blank white/grey floor, empty cyclorama, flat gradient void, floating text, random billboard, chalkboard, poster, UI panel, default board, plaque or decorative lettering. Set `"show_board": false` unless explicitly plot-essential.
 - Use grounded contact shadows, warm motivated key light + cool blue-violet shadow fill + rim crescents, bevels, edge wear, material variation, and foreground/midground/background depth separation.
 - **Renderer-action compatibility:** write each animation beat with a named subject and concrete verbs (point, reveal, expose, push, pull, lift, open, close, turn, carry, grip, recoil, flinch, stumble, jump, panic, gasp, react).
+- **Required executable physics fields in EVERY animation beat:** "physics_and_contact" must explicitly include the exact phrases "collisional bounding" and "material state transitions". State the actual contact bounds and the material behaviour; write "material state transitions: none" when the material does not change. "camera_sync" must explicitly include "raycast occlusion" and describe which foreground geometry can block the camera-to-subject/prop view. Do not omit these labels even when the beat is simple.
 - **No repeated character posing:** Kiggy, rival, and authority must have distinct poses in every shot.
 
 # STYLE-MATCHED REUSABLE ASSET LIBRARY (MANDATORY)
