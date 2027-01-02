@@ -1,136 +1,105 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Wiggy Kiwi Unified 9:16 Scene Contract",
+  "title": "Wiki Kiwi Scene Contract",
   "type": "object",
+  "additionalProperties": false,
   "required": [
     "episode_id",
-    "track",
     "title",
-    "aspect_ratio",
-    "fps",
-    "resolution",
-    "schedule_slot_ist",
-    "character_lock",
-    "opening_hook",
-    "narration_plain",
-    "narration_directed",
-    "music_mood",
+    "format",
+    "character",
     "scenes"
   ],
   "properties": {
-    "episode_id": { "type": "string", "minLength": 2 },
-    "track": { "type": "string", "enum": ["physics", "weird_rules"] },
-    "title": { "type": "string", "minLength": 2 },
-    "aspect_ratio": { "const": "9:16" },
-    "fps": { "const": 30 },
-    "resolution": {
-      "type": "object",
-      "required": ["width", "height"],
-      "properties": {
-        "width": { "const": 1080 },
-        "height": { "const": 1920 }
-      }
-    },
-    "schedule_slot_ist": { "type": "string", "enum": ["09:30", "19:30"] },
-    "character_lock": {
-      "type": "object",
-      "required": ["name", "render_mode", "reference_image", "head_leaf_allowed", "jacket_colors", "hair_rule"],
-      "properties": {
-        "name": { "const": "Kiggy" },
-        "render_mode": { "const": "2.5d_litcard" },
-        "reference_image": { "type": "string" },
-        "head_leaf_allowed": { "const": false },
-        "jacket_colors": { "type": "array", "minItems": 2 },
-        "hair_rule": { "type": "string" }
-      }
-    },
-    "opening_hook": { "type": "string", "minLength": 4 },
-    "narration_plain": { "type": "string", "minLength": 20 },
-    "narration_directed": { "type": "string", "minLength": 20 },
-    "music_mood": {
+    "episode_id": {
       "type": "string",
-      "enum": ["curious", "comedy", "emotional", "horror", "thriller", "bittersweet"]
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "const": "9:16"
+    },
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity_lock",
+        "reference"
+      ],
+      "properties": {
+        "identity_lock": {
+          "const": true
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     },
     "scenes": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 8,
+      "minItems": 1,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "id",
-          "duration_sec",
-          "beat",
-          "narration",
-          "environment",
+          "duration_seconds",
+          "visual",
           "camera",
-          "character_acting",
-          "assets",
-          "lighting",
-          "parallax_layers",
-          "captions_safe_bottom_px",
-          "audio_cues"
+          "motion",
+          "audio"
         ],
         "properties": {
-          "id": { "type": "string" },
-          "duration_sec": { "type": "number", "minimum": 1.5, "maximum": 30 },
-          "beat": { "type": "string" },
-          "narration": { "type": "string" },
-          "environment": {
-            "type": "object",
-            "required": ["preset", "ground_material", "palette", "ambient_motion"],
-            "properties": {
-              "preset": { "type": "string" },
-              "ground_material": { "type": "string" },
-              "palette": { "type": "array", "minItems": 3 },
-              "ambient_motion": { "type": "array" }
-            }
+          "id": {
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 15
+          },
+          "visual": {
+            "type": "string",
+            "minLength": 12
           },
           "camera": {
-            "type": "object",
-            "required": ["framing", "angle", "move", "fov", "drift_amplitude"],
-            "properties": {
-              "framing": { "type": "string" },
-              "angle": { "type": "string" },
-              "move": { "type": "string" },
-              "fov": { "type": "number", "minimum": 24, "maximum": 65 },
-              "drift_amplitude": { "type": "number", "minimum": 0, "maximum": 0.15 }
-            }
+            "type": "string",
+            "minLength": 3
           },
-          "character_acting": {
-            "type": "object",
-            "required": ["actor", "position", "pose", "expression", "contact_shadow"],
-            "properties": {
-              "actor": { "const": "Kiggy" },
-              "position": { "type": "array", "minItems": 3, "maxItems": 3 },
-              "pose": { "type": "string" },
-              "expression": { "type": "string" },
-              "contact_shadow": { "const": true }
-            }
-          },
-          "assets": {
+          "motion": {
             "type": "array",
-            "minItems": 1,
             "items": {
-              "type": "object",
-              "required": ["asset_id", "kind", "provider", "position", "scale", "grounded"],
-              "properties": {
-                "asset_id": { "type": "string" },
-                "kind": { "type": "string" },
-                "provider": { "type": "string", "enum": ["provider_a_3d", "provider_b_2d"] },
-                "position": { "type": "array", "minItems": 3, "maxItems": 3 },
-                "scale": { "type": "number", "exclusiveMinimum": 0 },
-                "grounded": { "type": "boolean" }
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "audio": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "voiceover",
+              "music_mood",
+              "sfx"
+            ],
+            "properties": {
+              "voiceover": {
+                "type": "string"
+              },
+              "music_mood": {
+                "type": "string"
+              },
+              "sfx": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             }
-          },
-          "lighting": { "type": "object" },
-          "parallax_layers": {
-            "type": "object",
-            "required": ["foreground_z", "midground_z", "background_z"]
-          },
-          "captions_safe_bottom_px": { "type": "number", "minimum": 380 },
-          "audio_cues": { "type": "object" }
+          }
         }
       }
     }

@@ -1,0 +1,25 @@
+name: Production contract checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [director-led-new-production]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate scene contract
+        run: python pipeline/validate_scene.py
+      - name: Run contract tests
+        run: python -m unittest discover -s tests -p 'test_scene_contract.py' -v
