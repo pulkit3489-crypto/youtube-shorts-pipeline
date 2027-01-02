@@ -1,37 +1,21 @@
 # Reference-led visual engine upgrade
 
-This document records the selected external codebases and the integration contract for Wiki Kiwi. The existing Remotion + Three.js renderer remains the production runtime; do not add a second daily renderer or paid service.
+The production runtime remains the existing Remotion + Three.js scene system with headless Blender for story-specific hero props. This branch adopts compatible upstream ideas without transplanting incompatible renderers or adding heavy dependencies to scheduled GitHub Actions.
 
-## Selected upstream projects
+## Compatible external sources
+- [Quaternius Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit) — CC0, stylized nature models; outdoor/fairway environments.
+- [Quaternius Modular Sci-Fi MegaKit](https://quaternius.com/packs/modularscifimegakit.html) — CC0, modular sci-fi environment pieces; test chambers/tunnels.
+- [Quaternius Downtown City MegaKit](https://quaternius.com/packs/downtowncitymegakit.html) — CC0 modular city pieces.
+- [Quaternius Fantasy Props MegaKit](https://quaternius.com/packs/fantasypropsmegakit) — CC0 medieval props only.
+- [Popsikos2DAnimations](https://github.com/olexon515/Popsikos2DAnimations) — MIT; pure SVG/React 2D Remotion project. Use its shot grammar as reference, not its 2D renderer.
+- [SCRIPT3D](https://github.com/llada60/SCRIPT3D) — Apache-2.0, but its full Infinigen/agent setup is too heavy and its built-in asset categories do not fit this stylized explainer project well. Do not install the full stack in daily CI.
 
-### Asset creation: SCRIPT3D
-- Upstream: https://github.com/llada60/SCRIPT3D
-- License: Apache-2.0 (verify licences of its optional Infinigen/model dependencies separately).
-- Reuse: its script-backed asset records, semantic Blender operations, scene index, placement constraints and render-feedback loop.
-- Integration boundary: adapt the *reproducible asset + metadata* pattern to the existing headless Blender worker. Do not install its full Gradio/agent/Infinigen stack into scheduled CI; that stack is heavy and is not a free hosted inference service.
+## Integration
+- `assets/asset_library_catalog.json` contains the curated pack catalogue, style notes, licences, semantic keywords and official URLs.
+- `scripts/generate_episode.py` instructs script generation to prefer reusable library assets, assign stable asset IDs and avoid generic placeholders.
+- `scripts/generate_scene_assets.py` writes the selected pack recommendation into each background/character/object build-plan record, alongside the vendored Three Live domain-kit mapping.
+- `episodes/ep01-golf-dimples/src/cues.ts` maps split-screen/comparison and whip-pan intent to distinct existing authored camera rigs.
+- Missing external pack files are never represented as imported assets. Free pack downloads may contain only subsets; full Source-tier assets are not assumed.
 
-### Camera, location and prop grammar: Popsikos2DAnimations
-- Upstream: https://github.com/olexon515/Popsikos2DAnimations
-- License: MIT.
-- Reuse: eight cinematic shot archetypes, deterministic camera solving, location registry, reusable prop registry and layered parallax. Its source files are a reference for an adapter, not a drop-in replacement for the current Three.js camera.
-- Adaptation: preserve the project's 3D cel-shaded environment and 2D character-card look; translate the shot intent into the existing per-shot Three.js camera rigs.
-
-### Optional prebuilt environment assets: ModKit
-- Upstream: https://github.com/JaronKBragg7337/asset-pack-ue-threejs-blender-unity
-- License: CC0-1.0.
-- Reuse: its modular building pieces and industrial environment props as a small, provenance-tracked asset source. It is not a universal library; only select pieces that fit the narrated location.
-
-## Non-negotiable pipeline contract
-
-1. Every shot must have explicit story-specific background, characters, primary hero object, material, scale, position, lighting and animation specifications.
-2. The primary object must be a semantic asset. Unsupported object descriptions must fail asset QA and be regenerated; never silently become an orange cube/black-box placeholder.
-3. Camera direction is shot-specific and narration-driven. The seven reference archetypes are establishing wide, low-angle hero, top-down/isometric, split-screen comparison, POV/over-shoulder reaction, motivated whip-pan and ground-level macro.
-4. No generic fallback environment, default billboard, decorative board, empty gradient stage or placeholder object may be eligible for render/publish.
-5. The asset manifest must preserve stable asset IDs, source repository, licence, generator/script version, dimensions and preview path. Reuse the same asset ID across shots when the physical object is the same.
-6. Keep the existing Remotion renderer, audio, captions, schedule and upload flow unchanged during the visual-engine rollout. Gate publishing on visual QA.
-
-## Current implementation scope in this branch
-
-- Remove the Blender worker's generic cube fallback and its fabricated per-shot fallback object. Missing/unsupported hero objects now fail loudly rather than producing a misleading placeholder.
-- Strengthen the episode-generation camera prompt and visual QA contract with the reference-video camera grammar.
-- Full upstream asset-library ingestion and a shot-engine adapter remain separate follow-up changes; they must be tested with a rendered episode before replacing the current camera/asset runtime.
+## Rollout guardrails
+Keep the existing Remotion renderer, audio, captions, schedule and upload flow unchanged. Do not install a second renderer, paid API, Infinigen, or a huge asset archive into daily CI. A future GLB importer should be added only after actual pack files are available and a rendered episode passes visual QA.
