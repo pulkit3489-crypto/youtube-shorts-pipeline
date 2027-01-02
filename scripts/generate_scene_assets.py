@@ -56,13 +56,15 @@ THREE_LIVE_ROOT = "third_party/google-three-live/three-live/src"
 ASSET_LIBRARY_CATALOG_PATH = Path(__file__).resolve().parents[1] / "assets" / "asset_library_catalog.json"
 ASSET_LIBRARY_CATALOG = json.loads(ASSET_LIBRARY_CATALOG_PATH.read_text(encoding="utf-8")) if ASSET_LIBRARY_CATALOG_PATH.exists() else {"packs": []}
 
-def select_asset_library(kind: str, description: str) -> dict:
+def select_asset_library(kind: str, description: str, preferred_pack: str = "") -> dict:
     """Choose a style-compatible, openly licensed asset pack by semantic scene intent."""
     low = (description or "").casefold()
     scored = []
     for pack in ASSET_LIBRARY_CATALOG.get("packs", []):
         if kind not in pack.get("kinds", []):
             continue
+        if preferred_pack and preferred_pack.casefold() in {str(pack.get("pack_id", "")).casefold(), str(pack.get("name", "")).casefold()}:
+            return {key: pack.get(key) for key in ("pack_id", "name", "source", "license", "style", "asset_count", "url")}
         score = sum(1 for word in pack.get("keywords", []) if word.casefold() in low)
         if score:
             scored.append((score, pack))
@@ -209,7 +211,9 @@ def build_plan(ep: dict) -> dict:
                 "kind": "object",
                 "name": o_name,
                 "three_live_kit": recommend_three_live_kit("object", o_name + " " + text(obj.get("shape_and_details"))),
-                "asset_library": select_asset_library("object", o_name + " " + text(obj.get("shape_and_details")) + " " + text(obj.get("asset_type"))),
+                "asset_library": select_asset_library("object", o_name + " " + text(obj.get("shape_and_details")) + " " + text(obj.get("asset_type")), text(obj.get("preferred_library_pack"))),
+                "preferred_model_search_terms": obj.get("preferred_model_search_terms") or [o_name],
+                "reuse_existing_asset_id": text(obj.get("reuse_existing_asset_id")),
                 "prompt": asset_prompt("object", obj, shot, title),
             })
         expected = shot.get("asset_count")
